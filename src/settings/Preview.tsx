@@ -224,13 +224,7 @@ function Shortcuts({ pass }: { pass: boolean }) {
   const t = pass ? 'sample-passes' : 'shortcuts'
   const list = rows(t)
   const links = [
-    ...new Set([
-      ...tableKeys,
-      ...Object.values(reportGroups).flat(),
-      'summary-view',
-      'settings',
-      'komponentler',
-    ]),
+    ...new Set([...tableKeys, ...Object.values(reportGroups).flat(), 'summary-view', 'settings']),
   ]
   return (
     <>

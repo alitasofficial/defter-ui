@@ -6,7 +6,7 @@ export default function Example() {
       icon="file-text"
       title="Henüz kayıt yok"
       action={
-        <LinkButton href="#sales-invoices/new" icon="plus">
+        <LinkButton href="/#sales-invoices/new" icon="plus">
           Yeni fatura
         </LinkButton>
       }

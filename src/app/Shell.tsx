@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import Frame from '../layout/Frame'
 import { Breadcrumbs, Dropdown, Icon, type MenuItem } from '../components'
 import { catalog, navItems, tableKeys, modes, single, title } from '../domain/navigation'
 import type { Mode } from '../domain/types'
@@ -39,7 +40,7 @@ function Crumb() {
   )
 }
 
-function TopBar({ mobile, toggle }: { mobile: boolean; toggle: () => void }) {
+function TopBar() {
   const { company, database, route, revision, setMode, switchCompany, undo, reset, backup } = useDemo()
   const companies: MenuItem[] = [
     ...database.companies.map((c): MenuItem => ({
@@ -60,7 +61,6 @@ function TopBar({ mobile, toggle }: { mobile: boolean; toggle: () => void }) {
     { label: 'Kullanıcılar', icon: 'users', href: '#users' },
     { label: 'Destek', icon: 'circle-help', href: '#help' },
     { label: 'Modüller', icon: 'sliders-horizontal', href: '#tabs-form' },
-    { label: 'Komponentler', icon: 'blocks', href: '#komponentler' },
     { label: 'Şirket bilgileri', icon: 'building-2', href: '#business-details-form', divider: true },
     { label: 'İşlem geçmişi', icon: 'history', href: '#history' },
     { label: 'E-posta taslakları', icon: 'mail', href: '#emails' },
@@ -70,16 +70,7 @@ function TopBar({ mobile, toggle }: { mobile: boolean; toggle: () => void }) {
     { label: 'Demoyu sıfırla', icon: 'rotate-ccw', action: reset, danger: true },
   ]
   return (
-    <header id="top">
-      <button
-        id="menuToggle"
-        onClick={toggle}
-        aria-label="Menü"
-        aria-controls="rail"
-        aria-expanded={mobile}
-      >
-        <Icon name={mobile ? 'x' : 'menu'} size={19} />
-      </button>
+    <>
       <Dropdown label={company.name} align="left" items={companies} className="brand">
         <img width="21" height="22" src="/defter.svg" alt="" />
         <span className="brand-name">{company.name}</span>
@@ -97,11 +88,11 @@ function TopBar({ mobile, toggle }: { mobile: boolean; toggle: () => void }) {
         <span className="top-label">{company.users[0].name}</span>
         <i className="tri" />
       </Dropdown>
-    </header>
+    </>
   )
 }
 
-function Sidebar({ onNavigate }: { onNavigate: () => void }) {
+function Sidebar() {
   const {
     company,
     route: { key },
@@ -110,14 +101,10 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
     temporary,
     reset,
   } = useDemo()
-  const nav = useRef<HTMLElement>(null)
   const selected = navItems[catalog[key]?.tab]?.[0] || key
   const list = company.visible.filter((k) => k !== 'tabs-form')
   if (!list.includes(selected) && tableKeys.includes(selected))
     list.splice(Math.max(1, list.length - 2), 0, selected)
-  useLayoutEffect(() => {
-    nav.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest' })
-  }, [selected])
   function link(k: string, label: string, icon: string) {
     const active = selected === k || key === k
     return (
@@ -126,7 +113,6 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         href={'#' + k}
         aria-current={active ? 'page' : undefined}
         className={active ? 'active' : ''}
-        onClick={onNavigate}
       >
         <Icon name={icon} size={14} />
         <span>{label}</span>
@@ -135,54 +121,34 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
     )
   }
   return (
-    <aside id="rail">
-      <nav ref={nav} aria-label="Ana menü">
+    <>
+      <nav aria-label="Ana menü">
         {list.map((k) => {
           const item = navItems.find((n) => n[0] === k)
           return item && link(k, item[1], item[2])
         })}
       </nav>
       <div className="rail-tools">
-        <nav aria-label="Araçlar">
-          {link('tabs-form', 'Modüller', 'sliders-horizontal')}
-          {link('komponentler', 'Komponentler', 'blocks')}
-        </nav>
+        <nav aria-label="Araçlar">{link('tabs-form', 'Modüller', 'sliders-horizontal')}</nav>
         <div className="rail-end">
           <span>{temporary ? 'Geçici demo' : 'Yerel demo'}</span>
           <button onClick={reset}>Sıfırla</button>
         </div>
       </div>
-    </aside>
+    </>
   )
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
   const { revision, temporary } = useDemo()
-  const [mobile, setMobile] = useState(false)
-  useLayoutEffect(() => {
-    setMobile(false)
-  }, [revision])
-  useLayoutEffect(() => {
-    document.body.classList.toggle('show-menu', mobile)
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobile(false)
-    }
-    document.addEventListener('keydown', escape)
-    return () => document.removeEventListener('keydown', escape)
-  }, [mobile])
   return (
-    <>
-      <TopBar mobile={mobile} toggle={() => setMobile(!mobile)} />
-      <div id="dim" hidden onClick={() => setMobile(false)} />
-      <Sidebar onNavigate={() => setMobile(false)} />
-      <main id="main">
-        {temporary && (
-          <p role="alert" className="storage-warning">
-            Tarayıcıya kayıt yapılamıyor. Bu sekmeyi kapatmadan önce profil menüsünden yedek indirin.
-          </p>
-        )}
-        {children}
-      </main>
-    </>
+    <Frame navigationKey={revision} header={<TopBar />} sidebar={<Sidebar />}>
+      {temporary && (
+        <p role="alert" className="storage-warning">
+          Tarayıcıya kayıt yapılamıyor. Bu sekmeyi kapatmadan önce profil menüsünden yedek indirin.
+        </p>
+      )}
+      {children}
+    </Frame>
   )
 }

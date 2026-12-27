@@ -7,7 +7,6 @@ import Register, { LineList } from '../records/Register'
 import SimpleForm from '../records/SimpleForm'
 import { useDemo } from './Demo'
 
-const Library = lazy(() => import('../library/Library'))
 const Admin = lazy(() => import('../pages/Admin'))
 const Modules = lazy(() => import('../pages/Modules'))
 const RecordDetail = lazy(() => import('../records/RecordDetail'))
@@ -67,7 +66,6 @@ function Page() {
     route: { key },
   } = useDemo()
   if (key === 'summary-view') return <Summary />
-  if (key === 'komponentler') return <Library />
   if (key === 'tabs-form') return <Modules />
   if (
     [

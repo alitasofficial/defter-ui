@@ -9,12 +9,8 @@ export const accountTable = 'bank-and-cash-accounts'
 export const itemTable = 'inventory-items'
 export const { master, trade, advanced, invoices, tableKeys, standard, reportKeys, directConfig } =
   modules
-export const aliases: Record<string, string> = {
-  ...aliasesData,
-  components: 'komponentler',
-  koponentler: 'komponentler',
-}
-export const titles: Record<string, string> = { ...headings, komponentler: 'Komponentler' }
+export const aliases: Record<string, string> = aliasesData
+export const titles: Record<string, string> = headings
 export const catalog: Record<
   string,
   { name: string; tab: number; links?: Record<string, string>; fields?: string[] }

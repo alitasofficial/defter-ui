@@ -1,3 +1,5 @@
+import { componentsUrl } from '../src/routes'
+import { entryUrl } from '../src/library/navigation'
 import { expect, it } from 'vitest'
 import * as Components from '../src/components'
 import { entries } from '../src/library/registry'
@@ -13,4 +15,15 @@ it('her ortak bileşen canlı örneği, kodu ve özellikleri ile katalogda yer a
     }
     expect(e.props.length).toBeGreaterThan(0)
   }
+})
+
+it('eski dokümantasyon adreslerinde örnekler ve sekmeler korunur', () => {
+  const canonical = entryUrl('Card', 'ozellikler', 'CardTable')
+  expect(canonical).toBe('/components/Card/ozellikler?ornek=CardTable')
+  for (const old of ['#komponentler', '#/components', '/koponentler', '/komponentler', '/components']) {
+    expect(componentsUrl(old + '/Card/ozellikler?ornek=CardTable')).toBe(canonical)
+    expect(componentsUrl(old + '/')).toBe('/components')
+  }
+  for (const other of ['/', 'cariler', '#summary-view', '/components-test', '/settings/components'])
+    expect(componentsUrl(other)).toBeNull()
 })

@@ -1,12 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { useSearchShortcut } from '../layout/useSearchShortcut'
 import { useDemo } from './Demo'
 import { catalog, navItems, tableKeys, aliases, title, single, pathFor } from '../domain/navigation'
 import { norm } from '../domain/values'
 import { Icon } from '../components'
-// Read the file list at build time without importing the example code into the app shell.
-const componentNames = Object.keys(import.meta.glob('../library/examples/*.tsx')).map((path) =>
-  path.split('/').at(-1)!.slice(0, -4),
-)
 
 type Result = { path: string; label: string; icon: string; hint: string }
 function search(query: string, { rows, label }: ReturnType<typeof useDemo>) {
@@ -31,16 +28,8 @@ function search(query: string, { rows, label }: ReturnType<typeof useDemo>) {
     ])
       add(k + '/new', 'Yeni ' + single(k), 'plus')
     add('tabs-form', 'Modüller', 'sliders-horizontal')
-    add('komponentler', 'Komponentler', 'blocks')
   } else {
-    if (norm('komponentler koponentler components bileşenler').includes(q))
-      add('komponentler', 'Komponentler', 'blocks', 'Arayüz')
-    for (const n of componentNames)
-      if (norm(n) === q) add('komponentler/' + n, n, 'component', 'Komponent')
     for (const [k, t, icon] of navItems) if (norm(t).includes(q)) add(k, t, icon, 'Sayfa')
-    if (q.length >= 3)
-      for (const n of componentNames)
-        if (norm(n).includes(q)) add('komponentler/' + n, n, 'component', 'Komponent')
     for (const k of tableKeys) {
       if (result.length >= 25) break
       for (const x of rows(k)) {
@@ -84,30 +73,17 @@ export default function Search() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [index, setIndex] = useState(0)
-  const input = useRef<HTMLInputElement>(null)
+  const input = useSearchShortcut()
   const box = useRef<HTMLDivElement>(null)
   const id = useId()
   const matches = open ? search(q, demo) : []
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (
-        (e.ctrlKey || e.metaKey) &&
-        e.key.toLowerCase() === 'k' &&
-        !document.querySelector('dialog[open]')
-      ) {
-        e.preventDefault()
-        input.current?.focus()
-        input.current?.select()
-      }
-    }
     const outside = (e: Event) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false)
     }
-    document.addEventListener('keydown', key)
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)
     return () => {
-      document.removeEventListener('keydown', key)
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('focusin', outside)
     }

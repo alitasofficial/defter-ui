@@ -1,14 +1,17 @@
 # Defter UI
 
-Yalçınlar ön muhasebe demosunun React 19, TypeScript ve Vite sürümü. Özet, 46 kayıt modülü ve 50 rapor aynı yerel şirket verisini kullanır. Sol menünün altındaki **Komponentler** her görünümde erişilebilir. `Ctrl+K` veya macOS’te `⌘K` ile bir ekranı, belgeyi ya da komponenti arayabilirsiniz.
+Yalçınlar ön muhasebe demosu ve bileşen dokümantasyonu React 19, TypeScript ve Vite ile geliştirilir. İki alanın ayrı girişleri, menüleri ve aramaları vardır.
 
-| Ekran        | Adres                                                                                                   |
-| ------------ | ------------------------------------------------------------------------------------------------------- |
-| Özet         | [Demoyu aç](https://defter-ui-codex.numerus360.com/)                                                    |
-| Komponentler | [Tüm örnekler](https://defter-ui-codex.numerus360.com/#komponentler)                                    |
-| Button       | [Boyutlar](https://defter-ui-codex.numerus360.com/#komponentler/Button?ornek=ButtonSizes)               |
-| DataTable    | [Toplu işlemler](https://defter-ui-codex.numerus360.com/#komponentler/DataTable?ornek=DataTableActions) |
-| Card         | [Tablolu kartın kodu](https://defter-ui-codex.numerus360.com/#komponentler/Card/kod?ornek=CardTable)    |
+- `/` altında UI demosu açılır. Özet, 46 kayıt modülü ve 50 rapor aynı yerel şirket verisini kullanır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
+- `/components` adresinde tasarım sisteminin tüm bileşenleri tek menüde listelenir. `Ctrl+K` veya `⌘K` ile ad, grup, açıklama veya özellik arayın. `Enter` eşleşen bileşeni açar. Dokümantasyon demo şirket verisini okumaz veya yazmaz.
+
+| Ekran        | Adres                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| Özet         | [Demoyu aç](https://defter-ui-codex.numerus360.com/)                                                            |
+| Komponentler | [Tüm örnekler](https://defter-ui-codex.numerus360.com/components)                                               |
+| Button       | [Boyutlar](https://defter-ui-codex.numerus360.com/components/Button?ornek=ButtonSizes)                          |
+| DataTable    | [Toplu işlemler](https://defter-ui-codex.numerus360.com/components/DataTable?ornek=DataTableActions)            |
+| Card         | [Tablolu kartın özellikleri](https://defter-ui-codex.numerus360.com/components/Card/ozellikler?ornek=CardTable) |
 
 ## Geliştirme
 
@@ -19,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Yerel adres [localhost:3000](http://localhost:3000). Sayfa bağlantılarının `#` sonrasındaki kısmı, barındırma yolundan bağımsız çalışır. `/komponentler`, `#koponentler` ve `#components` da kataloğu açar.
+Yerelde [demoyu](http://localhost:3000/) veya [dokümantasyonu](http://localhost:3000/components) açın. Demo bağlantıları `/#cariler` biçimindedir. Dokümantasyon bağlantılarında bileşen, sekme ve örnek seçimi URL’de saklanır. Eski `/#komponentler`, `/#koponentler`, `/#components` ve `/komponentler` adresleri seçimi koruyarak `/components` altına yönlenir.
 
 ## Ortak bileşenler
 
@@ -57,6 +60,7 @@ export default function Example() {
 
 | Yol                              | İşlev                                                       |
 | -------------------------------- | ----------------------------------------------------------- |
+| [src/layout](src/layout)         | Her iki girişte kullanılan üst çubuk ve mobil menü düzeni   |
 | [src/app](src/app)               | Şirket durumu, yönlendirme, genel arama ve menü             |
 | [src/components](src/components) | Ortak React bileşenleri                                     |
 | [src/library](src/library)       | Canlı örnekler ve özellik belgeleri                         |
@@ -84,7 +88,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Derleme TypeScript kontrolünü de çalıştırır. Playwright varsayılan olarak üretim çıktısını `127.0.0.1:4180` üzerinde sunar. Kurulu Chromium için `CHROMIUM_PATH`, çalışan bir demo için `BASE_URL` kullanılabilir. Testler ayrı tarayıcı bağlamlarında çalışır. Katalog bütünlüğü, örnek şirketin bilançosu, yedekleme, belge işlemleri, mobil gezinme, CSV, kod kopyalama ve temel ekranların erişilebilirliği denetlenir.
+Derleme TypeScript kontrolünü de çalıştırır. Playwright varsayılan olarak üretim çıktısını `127.0.0.1:4180` üzerinde sunar. Kurulu Chromium için `CHROMIUM_PATH`, çalışan bir demo için `BASE_URL` kullanılabilir. Testler ayrı tarayıcı bağlamlarında çalışır. Tek menü, demo ve dokümantasyonun ayrılığı, eski bağlantılar, katalog bütünlüğü, örnek şirketin bilançosu, yedekleme, belge işlemleri, mobil gezinme, CSV, kod kopyalama ve temel ekranların erişilebilirliği denetlenir.
 
 ## Coolify
 

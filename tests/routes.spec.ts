@@ -92,14 +92,44 @@ test.describe('Gezinme', () => {
       'packing-list/view/' + company.tables['sales-invoices'][0].id,
     ])
   })
-  test('her komponentin önizleme, kod ve özellik sekmeleri dar ekranda', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 740 })
-    await page.goto('/#komponentler')
-    await expect(page.locator('.demo-tile')).toHaveCount(namesCount)
-    const names = await page.locator('.demo-tile h3').allTextContents()
-    await visit(page, [
-      'komponentler',
-      ...names.flatMap((n) => ['', '/kod', '/ozellikler'].map((t) => 'komponentler/' + n + t)),
-    ])
+})
+
+test('tek mobil menüden her komponentin önizleme, kod ve özellik sekmelerine erişilir', async ({
+  page,
+}) => {
+  test.setTimeout(150000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (e) => {
+    if (e.type() === 'error' || e.type() === 'warning') errors.push(e.text().slice(0, 160))
   })
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/components')
+  await expect(page.locator('.demo-tile')).toHaveCount(namesCount)
+  await expect(page.locator('main .library-index, .mobile-index')).toHaveCount(0)
+  const names = await page.locator('.tile-head h2').allTextContents()
+  const sidebar = page.locator('aside')
+  await expect(sidebar).toHaveCount(1)
+  for (const name of names) {
+    await page.getByRole('button', { name: 'Menü', exact: true }).click()
+    await sidebar.getByRole('link', { name, exact: true }).click()
+    await expect(sidebar).toBeHidden()
+    await expect(page.locator('.entry-name h1')).toHaveText(name)
+    for (const [label, suffix, content] of [
+      ['Önizleme', '', '.example-body'],
+      ['Kod', '/kod', 'pre'],
+      ['Özellikler', '/ozellikler', 'table'],
+    ]) {
+      if (suffix) await page.locator('.example-bar').getByRole('link', { name: label }).click()
+      await expect(page).toHaveURL('/components/' + name + suffix)
+      await expect(page.locator('.example-box ' + content)).toBeVisible()
+      const stats = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        text: document.querySelector('main')!.innerText,
+      }))
+      if (stats.overflow > 1 || /NaN|undefined|\[object Object\]/.test(stats.text))
+        errors.push(name + suffix)
+    }
+  }
+  expect(errors).toEqual([])
 })

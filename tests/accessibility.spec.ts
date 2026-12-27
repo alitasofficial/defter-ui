@@ -2,12 +2,13 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test('temel ekranlarda erişilebilirlik', async ({ page }) => {
-  test.setTimeout(120000)
+  test.setTimeout(180000)
   const issues: string[] = []
   for (const path of [
     'summary-view',
-    'komponentler',
-    'komponentler/Button/kod',
+    '/components',
+    '/components/Button/kod',
+    '/components/Card/ozellikler?ornek=CardTable',
     'sales-invoices',
     'sales-invoices/new',
     'cariler/view/cr001',
@@ -17,7 +18,7 @@ test('temel ekranlarda erişilebilirlik', async ({ page }) => {
     'tabs-form',
   ]) {
     await page.goto('about:blank')
-    await page.goto('/#' + path)
+    await page.goto(path.startsWith('/') ? path : '/#' + path)
     await page.locator('main h1').first().waitFor()
     await page.evaluate(() => document.fonts.ready)
     const { violations } = await new AxeBuilder({ page })

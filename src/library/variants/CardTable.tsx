@@ -6,7 +6,7 @@ export default function Example() {
       title="Son işlemler"
       padded={false}
       extra={
-        <LinkButton size="small" href="#transactions">
+        <LinkButton size="small" href="/#transactions">
           Tümü
         </LinkButton>
       }

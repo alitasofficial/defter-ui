@@ -7,6 +7,7 @@ import { today, uid } from '../domain/values'
 import { moveKind } from '../domain/moves'
 import { download } from '../domain/files'
 import type { Company, Mode, Row } from '../domain/types'
+import { componentsUrl } from '../routes'
 
 interface Confirmation {
   title: string
@@ -46,6 +47,8 @@ function useDemoState() {
   }, [database, initial.temporary])
   useEffect(() => {
     const onHashChange = () => {
+      const docs = componentsUrl(location.hash)
+      if (docs) return location.replace(docs)
       setLocationState((last) => ({ route: readRoute(), draft: undefined, revision: last.revision + 1 }))
       ask(null)
     }
@@ -63,6 +66,9 @@ function useDemoState() {
   }, [revision])
 
   function go(path: string, draft?: Partial<Row>, replace = false) {
+    // Bookmarks saved by older versions of the demo may still point to the design system.
+    const docs = componentsUrl(path)
+    if (docs) return location.assign(docs)
     const hash = '#' + path
     if (location.hash !== hash) {
       if (replace) history.replaceState(null, '', hash)

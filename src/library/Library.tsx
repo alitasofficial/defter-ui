@@ -1,5 +1,8 @@
-import { useState } from 'react'
-import { useDemo } from '../app/Demo'
+import { useEffect, useState } from 'react'
+import Frame from '../layout/Frame'
+import { useSearchShortcut } from '../layout/useSearchShortcut'
+import { componentsRoot } from '../routes'
+import { entryUrl, useLibraryNavigation } from './navigation'
 import {
   Badge,
   Button,
@@ -9,7 +12,6 @@ import {
   iconNames,
   PageHeader,
   SearchInput,
-  Select,
   Table,
   Toast,
 } from '../components'
@@ -98,29 +100,27 @@ const sections = [
   ['kod', 'Kod', 'code-2'],
   ['ozellikler', 'Özellikler', 'list'],
 ]
-function Details({ entry }: { entry: LibraryEntry }) {
-  const {
-    route: { id, query },
-  } = useDemo()
+const orderedEntries = groups.flatMap((group) => entries.filter((entry) => entry.group === group))
+
+function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; example: string | null }) {
   const [reset, setReset] = useState(0)
   const [narrow, setNarrow] = useState(false)
   const { name, summary, props, samples, icon, group } = entry
-  const sample = samples.find((s) => s.key === query.get('ornek')) || samples[0]
+  const sample = samples.find((s) => s.key === example) || samples[0]
   const { Example, code } = sample
-  const url = (section: string, variant = sample.key) =>
-    '#komponentler/' + name + (section ? '/' + section : '') + (variant ? '?ornek=' + variant : '')
-  const active = sections.some((t) => t[0] === id) ? id : ''
-  const position = entries.indexOf(entry)
-  const prev = entries[position - 1],
-    next = entries[position + 1]
+  const url = (section: string, variant = sample.key) => entryUrl(name, section, variant)
+  const active = sections.some((t) => t[0] === tab) ? tab : ''
+  const position = orderedEntries.indexOf(entry)
+  const prev = orderedEntries[position - 1],
+    next = orderedEntries[position + 1]
   return (
     <section className="entry-detail">
-      <a className="all-link" href="#komponentler">
+      <a className="all-link" href={componentsRoot}>
         <Icon name="arrow-left" size={14} /> Tüm komponentler
       </a>
       <div className="entry-name">
         <Icon name={icon} size={20} />
-        <h2>{name}</h2>
+        <h1>{name}</h1>
         <Badge tone="neutral">{group}</Badge>
       </div>
       <p>{summary}</p>
@@ -198,14 +198,14 @@ function Details({ entry }: { entry: LibraryEntry }) {
       <div className="between siblings">
         <span>
           {prev && (
-            <a href={'#komponentler/' + prev.name}>
+            <a href={entryUrl(prev.name)}>
               <Icon name="chevron-left" />
               {prev.name}
             </a>
           )}
         </span>
         {next && (
-          <a href={'#komponentler/' + next.name}>
+          <a href={entryUrl(next.name)}>
             {next.name}
             <Icon name="chevron-right" />
           </a>
@@ -216,16 +216,16 @@ function Details({ entry }: { entry: LibraryEntry }) {
 }
 function Tile({ entry }: { entry: LibraryEntry }) {
   const { name, Example, summary } = entry
-  const url = '#komponentler/' + name
+  const url = entryUrl(name)
   return (
     <article className={'demo-tile' + (name === 'DataTable' ? ' double' : '')}>
       <div className="tile-head">
-        <h3>
+        <h2>
           <a href={url}>
             {name}
             <Icon name="chevron-right" size={14} />
           </a>
-        </h3>
+        </h2>
         <a href={url + '/kod'} className="code-link" aria-label={'Kod · ' + name}>
           <Icon name="code-2" size={14} />
           Kod
@@ -241,95 +241,152 @@ function Tile({ entry }: { entry: LibraryEntry }) {
   )
 }
 
-export default function Library() {
-  const {
-    route: { action },
-    go,
-  } = useDemo()
-  const [query, setQuery] = useState('')
-  const active = entries.find((e) => norm(e.name) === norm(action))
-  const visible = entries.filter((e) =>
-    norm([e.name, e.group, e.summary, ...e.props.map((p) => p[0])].join(' ')).includes(norm(query)),
-  )
-  const showDetail = active && !query
+function LibraryIndex({ visible, current }: { visible: LibraryEntry[]; current?: LibraryEntry }) {
   return (
-    <div className="library">
-      <PageHeader
-        title={
-          <>
-            <a href="#komponentler" onClick={() => setQuery('')}>
-              Komponentler
-            </a>{' '}
-            <span>{entries.length}</span>
-          </>
-        }
-        actions={
-          <SearchInput
-            label="Komponent ara"
-            placeholder="Komponent ara…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        }
-      />
-      <div className="library-layout">
-        <div className="mobile-index">
-          <Select
-            aria-label="Komponent seç"
-            options={[['', 'Tümü'], ...visible.map((e) => e.name)]}
-            value={showDetail ? active.name : ''}
-            onChange={(e) => {
-              go('komponentler' + (e.target.value ? '/' + e.target.value : ''))
-            }}
-          />
-        </div>
-        <nav className="library-index" aria-label="Komponent dizini">
-          <a
-            href="#komponentler"
-            onClick={() => setQuery('')}
-            aria-current={!showDetail ? 'page' : undefined}
-          >
-            <Icon name="layout-grid" />
-            Tümü<small>{visible.length}</small>
-          </a>
-          {groups.map((group) => {
-            const sub = visible.filter((e) => e.group === group)
-            return (
-              sub.length > 0 && (
-                <div key={group}>
-                  <h2>{group}</h2>
-                  {sub.map((e) => (
-                    <a
-                      key={e.name}
-                      href={'#komponentler/' + e.name}
-                      onClick={() => setQuery('')}
-                      aria-current={showDetail && active.name === e.name ? 'page' : undefined}
-                    >
-                      <Icon name={e.icon} size={14} />
-                      {e.name}
-                    </a>
-                  ))}
-                </div>
-              )
-            )
-          })}
-        </nav>
-        {showDetail ? (
-          <Details entry={active} />
-        ) : visible.length ? (
-          <div className="library-grid">
-            {visible.map((e) => (
-              <Tile key={e.name} entry={e} />
+    <nav className="library-index" aria-label="Komponent dizini">
+      <a href={componentsRoot} aria-current={!current ? 'page' : undefined}>
+        <Icon name="layout-grid" size={15} />
+        Tüm komponentler
+        <small>{entries.length}</small>
+      </a>
+      {groups.map((group) => {
+        const items = visible.filter((e) => e.group === group)
+        if (!items.length) return null
+        return (
+          <div key={group}>
+            <h2>{group}</h2>
+            {items.map((item) => (
+              <a
+                key={item.name}
+                href={entryUrl(item.name)}
+                aria-current={current === item ? 'page' : undefined}
+              >
+                <Icon name={item.icon} size={15} />
+                {item.name}
+              </a>
             ))}
           </div>
-        ) : (
-          <EmptyState
-            icon="search"
-            title="Eşleşen komponent yok"
-            action={<Button onClick={() => setQuery('')}>Aramayı temizle</Button>}
-          />
-        )}
+        )
+      })}
+    </nav>
+  )
+}
+
+function LibraryHeader({
+  query,
+  onChange,
+  onSubmit,
+}: {
+  query: string
+  onChange: (value: string) => void
+  onSubmit: () => boolean
+}) {
+  const search = useSearchShortcut()
+  return (
+    <>
+      <a className="docs-brand" href={componentsRoot} aria-label="Defter UI Tasarım sistemi">
+        <img src="/defter.svg" width="29" height="29" alt="" />
+        <span>
+          Defter UI <small>Tasarım sistemi</small>
+        </span>
+      </a>
+      <div className="docs-search">
+        <SearchInput
+          ref={search}
+          label="Komponent ara"
+          placeholder="Komponent ara…"
+          value={query}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              onChange('')
+            } else if (e.key === 'Enter' && query.trim()) {
+              e.preventDefault()
+              if (onSubmit()) e.currentTarget.blur()
+            }
+          }}
+        />
+        {!query && <kbd>{/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd>}
       </div>
+      <a className="demo-link" href="/" aria-label="UI demosu" title="UI demosu">
+        <Icon name="monitor" size={15} />
+        <span>UI demosu</span>
+      </a>
+    </>
+  )
+}
+
+export default function Library() {
+  const { name, tab, example, query, setQuery, navigate, followLink } = useLibraryNavigation()
+  const term = norm(query)
+  const current = !term ? entries.find((entry) => norm(entry.name) === norm(name)) : undefined
+  const visible = term
+    ? entries.filter((entry) =>
+        norm(
+          [entry.name, entry.group, entry.summary, ...entry.props.map((prop) => prop[0])].join(' '),
+        ).includes(term),
+      )
+    : entries
+  useEffect(() => {
+    document.title = (current?.name || 'Komponentler') + ' · Defter UI'
+  }, [current])
+
+  function openMatch() {
+    const match = visible.find((entry) => norm(entry.name) === term) ?? visible[0]
+    if (!match) return false
+    navigate(entryUrl(match.name))
+    return true
+  }
+
+  return (
+    <div className="docs" onClick={followLink}>
+      <Frame
+        navigationKey={name}
+        header={
+          <LibraryHeader
+            query={query}
+            onChange={(value) => {
+              setQuery(value)
+              window.scrollTo(0, 0)
+            }}
+            onSubmit={openMatch}
+          />
+        }
+        sidebar={<LibraryIndex current={current} visible={visible} />}
+      >
+        <div className="library">
+          {current ? (
+            <Details key={current.name} entry={current} tab={tab} example={example} />
+          ) : (
+            <>
+              <PageHeader
+                title={
+                  <>
+                    {term ? 'Arama sonuçları' : 'Komponentler'}{' '}
+                    <span aria-live="polite" className={term ? undefined : 'catalog-count'}>
+                      {visible.length}
+                    </span>
+                  </>
+                }
+              />
+              {visible.length ? (
+                <div className="library-grid">
+                  {visible.map((entry) => (
+                    <Tile key={entry.name} entry={entry} />
+                  ))}
+                </div>
+              ) : (
+                <EmptyState
+                  icon="search"
+                  title="Eşleşen komponent yok"
+                  action={<Button onClick={() => setQuery('')}>Aramayı temizle</Button>}
+                />
+              )}
+            </>
+          )}
+        </div>
+      </Frame>
     </div>
   )
 }

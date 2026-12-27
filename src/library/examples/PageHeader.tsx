@@ -5,7 +5,7 @@ export default function Example() {
     <PageHeader
       title="Cariler"
       actions={
-        <LinkButton variant="primary" href="#cariler/new" icon="plus">
+        <LinkButton variant="primary" href="/#cariler/new" icon="plus">
           Yeni Cari
         </LinkButton>
       }

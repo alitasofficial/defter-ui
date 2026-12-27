@@ -351,10 +351,6 @@ function Help() {
             <a href="#tabs-form">Modüller</a> ekranından sol menüyü düzenleyin. Ctrl / ⌘ K ile tüm
             kayıtları, raporları ve gizli modülleri arayabilirsiniz.
           </p>
-          <p>
-            <a href="#komponentler">Komponentler</a> sayfasında bileşenleri deneyin. Adına tıklayarak
-            özellikleri inceleyin ve Kod sekmesinden örneği kopyalayın.
-          </p>
         </div>
       </Card>
       <Card title="Yerel demo">
