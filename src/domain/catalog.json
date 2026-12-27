@@ -1,0 +1,3709 @@
+{
+  "aged-payables-form": {
+    "name": "Gecikmiş Borçlar — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "aged-payables-list": "Gecikmiş Borçlar"
+    }
+  },
+  "aged-payables-list": {
+    "name": "Gecikmiş Borçlar",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "aged-payables-form": "Yeni Rapor"
+    }
+  },
+  "aged-receivables-form": {
+    "name": "Gecikmiş Alacaklar — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "aged-receivables-list": "Gecikmiş Alacaklar"
+    }
+  },
+  "aged-receivables-list": {
+    "name": "Gecikmiş Alacaklar",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "aged-receivables-form": "Yeni Rapor"
+    }
+  },
+  "amortization-calculation-worksheet-form": {
+    "name": "Amortisman Hesaplama Çalışma Sayfası — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "amortization-calculation-worksheet-list": "Amortisman Hesaplama Çalışma Sayfası"
+    }
+  },
+  "amortization-calculation-worksheet-list": {
+    "name": "Amortisman Hesaplama Çalışma Sayfası",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "amortization-calculation-worksheet-form": "Yeni Rapor"
+    }
+  },
+  "amortization-entries": {
+    "name": "Amortisman Girişleri",
+    "tab": 32,
+    "links": {
+      "amortization-entry-form": "Varsayılan Formu"
+    }
+  },
+  "amortization-entry-form": {
+    "name": "Amortisman Girişi — Düzenle",
+    "tab": 32
+  },
+  "balance-sheet-account-form": {
+    "name": "Bilanço Hesabı — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup", "Otomatik Doldur — Satır Açıklaması"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "balance-sheet-account-starting-balance-form": {
+    "name": "BalanceSheetAccountStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Bilanço Hesabı", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "balance-sheet-account-starting-balance-list": "Başlangıç Bakiyeleri — Bilanço Hesapları"
+    }
+  },
+  "balance-sheet-account-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Bilanço Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "balance-sheet-account-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "balance-sheet-equity-group-name-form": {
+    "name": "Öz Kaynak — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "balance-sheet-form": {
+    "name": "Bilanço — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "balance-sheet-list": "Bilanço"
+    }
+  },
+  "balance-sheet-group-form": {
+    "name": "Bilanço Grubu — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "balance-sheet-list": {
+    "name": "Bilanço",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "balance-sheet-form": "Varsayılan Formu"
+    }
+  },
+  "balance-sheet-retained-earnings-account-form": {
+    "name": "BalanceSheetRetainedEarningsAccount — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "bank-account-summary-form": {
+    "name": "Banka Hesap Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "bank-account-summary-list": "Banka Hesap Özeti"
+    }
+  },
+  "bank-account-summary-list": {
+    "name": "Banka Hesap Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "bank-account-summary-form": "Yeni Rapor"
+    }
+  },
+  "bank-and-cash-account-control-accounts": {
+    "name": "Kontrol Hesapları | Banka ve Nakit Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-bank-accounts-form": "Varsayılan Formu"
+    }
+  },
+  "bank-and-cash-accounts": {
+    "name": "Banka ve Nakit Hesapları",
+    "tab": 1,
+    "links": {
+      "bank-or-cash-account-form": "Varsayılan Formu",
+      "import-bank-statement": "Banka Durumunu İçe Aktar"
+    }
+  },
+  "bank-feed-providers": {
+    "name": "Banka Entegrasyonu Sağlayıcıları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "bank-feed-provider-form": "Varsayılan Formu"
+    }
+  },
+  "bank-or-cash-account-form": {
+    "name": "Banka ya da Nakit Hesabı — Düzenle",
+    "tab": 1
+  },
+  "bank-or-cash-account-starting-balance-form": {
+    "name": "BankOrCashAccountStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Banka ya da Nakit Hesabı", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "bank-or-cash-account-starting-balance-list": "Başlangıç Bakiyeleri — Banka ve Nakit Hesapları"
+    }
+  },
+  "bank-or-cash-account-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Banka ve Nakit Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "bank-or-cash-account-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "bank-reconciliation-form": {
+    "name": "Banka Uzlaşısı — Düzenle",
+    "tab": 5
+  },
+  "bank-reconciliations": {
+    "name": "Banka Mutabakatları",
+    "tab": 5,
+    "links": {
+      "bank-reconciliation-form": "Varsayılan Formu"
+    }
+  },
+  "bank-rules": {
+    "name": "Banka Kuralları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "receipt-rules": "Fatura Kuralları",
+      "payment-rules": "Ödeme Kuralları"
+    }
+  },
+  "base-currency-form": {
+    "name": "Ana Para Birimi — Düzenle",
+    "tab": 38,
+    "fields": ["Kod", "Ad", "Sembol", "Ondalık Basamak"],
+    "links": {
+      "settings": "Ayarlar",
+      "currencies": "Para Birimleri"
+    }
+  },
+  "billable-expenses-form": {
+    "name": "Faturalandırılabilir Giderler — Düzenle",
+    "tab": 38,
+    "fields": ["Etkin"],
+    "links": {
+      "settings": "Ayarlar"
+    }
+  },
+  "billable-time": {
+    "name": "Faturalanabilir Süre",
+    "tab": 14,
+    "links": {
+      "billable-time-entry-form": "Varsayılan Formu"
+    }
+  },
+  "billable-time-entry-form": {
+    "name": "Faturalanabilir Süre — Düzenle",
+    "tab": 14
+  },
+  "billable-time-summary-form": {
+    "name": "Faturalanabilir Zaman Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "billable-time-summary-list": "Faturalanabilir Zaman Özeti"
+    }
+  },
+  "billable-time-summary-list": {
+    "name": "Faturalanabilir Zaman Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "billable-time-summary-form": "Yeni Rapor"
+    }
+  },
+  "business-details-form": {
+    "name": "İşletme Ayrıntıları — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Adres", "Ülke"],
+    "links": {
+      "settings": "Ayarlar"
+    }
+  },
+  "business-form": {
+    "name": "İş",
+    "tab": 39,
+    "links": {}
+  },
+  "businesses": {
+    "name": "Şirketler",
+    "tab": -1
+  },
+  "capital-account-control-accounts": {
+    "name": "Kontrol Hesapları | Sermaye Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-capital-accounts-form": "Varsayılan Formu"
+    }
+  },
+  "capital-account-form": {
+    "name": "Sermaye Hesabı — Düzenle",
+    "tab": 33
+  },
+  "capital-account-starting-balance-form": {
+    "name": "CapitalAccountStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Sermaye Hesabı", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "capital-account-starting-balance-list": "Başlangıç Bakiyeleri — Sermaye Hesapları"
+    }
+  },
+  "capital-account-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Sermaye Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "capital-account-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "capital-accounts": {
+    "name": "Sermaye Hesapları",
+    "tab": 33,
+    "links": {
+      "capital-account-form": "Varsayılan Formu"
+    }
+  },
+  "capital-accounts-summary-form": {
+    "name": "Sermaye Hesapları Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "capital-accounts-summary-list": "Sermaye Hesapları Özeti"
+    }
+  },
+  "capital-accounts-summary-list": {
+    "name": "Sermaye Hesapları Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "capital-accounts-summary-form": "Yeni Rapor"
+    }
+  },
+  "capital-subaccount-form": {
+    "name": "Alt Hesap — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "capital-subaccounts": "Sermaye Alt Hesapları"
+    }
+  },
+  "capital-subaccounts": {
+    "name": "Sermaye Alt Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "capital-subaccount-form": "Düzenle"
+    }
+  },
+  "cari-form": {
+    "name": "Yeni Cari",
+    "tab": 7
+  },
+  "cariler": {
+    "name": "Cariler",
+    "tab": 7,
+    "links": {
+      "cari-form": "Varsayılan Formu"
+    }
+  },
+  "cash-flow-statement-financing-activity-group-form": {
+    "name": "CashFlowStatementFinancingActivityGroup — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "financing-activities": "Finansman Faaliyetleri"
+    }
+  },
+  "cash-flow-statement-form": {
+    "name": "Nakit Akış Tablosu — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "cash-flow-statement-list": "Nakit Akış Tablosu"
+    }
+  },
+  "cash-flow-statement-groups": {
+    "name": "Nakit Akış Tablosu Grupları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "financing-activities": "Finansman Faaliyetleri",
+      "operating-activities": "İşletme Faaliyetleri",
+      "investing-activities": "Yatırım Faaliyetleri"
+    }
+  },
+  "cash-flow-statement-investing-activity-group-form": {
+    "name": "CashFlowStatementInvestingActivityGroup — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "investing-activities": "Yatırım Faaliyetleri"
+    }
+  },
+  "cash-flow-statement-list": {
+    "name": "Nakit Akış Tablosu",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "cash-flow-statement-form": "Yeni Rapor"
+    }
+  },
+  "cash-flow-statement-operating-activity-group-form": {
+    "name": "CashFlowStatementOperatingActivityGroup — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "operating-activities": "İşletme Faaliyetleri"
+    }
+  },
+  "chart-of-accounts": {
+    "name": "Hesap Planı",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "balance-sheet-group-form": "Yeni Grup",
+      "balance-sheet-account-form": "Yeni Hesap",
+      "balance-sheet-equity-group-name-form": "Düzenle",
+      "balance-sheet-retained-earnings-account-form": "Düzenle",
+      "profit-and-loss-statement-group-form": "Düzenle",
+      "profit-and-loss-statement-account-form": "Düzenle",
+      "profit-and-loss-statement-subtotal-form": "Yeni Toplam",
+      "profit-and-loss-statement-total-form": "Düzenle"
+    }
+  },
+  "checkbox-custom-field-form": {
+    "name": "CheckboxCustomField — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Yerleştirme",
+      "Açıklama",
+      "Exclude from copying or cloning",
+      "Yazdırılan Evrakta Özel Alanı Göster"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "checkbox-custom-fields": "Onay Kutusu Özel Alanları"
+    }
+  },
+  "checkbox-custom-fields": {
+    "name": "Onay Kutusu Özel Alanları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "checkbox-custom-field-form": "Varsayılan Formu"
+    }
+  },
+  "classic-custom-field-form": {
+    "name": "Özel Alan — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Yerleştirme",
+      "Tip",
+      "Boyutu",
+      "Açıklama",
+      "Yazdırılan Evrakta Özel Alanı Göster"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "obsolete-features": "Eski Özellikler",
+      "classic-custom-fields": "Klasik Özel Alanlar"
+    }
+  },
+  "classic-custom-fields": {
+    "name": "Klasik Özel Alanlar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "obsolete-features": "Eski Özellikler",
+      "classic-custom-field-form": "Varsayılan Formu",
+      "upgrade-classic-custom-field": "Güncelleme"
+    }
+  },
+  "control-account-for-bank-accounts-form": {
+    "name": "ControlAccountForBankAccounts — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "bank-and-cash-account-control-accounts": "Kontrol Hesapları | Banka ve Nakit Hesapları"
+    }
+  },
+  "control-account-for-capital-accounts-form": {
+    "name": "ControlAccountForCapitalAccounts — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "capital-account-control-accounts": "Kontrol Hesapları | Sermaye Hesapları"
+    }
+  },
+  "control-account-for-customers-form": {
+    "name": "ControlAccountForCustomers — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "customer-control-accounts": "Kontrol Hesapları | Müşteriler"
+    }
+  },
+  "control-account-for-employees-form": {
+    "name": "ControlAccountForEmployees — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "employee-control-accounts": "Kontrol Hesapları | Personeller"
+    }
+  },
+  "control-account-for-fixed-assets-accumulated-depreciation-form": {
+    "name": "Kontrol hesabı - birikmiş amortisman — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "fixed-asset-accumulated-depreciation-control-accounts": "Kontrol Hesapları | Amortisman Girişleri"
+    }
+  },
+  "control-account-for-fixed-assets-form": {
+    "name": "Kontrol hesabı - edinim maliyeti — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "fixed-asset-control-accounts": "Kontrol Hesapları | Duran Varlıklar"
+    }
+  },
+  "control-account-for-intangible-assets-accumulated-amortization-form": {
+    "name": "Kontrol hesabı - birikmiş amortisman — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "intangible-asset-accumulated-amortization-control-accounts": "Kontrol Hesapları | Amortisman Girişleri"
+    }
+  },
+  "control-account-for-intangible-assets-form": {
+    "name": "Kontrol hesabı - edinme maliyeti — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "intangible-asset-control-accounts": "Kontrol Hesapları | Maddi Olmayan Duran Varlıklar"
+    }
+  },
+  "control-account-for-inventory-items-form": {
+    "name": "ControlAccountForInventoryItems — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "inventory-item-control-accounts": "Kontrol Hesapları | Envanter Ürünleri"
+    }
+  },
+  "control-account-for-investments-form": {
+    "name": "ControlAccountForInvestments — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "investment-control-accounts": "Kontrol Hesapları | Yatırımlar"
+    }
+  },
+  "control-account-for-special-accounts-form": {
+    "name": "ControlAccountForSpecialAccounts — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "special-account-control-accounts": "Kontrol Hesapları | Özel Hesaplar"
+    }
+  },
+  "control-account-for-suppliers-form": {
+    "name": "ControlAccountForSuppliers — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup"],
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "supplier-control-accounts": "Kontrol Hesapları | Satıcılar"
+    }
+  },
+  "control-accounts": {
+    "name": "Kontrol Hesapları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "fixed-asset-accumulated-depreciation-control-accounts": "Amortisman Girişleri",
+      "intangible-asset-accumulated-amortization-control-accounts": "Amortisman Girişleri",
+      "bank-and-cash-account-control-accounts": "Banka ve Nakit Hesapları",
+      "fixed-asset-control-accounts": "Duran Varlıklar",
+      "inventory-item-control-accounts": "Envanter Ürünleri",
+      "intangible-asset-control-accounts": "Maddi Olmayan Duran Varlıklar",
+      "customer-control-accounts": "Müşteriler",
+      "special-account-control-accounts": "Özel Hesaplar",
+      "employee-control-accounts": "Personeller",
+      "supplier-control-accounts": "Satıcılar",
+      "capital-account-control-accounts": "Sermaye Hesapları",
+      "investment-control-accounts": "Yatırımlar"
+    }
+  },
+  "create-new-business": {
+    "name": "Yeni Şirket Oluştur",
+    "tab": -1
+  },
+  "credit-note-footer-form": {
+    "name": "CreditNoteFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "credit-note-footers": "Alacak Dekontu"
+    }
+  },
+  "credit-note-footers": {
+    "name": "Alacak Dekontu",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "credit-note-footer-form": "Varsayılan Formu"
+    }
+  },
+  "credit-note-form": {
+    "name": "Alacak Dekontu — Düzenle",
+    "tab": 11
+  },
+  "credit-note-lines": {
+    "name": "Alacak Dekontu - Satırlar",
+    "tab": 11
+  },
+  "credit-notes": {
+    "name": "Alacak Dekontları",
+    "tab": 11,
+    "links": {
+      "credit-note-form": "Varsayılan Formu",
+      "credit-note-lines": "Alacak Dekontları - Satırlar"
+    }
+  },
+  "currencies": {
+    "name": "Para Birimleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "base-currency-form": "Ana Para Birimi",
+      "exchange-rates": "Döviz Kurları",
+      "foreign-currencies": "Yabancı Para Birimleri"
+    }
+  },
+  "custom-fields": {
+    "name": "Özel Alanlar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "multiple-value-custom-fields": "Çoklu Değer Özel Alanları",
+      "image-custom-fields": "Image Custom Fields",
+      "text-custom-fields": "Metin Özel Alanları",
+      "number-custom-fields": "Numara Özel Alanları",
+      "checkbox-custom-fields": "Onay Kutusu Özel Alanları",
+      "date-custom-fields": "Tarih Özel Alanları"
+    }
+  },
+  "custom-inventory-location-form": {
+    "name": "Özel Envanter Konumu — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod"],
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-locations": "Stok Konumları",
+      "custom-inventory-locations": "Stok Konumları"
+    }
+  },
+  "custom-inventory-locations": {
+    "name": "Stok Konumları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-locations": "Stok Konumları",
+      "custom-inventory-location-form": "Varsayılan Formu"
+    }
+  },
+  "custom-report-form": {
+    "name": "Özel Rapor — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "custom-reports": "Özel Raporlar"
+    }
+  },
+  "custom-reports": {
+    "name": "Özel Raporlar",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "custom-report-form": "Yeni Rapor"
+    }
+  },
+  "customer-control-accounts": {
+    "name": "Kontrol Hesapları | Müşteriler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-customers-form": "Varsayılan Formu"
+    }
+  },
+  "customer-portals": {
+    "name": "Müşteri Portalları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "customer-portal-form": "Varsayılan Formu"
+    }
+  },
+  "customer-statements-transactions-form": {
+    "name": "Müşteri Tabloları ( İşlemler ) — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "customer-statements-transactions-list": "Müşteri Tabloları ( İşlemler )"
+    }
+  },
+  "customer-statements-transactions-list": {
+    "name": "Müşteri Tabloları ( İşlemler )",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "customer-statements-transactions-form": "Dönem Ayarla"
+    }
+  },
+  "customer-statements-unpaid-invoices-form": {
+    "name": "Müşteri Tabloları ( Ödenmemiş Faturalar ) — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "customer-statements-unpaid-invoices-list": "Müşteri Tabloları ( Ödenmemiş Faturalar )"
+    }
+  },
+  "customer-statements-unpaid-invoices-list": {
+    "name": "Müşteri Tabloları ( Ödenmemiş Faturalar )",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "customer-statements-unpaid-invoices-form": "Tarihi Ayarla"
+    }
+  },
+  "customer-summary-form": {
+    "name": "Müşteri Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "customer-summary-list": "Müşteri Özeti"
+    }
+  },
+  "customer-summary-list": {
+    "name": "Müşteri Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "customer-summary-form": "Yeni Rapor"
+    }
+  },
+  "date-and-number-format-form": {
+    "name": "Tarih & Sayı Formatı — Düzenle",
+    "tab": 38,
+    "fields": ["Tarih Formatı", "Zaman Formatı", "Haftanin Ilk Gunu", "Sayı Formatı"],
+    "links": {
+      "settings": "Ayarlar"
+    }
+  },
+  "date-custom-field-form": {
+    "name": "DateCustomField — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Yerleştirme",
+      "Açıklama",
+      "Exclude from copying or cloning",
+      "Yazdırılan Evrakta Özel Alanı Göster"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "date-custom-fields": "Tarih Özel Alanları"
+    }
+  },
+  "date-custom-fields": {
+    "name": "Tarih Özel Alanları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "date-custom-field-form": "Varsayılan Formu"
+    }
+  },
+  "debit-note-footer-form": {
+    "name": "DebitNoteFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "debit-note-footers": "Borç Dekontu"
+    }
+  },
+  "debit-note-footers": {
+    "name": "Borç Dekontu",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "debit-note-footer-form": "Varsayılan Formu"
+    }
+  },
+  "debit-note-form": {
+    "name": "Borç Dekontu — Düzenle",
+    "tab": 19
+  },
+  "debit-note-lines": {
+    "name": "Borç Dekontları - Satırlar",
+    "tab": 19
+  },
+  "debit-notes": {
+    "name": "Borç Dekontları",
+    "tab": 19,
+    "links": {
+      "debit-note-form": "Varsayılan Formu",
+      "debit-note-lines": "Borç Dekontları - Satırlar"
+    }
+  },
+  "default-inventory-location-form": {
+    "name": "Varsayılan Envanter Konumu — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod"],
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-locations": "Stok Konumları"
+    }
+  },
+  "delivery-note-footer-form": {
+    "name": "DeliveryNoteFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "delivery-note-footers": "Sevk İrsaliyesi"
+    }
+  },
+  "delivery-note-footers": {
+    "name": "Sevk İrsaliyesi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "delivery-note-footer-form": "Varsayılan Formu"
+    }
+  },
+  "delivery-note-form": {
+    "name": "Sevk İrsaliyesi — Düzenle",
+    "tab": 13
+  },
+  "delivery-note-lines": {
+    "name": "Sevk İrsaliyeleri - Satırlar",
+    "tab": 13
+  },
+  "delivery-notes": {
+    "name": "Sevk İrsaliyeleri",
+    "tab": 13,
+    "links": {
+      "delivery-note-form": "Varsayılan Formu",
+      "delivery-note-lines": "Sevk İrsaliyeleri - Satırlar"
+    }
+  },
+  "depreciation-calculation-worksheet-form": {
+    "name": "Amortisman Hesaplama Çalışma Sayfası — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "depreciation-calculation-worksheet-list": "Amortisman Hesaplama Çalışma Sayfası"
+    }
+  },
+  "depreciation-calculation-worksheet-list": {
+    "name": "Amortisman Hesaplama Çalışma Sayfası",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "depreciation-calculation-worksheet-form": "Varsayılan Formu"
+    }
+  },
+  "depreciation-entries": {
+    "name": "Amortisman Girişleri",
+    "tab": 30,
+    "links": {
+      "depreciation-entry-form": "Varsayılan Formu"
+    }
+  },
+  "depreciation-entry-form": {
+    "name": "Amortisman Girişi — Düzenle",
+    "tab": 30
+  },
+  "division-form": {
+    "name": "Bölüm — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod"],
+    "links": {
+      "settings": "Ayarlar",
+      "divisions": "Bölümler"
+    }
+  },
+  "divisions": {
+    "name": "Bölümler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "division-form": "Varsayılan Formu"
+    }
+  },
+  "emails": {
+    "name": "E-Postalar",
+    "tab": 39,
+    "links": {}
+  },
+  "employee-control-accounts": {
+    "name": "Kontrol Hesapları | Personeller",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-employees-form": "Varsayılan Formu"
+    }
+  },
+  "employee-form": {
+    "name": "Personel — Düzenle",
+    "tab": 26
+  },
+  "employee-starting-balance-form": {
+    "name": "EmployeeStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Personel", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "employee-starting-balance-list": "Başlangıç Bakiyeleri — Personeller"
+    }
+  },
+  "employee-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Personeller",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "employee-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "employee-summary-form": {
+    "name": "Personel Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "employee-summary-list": "Personel Özeti"
+    }
+  },
+  "employee-summary-list": {
+    "name": "Personel Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "employee-summary-form": "Yeni Rapor"
+    }
+  },
+  "employees": {
+    "name": "Personeller",
+    "tab": 26,
+    "links": {
+      "employee-form": "Varsayılan Formu",
+      "employees-amount-to-pay": "Ödenecek Miktar"
+    }
+  },
+  "employees-amount-to-pay": {
+    "name": "Personeller — Ödenecek Miktar",
+    "tab": 26
+  },
+  "exchange-rate-form": {
+    "name": "Döviz Kuru — Düzenle",
+    "tab": 38,
+    "fields": ["Tarih"],
+    "links": {
+      "settings": "Ayarlar",
+      "currencies": "Para Birimleri",
+      "exchange-rates": "Döviz Kurları"
+    }
+  },
+  "exchange-rates": {
+    "name": "Döviz Kurları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "currencies": "Para Birimleri",
+      "exchange-rate-form": "Varsayılan Formu"
+    }
+  },
+  "expense-claim-footer-form": {
+    "name": "ExpenseClaimFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "expense-claim-footers": "Gider Talebi"
+    }
+  },
+  "expense-claim-footers": {
+    "name": "Gider Talebi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "expense-claim-footer-form": "Varsayılan Formu"
+    }
+  },
+  "expense-claim-form": {
+    "name": "Gider Talebi — Düzenle",
+    "tab": 6
+  },
+  "expense-claim-lines": {
+    "name": "Gider Talebi - Satırlar",
+    "tab": 6
+  },
+  "expense-claim-payer-form": {
+    "name": "Borçlu — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "expense-claim-payers": "Ödeyenler"
+    }
+  },
+  "expense-claim-payers": {
+    "name": "Ödeyenler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "expense-claim-payer-form": "Yeni Gider Talep Ödeyeni"
+    }
+  },
+  "expense-claims": {
+    "name": "Gider Talepleri",
+    "tab": 6,
+    "links": {
+      "expense-claim-form": "Varsayılan Formu",
+      "expense-claim-lines": "Gider Talepleri - Satırlar"
+    }
+  },
+  "expense-claims-summary-form": {
+    "name": "Gider Talepleri Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "expense-claims-summary-list": "Gider Talepleri Özeti"
+    }
+  },
+  "expense-claims-summary-list": {
+    "name": "Gider Talepleri Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "expense-claims-summary-form": "Yeni Rapor"
+    }
+  },
+  "extensions": {
+    "name": "Uzantılar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "extension-form": "Varsayılan Formu",
+      "playground-form": "Playground"
+    }
+  },
+  "financing-activities": {
+    "name": "Finansman Faaliyetleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "cash-flow-statement-financing-activity-group-form": "Varsayılan Formu"
+    }
+  },
+  "fixed-asset-accumulated-depreciation-control-accounts": {
+    "name": "Kontrol Hesapları | Amortisman Girişleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-fixed-assets-accumulated-depreciation-form": "Varsayılan Formu"
+    }
+  },
+  "fixed-asset-control-accounts": {
+    "name": "Kontrol Hesapları | Duran Varlıklar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-fixed-assets-form": "Varsayılan Formu"
+    }
+  },
+  "fixed-asset-form": {
+    "name": "Duran Varlık — Düzenle",
+    "tab": 29
+  },
+  "fixed-asset-starting-balance-form": {
+    "name": "FixedAssetStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Duran Varlık", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "fixed-asset-starting-balance-list": "Başlangıç Bakiyeleri — Duran Varlıklar"
+    }
+  },
+  "fixed-asset-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Duran Varlıklar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "fixed-asset-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "fixed-asset-summary-form": {
+    "name": "Duran Varlık Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "fixed-asset-summary-list": "Duran Varlık Özeti"
+    }
+  },
+  "fixed-asset-summary-list": {
+    "name": "Duran Varlık Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "fixed-asset-summary-form": "Varsayılan Formu"
+    }
+  },
+  "fixed-assets": {
+    "name": "Duran Varlıklar",
+    "tab": 29,
+    "links": {
+      "fixed-asset-form": "Varsayılan Formu"
+    }
+  },
+  "folder-form": {
+    "name": "Klasör — Düzenle",
+    "tab": 36
+  },
+  "folders": {
+    "name": "Klasörler",
+    "tab": 36,
+    "links": {
+      "folder-form": "Varsayılan Formu"
+    }
+  },
+  "footers": {
+    "name": "Altbilgiler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "credit-note-footers": "Alacak Dekontları",
+      "debit-note-footers": "Borç Dekontları",
+      "expense-claim-footers": "Gider Talepleri",
+      "inter-account-transfer-footers": "Hesaplar Arası Transferler",
+      "payslip-footers": "Maaş Bordroları",
+      "goods-receipt-footers": "Mal Makbuzları",
+      "payment-footers": "Ödemeler",
+      "purchase-invoice-footers": "Satın Alma Faturaları",
+      "purchase-order-footers": "Satın Alma Siparişleri",
+      "purchase-quote-footers": "Satın Alma Teklifleri",
+      "sales-invoice-footers": "Satış Faturaları",
+      "sales-order-footers": "Satış Siparişleri",
+      "sales-quote-footers": "Satış Teklifleri",
+      "delivery-note-footers": "Sevk İrsaliyeleri",
+      "receipt-footers": "Tahsilatlar",
+      "journal-entry-footers": "Yevmiye Kayıtları"
+    }
+  },
+  "forecast-form": {
+    "name": "Tahmin — Düzenle",
+    "tab": 38,
+    "fields": ["Tarih", "Tekrar", "Açıklama", "Hesap", "Tutar"],
+    "links": {
+      "settings": "Ayarlar",
+      "forecasts": "Tahminler"
+    }
+  },
+  "forecasts": {
+    "name": "Tahminler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "forecast-form": "Yeni Tahmin"
+    }
+  },
+  "foreign-currencies": {
+    "name": "Yabancı Para Birimleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "currencies": "Para Birimleri",
+      "foreign-currency-form": "Varsayılan Formu"
+    }
+  },
+  "foreign-currency-form": {
+    "name": "Yabancı Para Birimi — Düzenle",
+    "tab": 38,
+    "fields": ["Kod", "Ad", "Sembol", "Ondalık Basamak"],
+    "links": {
+      "settings": "Ayarlar",
+      "currencies": "Para Birimleri",
+      "foreign-currencies": "Yabancı Para Birimleri"
+    }
+  },
+  "general-ledger-summary-form": {
+    "name": "Büyük Defter Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "general-ledger-summary-list": "Büyük Defter Özeti"
+    }
+  },
+  "general-ledger-summary-list": {
+    "name": "Büyük Defter Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "general-ledger-summary-form": "Yeni Rapor"
+    }
+  },
+  "general-ledger-transactions-form": {
+    "name": "Büyük Defter İşlemleri — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "general-ledger-transactions-list": "Büyük Defter İşlemleri"
+    }
+  },
+  "general-ledger-transactions-list": {
+    "name": "Büyük Defter İşlemleri",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "general-ledger-transactions-form": "Yeni Rapor"
+    }
+  },
+  "goods-receipt-footer-form": {
+    "name": "GoodsReceiptFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "goods-receipt-footers": "Mal Makbuzu"
+    }
+  },
+  "goods-receipt-footers": {
+    "name": "Mal Makbuzu",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "goods-receipt-footer-form": "Varsayılan Formu"
+    }
+  },
+  "goods-receipt-form": {
+    "name": "Mal Makbuzu — Düzenle",
+    "tab": 20
+  },
+  "goods-receipt-lines": {
+    "name": "Mal Makbuzları - Satırlar",
+    "tab": 20
+  },
+  "goods-receipts": {
+    "name": "Mal Makbuzları",
+    "tab": 20,
+    "links": {
+      "goods-receipt-form": "Varsayılan Formu",
+      "goods-receipt-lines": "Mal Makbuzları - Satırlar"
+    }
+  },
+  "history": {
+    "name": "Geçmiş",
+    "tab": 39,
+    "links": {
+      "history-view": "Göster"
+    }
+  },
+  "image-custom-field-form": {
+    "name": "ImageCustomField — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Width",
+      "Height",
+      "Yerleştirme",
+      "Açıklama",
+      "Exclude from copying or cloning",
+      "Yazdırılan Evrakta Özel Alanı Göster"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "image-custom-fields": "Image Custom Fields"
+    }
+  },
+  "image-custom-fields": {
+    "name": "Image Custom Fields",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "image-custom-field-form": "Varsayılan Formu"
+    }
+  },
+  "import-bank-statement": {
+    "name": "Banka Durumunu İçe Aktar",
+    "tab": 1
+  },
+  "import-business": {
+    "name": "Şirketi İçeri Aktar",
+    "tab": -1
+  },
+  "intangible-asset-accumulated-amortization-control-accounts": {
+    "name": "Kontrol Hesapları | Amortisman Girişleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-intangible-assets-accumulated-amortization-form": "Varsayılan Formu"
+    }
+  },
+  "intangible-asset-control-accounts": {
+    "name": "Kontrol Hesapları | Maddi Olmayan Duran Varlıklar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-intangible-assets-form": "Varsayılan Formu"
+    }
+  },
+  "intangible-asset-form": {
+    "name": "Maddi Olmayan Varlık — Düzenle",
+    "tab": 31
+  },
+  "intangible-asset-starting-balance-form": {
+    "name": "IntangibleAssetStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Maddi Olmayan Varlık", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "intangible-asset-starting-balance-list": "Başlangıç Bakiyeleri — Maddi Olmayan Duran Varlıklar"
+    }
+  },
+  "intangible-asset-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Maddi Olmayan Duran Varlıklar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "intangible-asset-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "intangible-asset-summary-form": {
+    "name": "Maddi Olmayan Duran Varlık Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "intangible-asset-summary-list": "Maddi Olmayan Duran Varlık Özeti"
+    }
+  },
+  "intangible-asset-summary-list": {
+    "name": "Maddi Olmayan Duran Varlık Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "intangible-asset-summary-form": "Yeni Rapor"
+    }
+  },
+  "intangible-assets": {
+    "name": "Maddi Olmayan Duran Varlıklar",
+    "tab": 31,
+    "links": {
+      "intangible-asset-form": "Varsayılan Formu"
+    }
+  },
+  "inter-account-transfer-footer-form": {
+    "name": "InterAccountTransferFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "inter-account-transfer-footers": "Hesaplar Arası Transfer"
+    }
+  },
+  "inter-account-transfer-footers": {
+    "name": "Hesaplar Arası Transfer",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "inter-account-transfer-footer-form": "Varsayılan Formu"
+    }
+  },
+  "inter-account-transfer-form": {
+    "name": "Hesaplar Arası Transfer — Düzenle",
+    "tab": 4
+  },
+  "inter-account-transfers": {
+    "name": "Hesaplar Arası Transferler",
+    "tab": 4,
+    "links": {
+      "inter-account-transfer-form": "Varsayılan Formu"
+    }
+  },
+  "inventment-form": {
+    "name": "Yatırım — Düzenle",
+    "tab": 28
+  },
+  "inventory-cost-correction": {
+    "name": "Envanter Maliyet Düzeltmesi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-unit-costs": "Stok Birim Maliyetleri"
+    }
+  },
+  "inventory-costing-calculation-worksheet-form": {
+    "name": "Envanter Maliyetlendirme Hesaplaması Çalışma Sayfası — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-costing-calculation-worksheet-list": "Envanter Maliyetlendirme Hesaplaması Çalışma Sayfası"
+    }
+  },
+  "inventory-costing-calculation-worksheet-list": {
+    "name": "Envanter Maliyetlendirme Hesaplaması Çalışma Sayfası",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-costing-calculation-worksheet-form": "Varsayılan Formu"
+    }
+  },
+  "inventory-item-control-accounts": {
+    "name": "Kontrol Hesapları | Envanter Ürünleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-inventory-items-form": "Varsayılan Formu"
+    }
+  },
+  "inventory-item-form": {
+    "name": "Envanter Ürünü — Düzenle",
+    "tab": 21
+  },
+  "inventory-item-starting-balance-form": {
+    "name": "InventoryItemStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Envanter Ürünü", "Eldeki Miktar", "Alınacak Miktar", "Teslim Edilecek Miktar"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "inventory-item-starting-balance-list": "Başlangıç Bakiyeleri — Envanter Ürünleri"
+    }
+  },
+  "inventory-item-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Envanter Ürünleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "inventory-item-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "inventory-items": {
+    "name": "Envanter Ürünleri",
+    "tab": 21,
+    "links": {
+      "inventory-item-form": "Varsayılan Formu"
+    }
+  },
+  "inventory-kit-form": {
+    "name": "Envanter Malzemesi — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ürün Kodu",
+      "Ürün Adı",
+      "Birimi",
+      "Envanter Ürünü",
+      "Mik",
+      "Otomatik Doldur — Satır Açıklaması",
+      "Otomatik Doldur — Birim Fiyat",
+      "Otomatik Doldur — Satışlar — Bölüm",
+      "Otomatik Doldur — Vergi Kodu",
+      "Özel Gelir Hesabı",
+      "Baskı belgelerinde öğe adını gizle"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-kits": "Envanter Setleri"
+    }
+  },
+  "inventory-kits": {
+    "name": "Envanter Setleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-kit-form": "Varsayılan Formu"
+    }
+  },
+  "inventory-locations": {
+    "name": "Stok Konumları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-inventory-locations": "Özel envanter konumları",
+      "default-inventory-location-form": "Varsayılan Envanter Konumu"
+    }
+  },
+  "inventory-profit-margin-form": {
+    "name": "Envanter Kâr Marjı — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-profit-margin-list": "Envanter Kâr Marjı"
+    }
+  },
+  "inventory-profit-margin-list": {
+    "name": "Envanter Kâr Marjı",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-profit-margin-form": "Yeni Rapor"
+    }
+  },
+  "inventory-quantity-summary-form": {
+    "name": "InventoryQuantityMovement — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-quantity-summary-list": "Stok Miktar Hareketi"
+    }
+  },
+  "inventory-quantity-summary-list": {
+    "name": "Stok Miktar Hareketi",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-quantity-summary-form": "Yeni Rapor"
+    }
+  },
+  "inventory-transfer-form": {
+    "name": "Stok Transferi — Düzenle",
+    "tab": 22
+  },
+  "inventory-transfer-lines": {
+    "name": "Stok Transferi - Satırlar",
+    "tab": 22
+  },
+  "inventory-transfers": {
+    "name": "Stok Transferleri",
+    "tab": 22,
+    "links": {
+      "inventory-transfer-form": "Varsayılan Formu",
+      "inventory-transfer-lines": "Stok Transferleri - Satırlar"
+    }
+  },
+  "inventory-unit-cost-form": {
+    "name": "Envanter Birim Maliyeti — Düzenle",
+    "tab": 38,
+    "fields": ["Tarih", "Envanter Ürünü", "Birim maliyeti"],
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-unit-costs": "Stok Birim Maliyetleri"
+    }
+  },
+  "inventory-unit-costs": {
+    "name": "Stok Birim Maliyetleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "inventory-unit-cost-form": "Varsayılan Formu",
+      "inventory-cost-correction": "Envanter Maliyet Düzeltmesi"
+    }
+  },
+  "inventory-value-summary-form": {
+    "name": "Stok Değer Hareketi — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-value-summary-list": "Stok Değer Hareketi"
+    }
+  },
+  "inventory-value-summary-list": {
+    "name": "Stok Değer Hareketi",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "inventory-value-summary-form": "Yeni Rapor"
+    }
+  },
+  "inventory-write-off-form": {
+    "name": "Envanter Değer Kaybı — Düzenle",
+    "tab": 23
+  },
+  "inventory-write-offs": {
+    "name": "Envanter Değer Kayıpları",
+    "tab": 23,
+    "links": {
+      "inventory-write-off-form": "Varsayılan Formu"
+    }
+  },
+  "investing-activities": {
+    "name": "Yatırım Faaliyetleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "cash-flow-statement-investing-activity-group-form": "Varsayılan Formu"
+    }
+  },
+  "investment-control-accounts": {
+    "name": "Kontrol Hesapları | Yatırımlar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-investments-form": "Varsayılan Formu"
+    }
+  },
+  "investment-market-price-form": {
+    "name": "Yatırım Piyasa Fiyatı — Düzenle",
+    "tab": 38,
+    "fields": ["Tarih", "Yatırım"],
+    "links": {
+      "settings": "Ayarlar",
+      "investment-market-prices": "Yatırım Piyasa Fiyatları"
+    }
+  },
+  "investment-market-prices": {
+    "name": "Yatırım Piyasa Fiyatları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "investment-market-price-form": "Varsayılan Formu"
+    }
+  },
+  "investment-starting-balance-form": {
+    "name": "InvestmentStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Yatırım", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "investment-starting-balance-list": "Başlangıç Bakiyeleri — Yatırımlar"
+    }
+  },
+  "investment-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Yatırımlar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "investment-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "investments": {
+    "name": "Yatırımlar",
+    "tab": 28,
+    "links": {
+      "inventment-form": "Varsayılan Formu"
+    }
+  },
+  "journal-entries": {
+    "name": "Yevmiye Kayıtları",
+    "tab": 35,
+    "links": {
+      "journal-entry-form": "Varsayılan Formu",
+      "journal-entry-lines": "Yevmiye Kayıtları - Satırlar"
+    }
+  },
+  "journal-entry-footer-form": {
+    "name": "JournalEntryFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "journal-entry-footers": "Yevmiye Kaydı"
+    }
+  },
+  "journal-entry-footers": {
+    "name": "Yevmiye Kaydı",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "journal-entry-footer-form": "Varsayılan Formu"
+    }
+  },
+  "journal-entry-form": {
+    "name": "Yevmiye Kaydı — Düzenle",
+    "tab": 35
+  },
+  "journal-entry-lines": {
+    "name": "Yevmiye Kaydı - Satırlar",
+    "tab": 35
+  },
+  "late-payment-fee-form": {
+    "name": "Geç Ödeme Ücreti — Düzenle",
+    "tab": 12
+  },
+  "late-payment-fees": {
+    "name": "Geç Ödeme Ücreti",
+    "tab": 12,
+    "links": {
+      "late-payment-fee-form": "Varsayılan Formu"
+    }
+  },
+  "lock-date-form": {
+    "name": "Kapanış Tarihi — Düzenle",
+    "tab": 38,
+    "fields": ["Muhasebe dönemlerini kilitle"],
+    "links": {
+      "settings": "Ayarlar"
+    }
+  },
+  "multiple-value-custom-field-form": {
+    "name": "MultipleValueCustomField — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Yerleştirme",
+      "Seçenekler",
+      "Açıklama",
+      "Exclude from copying or cloning",
+      "Yazdırılan Evrakta Özel Alanı Göster"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "multiple-value-custom-fields": "Çoklu Değer Özel Alanları"
+    }
+  },
+  "multiple-value-custom-fields": {
+    "name": "Çoklu Değer Özel Alanları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "multiple-value-custom-field-form": "Varsayılan Formu"
+    }
+  },
+  "non-inventory-item-form": {
+    "name": "Stok Dışı Ürün — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Kod",
+      "Ad",
+      "Birimi",
+      "Satıldığında",
+      "Satın Alındığında",
+      "Otomatik Doldur — Satır Açıklaması",
+      "Otomatik Doldur — Satışlar — Birim Fiyat",
+      "Otomatik Doldur — Alışlar — Birim Fiyat",
+      "Otomatik Doldur — Vergi Kodu",
+      "Otomatik Doldur — Bölüm",
+      "Baskı belgelerinde öğe adını gizle"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "non-inventory-items": "Stok Dışı Ürünler"
+    }
+  },
+  "non-inventory-items": {
+    "name": "Stok Dışı Ürünler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "non-inventory-item-form": "Varsayılan Formu"
+    }
+  },
+  "number-custom-field-form": {
+    "name": "NumberCustomField — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Yerleştirme",
+      "Açıklama",
+      "Exclude from copying or cloning",
+      "Minimal ondalık basamakları",
+      "Yazdırılan Evrakta Özel Alanı Göster",
+      "Toplam Tutarı Gizle"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "number-custom-fields": "Numara Özel Alanları"
+    }
+  },
+  "number-custom-fields": {
+    "name": "Numara Özel Alanları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "number-custom-field-form": "Varsayılan Formu"
+    }
+  },
+  "obsolete-features": {
+    "name": "Eski Özellikler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "classic-custom-fields": "Klasik Özel Alanlar",
+      "script-extensions": "ScriptExtensions"
+    }
+  },
+  "operating-activities": {
+    "name": "İşletme Faaliyetleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "cash-flow-statement-operating-activity-group-form": "Varsayılan Formu"
+    }
+  },
+  "payment-footer-form": {
+    "name": "PaymentFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "payment-footers": "Ödeme"
+    }
+  },
+  "payment-footers": {
+    "name": "Ödeme",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "payment-footer-form": "Varsayılan Formu"
+    }
+  },
+  "payment-form": {
+    "name": "Ödeme — Düzenle",
+    "tab": 3
+  },
+  "payment-lines": {
+    "name": "Ödemeler — Satırlar",
+    "tab": 3
+  },
+  "payment-rule-form": {
+    "name": "Ödeme Kuralı — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Banka hesabı ise",
+      "... ve miktarıdır",
+      "ve açıklama içerir",
+      "Ödeme yapılan kişi",
+      "Hesap",
+      "Kolon — Açıklama",
+      "Kolon — Mik"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "bank-rules": "Banka Kuralları",
+      "payment-rules": "Ödeme Kuralları"
+    }
+  },
+  "payment-rules": {
+    "name": "Ödeme Kuralları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "bank-rules": "Banka Kuralları",
+      "payment-rule-form": "Varsayılan Formu"
+    }
+  },
+  "payments": {
+    "name": "Ödemeler",
+    "tab": 3,
+    "links": {
+      "payment-form": "Varsayılan Formu",
+      "payments-find-and-recode": "Bul ve yeniden kodla",
+      "payment-lines": "Ödeme - Satırlar"
+    }
+  },
+  "payslip-contribution-item-reporting-categories": {
+    "name": "Maaş Bordrosu Katkı Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-payslip-items": "ReportingCategoriesForPayslipItems",
+      "payslip-contribution-item-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-contribution-item-reporting-category-form": {
+    "name": "PayslipContributionItemReportingCategory — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-payslip-items": "ReportingCategoriesForPayslipItems",
+      "payslip-contribution-item-reporting-categories": "Maaş Bordrosu Katkı Öğeleri"
+    }
+  },
+  "payslip-contribution-items": {
+    "name": "Maaş Bordrosu Katkı Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "payslip-employer-contribution-item-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-deduction-item-form": {
+    "name": "Maaş Bordrosu Kesinti Öğesi — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Hesap"],
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "payslip-deduction-items": "Maaş Bordrosu Kesinti Öğeleri"
+    }
+  },
+  "payslip-deduction-item-reporting-categories": {
+    "name": "Maaş Bordrosu Kesinti Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-payslip-items": "ReportingCategoriesForPayslipItems",
+      "payslip-deduction-item-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-deduction-item-reporting-category-form": {
+    "name": "PayslipDeductionItemReportingCategory — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-payslip-items": "ReportingCategoriesForPayslipItems",
+      "payslip-deduction-item-reporting-categories": "Maaş Bordrosu Kesinti Öğeleri"
+    }
+  },
+  "payslip-deduction-items": {
+    "name": "Maaş Bordrosu Kesinti Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "payslip-deduction-item-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-earnings-item-form": {
+    "name": "Maaş Bordrosu Kazanç Öğesi — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Gider Hesabı"],
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "payslip-earnings-items": "Maaş Bordrosu Kazanç Öğeleri"
+    }
+  },
+  "payslip-earnings-item-reporting-categories": {
+    "name": "Maaş Bordrosu Kazanç Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-payslip-items": "ReportingCategoriesForPayslipItems",
+      "payslip-earnings-item-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-earnings-item-reporting-category-form": {
+    "name": "PayslipEarningsItemReportingCategory — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-payslip-items": "ReportingCategoriesForPayslipItems",
+      "payslip-earnings-item-reporting-categories": "Maaş Bordrosu Kazanç Öğeleri"
+    }
+  },
+  "payslip-earnings-items": {
+    "name": "Maaş Bordrosu Kazanç Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "payslip-earnings-item-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-employer-contribution-item-form": {
+    "name": "Maaş Bordrosu Katkı Öğesi — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Gider Hesabı", "Yükümlülük Hesabı"],
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "payslip-contribution-items": "Maaş Bordrosu Katkı Öğeleri"
+    }
+  },
+  "payslip-footer-form": {
+    "name": "PayslipFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "payslip-footers": "Maaş Bordrosu"
+    }
+  },
+  "payslip-footers": {
+    "name": "Maaş Bordrosu",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "payslip-footer-form": "Varsayılan Formu"
+    }
+  },
+  "payslip-form": {
+    "name": "Maaş Bordrosu — Düzenle",
+    "tab": 27
+  },
+  "payslip-items": {
+    "name": "Maaş Bordrosu Öğeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "payslip-contribution-items": "Maaş Bordrosu Katkı Öğeleri",
+      "payslip-earnings-items": "Maaş Bordrosu Kazanç Öğeleri",
+      "payslip-deduction-items": "Maaş Bordrosu Kesinti Öğeleri"
+    }
+  },
+  "payslip-summary-form": {
+    "name": "Maaş Bordrosu Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "payslip-summary-list": "Maaş Bordrosu Özeti"
+    }
+  },
+  "payslip-summary-list": {
+    "name": "Maaş Bordrosu Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "payslip-summary-form": "Yeni Rapor"
+    }
+  },
+  "payslip-totals-per-item-and-employee-form": {
+    "name": "Ürün ve Personel Başına Maaş Bordrosu Toplamları — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "payslip-totals-per-item-and-employee-list": "Ürün ve Personel Başına Maaş Bordrosu Toplamları"
+    }
+  },
+  "payslip-totals-per-item-and-employee-list": {
+    "name": "Ürün ve Personel Başına Maaş Bordrosu Toplamları",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "payslip-totals-per-item-and-employee-form": "Yeni Rapor"
+    }
+  },
+  "payslips": {
+    "name": "Maaş Bordroları",
+    "tab": 27,
+    "links": {
+      "payslip-form": "Varsayılan Formu"
+    }
+  },
+  "production-order-form": {
+    "name": "Üretim Siparişi — Düzenle",
+    "tab": 24
+  },
+  "production-orders": {
+    "name": "Üretim Siparişleri",
+    "tab": 24,
+    "links": {
+      "production-order-form": "Varsayılan Formu"
+    }
+  },
+  "profit-and-loss-statement-account-form": {
+    "name": "Kar ve Zarar Tablosu Hesabı — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Kod", "Grup", "Otomatik Doldur — Satır Açıklaması"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "profit-and-loss-statement-actual-vs-budget-form": {
+    "name": "Kâr ve Zarar Hesap Beyanı (Güncel-Bütçe) — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "profit-and-loss-statement-actual-vs-budget-list": "Kâr ve Zarar Hesap Beyanı (Güncel-Bütçe)"
+    }
+  },
+  "profit-and-loss-statement-actual-vs-budget-list": {
+    "name": "Kâr ve Zarar Hesap Beyanı (Güncel-Bütçe)",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "profit-and-loss-statement-actual-vs-budget-form": "Yeni Rapor"
+    }
+  },
+  "profit-and-loss-statement-form": {
+    "name": "Kar ve Zarar Tablosu — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "profit-and-loss-statement-list": "Kar ve Zarar Tablosu"
+    }
+  },
+  "profit-and-loss-statement-group-form": {
+    "name": "Kar ve Zarar Tablosu Grubu — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Tip"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "profit-and-loss-statement-list": {
+    "name": "Kar ve Zarar Tablosu",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "profit-and-loss-statement-form": "Yeni Rapor"
+    }
+  },
+  "profit-and-loss-statement-subtotal-form": {
+    "name": "Ara Toplam — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "profit-and-loss-statement-total-form": {
+    "name": "ProfitAndLossStatementTotal — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "project-form": {
+    "name": "Proje — Düzenle",
+    "tab": 25
+  },
+  "projects": {
+    "name": "Projeler",
+    "tab": 25,
+    "links": {
+      "project-form": "Varsayılan Formu"
+    }
+  },
+  "purchase-invoice-footer-form": {
+    "name": "PurchaseInvoiceFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "purchase-invoice-footers": "Satın Alma Faturası"
+    }
+  },
+  "purchase-invoice-footers": {
+    "name": "Satın Alma Faturası",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "purchase-invoice-footer-form": "Varsayılan Formu"
+    }
+  },
+  "purchase-invoice-form": {
+    "name": "Satın Alma Faturası — Düzenle",
+    "tab": 18
+  },
+  "purchase-invoice-lines": {
+    "name": "Satın Alma Faturaları - Satırlar",
+    "tab": 18
+  },
+  "purchase-invoice-starting-balance-form": {
+    "name": "PurchaseInvoiceStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Satın Alma Faturası", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "purchase-invoice-starting-balance-list": "Başlangıç Bakiyeleri — Satın Alma Faturaları"
+    }
+  },
+  "purchase-invoice-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Satın Alma Faturaları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "purchase-invoice-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "purchase-invoices": {
+    "name": "Satın Alma Faturaları",
+    "tab": 18,
+    "links": {
+      "purchase-invoice-form": "Varsayılan Formu",
+      "purchase-invoice-lines": "Satın Alma Faturaları - Satırlar"
+    }
+  },
+  "purchase-order-footer-form": {
+    "name": "PurchaseOrderFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "purchase-order-footers": "Satın Alma Siparişi"
+    }
+  },
+  "purchase-order-footers": {
+    "name": "Satın Alma Siparişi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "purchase-order-footer-form": "Varsayılan Formu"
+    }
+  },
+  "purchase-order-form": {
+    "name": "Satın Alma Siparişi — Düzenle",
+    "tab": 17
+  },
+  "purchase-order-lines": {
+    "name": "Satın Alma Siparişi - Satırlar",
+    "tab": 17
+  },
+  "purchase-orders": {
+    "name": "Satın Alma Siparişleri",
+    "tab": 17,
+    "links": {
+      "purchase-order-form": "Varsayılan Formu",
+      "purchase-order-lines": "Satın Alma Siparişi - Satırlar"
+    }
+  },
+  "purchase-quote-footer-form": {
+    "name": "PurchaseQuoteFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "purchase-quote-footers": "Satın Alma Teklifi"
+    }
+  },
+  "purchase-quote-footers": {
+    "name": "Satın Alma Teklifi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "purchase-quote-footer-form": "Varsayılan Formu"
+    }
+  },
+  "purchase-quote-form": {
+    "name": "Satın Alma Teklifi — Düzenle",
+    "tab": 16
+  },
+  "purchase-quote-lines": {
+    "name": "Satın Alma Teklifi - Satırlar",
+    "tab": 16
+  },
+  "purchase-quotes": {
+    "name": "Satın Alma Teklifleri",
+    "tab": 16,
+    "links": {
+      "purchase-quote-form": "Varsayılan Formu",
+      "purchase-quote-lines": "Satın Alma Teklifleri - Satırlar"
+    }
+  },
+  "realized-investment-gains-summary-form": {
+    "name": "RealizedInvestmentGainsSummary — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "realized-investment-gains-summary-list": "Yatırımlardan sermaye kazançları"
+    }
+  },
+  "realized-investment-gains-summary-list": {
+    "name": "Yatırımlardan sermaye kazançları",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "realized-investment-gains-summary-form": "Varsayılan Formu"
+    }
+  },
+  "receipt-footer-form": {
+    "name": "ReceiptFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "receipt-footers": "Makbuz"
+    }
+  },
+  "receipt-footers": {
+    "name": "Makbuz",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "receipt-footer-form": "Varsayılan Formu"
+    }
+  },
+  "receipt-form": {
+    "name": "Makbuz — Düzenle",
+    "tab": 2
+  },
+  "receipt-lines": {
+    "name": "Makbuz - Satırlar",
+    "tab": 2
+  },
+  "receipt-rule-form": {
+    "name": "Fatura Kuralı — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Banka hesabı ise",
+      "... ve miktarıdır",
+      "ve açıklama içerir",
+      "Ödeyen",
+      "Hesap",
+      "Kolon — Açıklama",
+      "Kolon — Mik"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "bank-rules": "Banka Kuralları",
+      "receipt-rules": "Fatura Kuralları"
+    }
+  },
+  "receipt-rules": {
+    "name": "Fatura Kuralları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "bank-rules": "Banka Kuralları",
+      "receipt-rule-form": "Varsayılan Formu"
+    }
+  },
+  "receipts": {
+    "name": "Tahsilatlar",
+    "tab": 2,
+    "links": {
+      "receipt-form": "Varsayılan Formu",
+      "receipts-find-and-recode": "Bul ve yeniden kodla",
+      "receipt-lines": "Makbuz - Satırlar"
+    }
+  },
+  "receipts-and-payments-summary-form": {
+    "name": "Tahsilatlar & Ödemeler Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "receipts-and-payments-summary-list": "Tahsilatlar & Ödemeler Özeti"
+    }
+  },
+  "receipts-and-payments-summary-list": {
+    "name": "Tahsilatlar & Ödemeler Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "receipts-and-payments-summary-form": "Yeni Rapor"
+    }
+  },
+  "recurring-inter-account-transfer-form": {
+    "name": "Tekrarlanan Hesaplar Arası Transfer — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Süre",
+      "Açıklama",
+      "Hesaptan Öde",
+      "Alınan",
+      "Otomatik Referans",
+      "Altbilgiler"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-inter-account-transfers": "Düzenli Hesaplar Arası Transferler — Beklemede"
+    }
+  },
+  "recurring-inter-account-transfers": {
+    "name": "Düzenli Hesaplar Arası Transferler — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-inter-account-transfer-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-journal-entries": {
+    "name": "Tekrar Eden Yevmiye Kayıtları — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-journal-entry-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-journal-entry-form": {
+    "name": "Tekrar Eden Yevmiye Kaydı — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Süre",
+      "Açıklama",
+      "Hesap",
+      "Borç",
+      "Alacak",
+      "Kolon — Ürün",
+      "Kolon — Açıklama",
+      "Kolon — Mik",
+      "Altbilgiler",
+      "Otomatik Referans"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-journal-entries": "Tekrar Eden Yevmiye Kayıtları — Beklemede"
+    }
+  },
+  "recurring-payment-form": {
+    "name": "Tekrar Eden Ödeme — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Süre",
+      "Hesaptan Öde",
+      "Ödeme yapılan kişi",
+      "Açıklama",
+      "Hesap",
+      "Tutar",
+      "Toplam",
+      "Kolon — Sıra Numarası",
+      "Kolon — Açıklama",
+      "Kolon — Mik",
+      "Kolon — İndirim",
+      "Otomatik Referans",
+      "Özel Başlık",
+      "Altbilgiler"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-payments": "Tekrarlanan Ödemeler — Beklemede"
+    }
+  },
+  "recurring-payments": {
+    "name": "Tekrarlanan Ödemeler — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-payment-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-payslip-form": {
+    "name": "Yinelenen Maaş Bordrosu — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Süre",
+      "Personel",
+      "Açıklama",
+      "Kazançlar",
+      "Units",
+      "Birim Fiyat",
+      "Tutar",
+      "Kesintiler",
+      "Katkılar",
+      "Belirli periyot için toplamı göster",
+      "Özel Başlık",
+      "Altbilgiler",
+      "Otomatik Referans"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-payslips": "Yinelenen Maaş Bordroları — Beklemede"
+    }
+  },
+  "recurring-payslips": {
+    "name": "Yinelenen Maaş Bordroları — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-payslip-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-purchase-invoice-form": {
+    "name": "Tekrar Eden Satın Alım Faturası — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Vade Tarihi",
+      "Süre",
+      "Cari",
+      "Açıklama",
+      "Hesap",
+      "Mik",
+      "Birim Fiyat",
+      "Toplam",
+      "Kolon — Sıra Numarası",
+      "Kolon — Açıklama",
+      "Otomatik Referans",
+      "İndirim",
+      "Stopaj Vergisi",
+      "Altbilgiler"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-purchase-invoices": "Tekrar Eden Satın Alım Faturaları — Beklemede"
+    }
+  },
+  "recurring-purchase-invoices": {
+    "name": "Tekrar Eden Satın Alım Faturaları — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-purchase-invoice-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-purchase-order-form": {
+    "name": "Tekrarlayan Satın Alma Siparişi — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Vade Tarihi",
+      "Süre",
+      "Cari",
+      "Açıklama",
+      "Mik",
+      "Birim Fiyat",
+      "Toplam",
+      "Kolon — Sıra Numarası",
+      "Kolon — İndirim",
+      "Stopaj Vergisi",
+      "Altbilgiler",
+      "Otomatik Referans"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-purchase-orders": "Tekrarlanan Satın Alma Siparişleri — Beklemede"
+    }
+  },
+  "recurring-purchase-orders": {
+    "name": "Tekrarlanan Satın Alma Siparişleri — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-purchase-order-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-receipt-form": {
+    "name": "Tekrarlanan Tahsilat — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Süre",
+      "Ödeyen",
+      "Alınan",
+      "Açıklama",
+      "Hesap",
+      "Tutar",
+      "Toplam",
+      "Kolon — Sıra Numarası",
+      "Kolon — Açıklama",
+      "Kolon — Mik",
+      "Kolon — İndirim",
+      "Otomatik Referans",
+      "Özel Başlık",
+      "Altbilgiler"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-receipts": "Tekrarlanan Tahsilatlar — Beklemede"
+    }
+  },
+  "recurring-receipts": {
+    "name": "Tekrarlanan Tahsilatlar — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-receipt-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-sales-invoice-form": {
+    "name": "Yinelenen Satış Faturası — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "DueDateDays",
+      "Süre",
+      "Cari",
+      "Fatura Adresi",
+      "Açıklama",
+      "Hesap",
+      "Mik",
+      "Birim Fiyat",
+      "Toplam",
+      "Kolon — Sıra Numarası",
+      "Kolon — Açıklama",
+      "Kolon — İndirim",
+      "Tutarlara Vergi Dahildir",
+      "Yuvarlama",
+      "Stopaj Vergisi",
+      "Erken Ödeme İndirimi",
+      "Geç Ödeme Ücreti",
+      "Özel Başlık",
+      "Sözcüklerle toplam tutar",
+      "Vade Tarihini Gizle",
+      "Altbilgiler",
+      "Otomatik Referans"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-sales-invoices": "Yinelenen Satış Faturaları — Beklemede"
+    }
+  },
+  "recurring-sales-invoices": {
+    "name": "Yinelenen Satış Faturaları — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-sales-invoice-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-sales-order-form": {
+    "name": "Tekrarlayan Satış Siparişi — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Geçerlilik Tarihi",
+      "Süre",
+      "Cari",
+      "Fatura Adresi",
+      "Açıklama",
+      "Mik",
+      "Birim Fiyat",
+      "Toplam",
+      "Kolon — Sıra Numarası",
+      "Kolon — İndirim",
+      "Stopaj Vergisi",
+      "Özel Başlık",
+      "Altbilgiler",
+      "Otomatik Referans"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-sales-orders": "Tekrarlanan Satış Siparişleri — Beklemede"
+    }
+  },
+  "recurring-sales-orders": {
+    "name": "Tekrarlanan Satış Siparişleri — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-sales-order-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-sales-quote-form": {
+    "name": "Tekrarlayan Satış Teklifi — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Sonraki Düzenleme Tarihi",
+      "Geçerlilik Tarihi",
+      "Süre",
+      "Cari",
+      "Fatura Adresi",
+      "Açıklama",
+      "Mik",
+      "Birim Fiyat",
+      "Toplam",
+      "Yuvarlama",
+      "Kolon — Sıra Numarası",
+      "Kolon — İndirim",
+      "Stopaj Vergisi",
+      "Toplam Tutarı Gizle",
+      "Özel Başlık",
+      "Altbilgiler",
+      "Otomatik Referans"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-sales-quotes": "Tekrarlanan Satış Teklifleri — Beklemede"
+    }
+  },
+  "recurring-sales-quotes": {
+    "name": "Tekrarlanan Satış Teklifleri — Beklemede",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "recurring-sales-quote-form": "Varsayılan Formu"
+    }
+  },
+  "recurring-transactions": {
+    "name": "Tekrarlanan İşlemler",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "recurring-inter-account-transfers": "Düzenli Hesaplar Arası Transferler",
+      "recurring-purchase-invoices": "Tekrar Eden Satın Alım Faturaları",
+      "recurring-journal-entries": "Tekrar Eden Yevmiye Kayıtları",
+      "recurring-payments": "Tekrarlanan Ödemeler",
+      "recurring-purchase-orders": "Tekrarlanan Satın Alma Siparişleri",
+      "recurring-sales-orders": "Tekrarlanan Satış Siparişleri",
+      "recurring-sales-quotes": "Tekrarlanan Satış Teklifleri",
+      "recurring-receipts": "Tekrarlanan Tahsilatlar",
+      "recurring-payslips": "Yinelenen Maaş Bordroları",
+      "recurring-sales-invoices": "Yinelenen Satış Faturaları"
+    }
+  },
+  "reorder-chart-of-accounts": {
+    "name": "Hesap Planı",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "chart-of-accounts": "Hesap Planı"
+    }
+  },
+  "report-transformation-form": {
+    "name": "ReportTransformation2 — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Tarihinden",
+      "Tarihine",
+      "Personel",
+      "Kolonlar",
+      "Muhasebe Yöntemi",
+      "Satıcılar",
+      "Personeller",
+      "Script",
+      "Talimatlar",
+      "Yayınlandı"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "report-transformations": "Rapor Formatı"
+    }
+  },
+  "report-transformation-label-form": {
+    "name": "ReportTransformationLabel — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "report-transformation-labels": "Rapor Formatı"
+    }
+  },
+  "report-transformation-labels": {
+    "name": "Rapor Formatı",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "report-transformation-label-form": "Varsayılan Formu"
+    }
+  },
+  "report-transformations": {
+    "name": "Rapor Formatı",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "report-transformation-form": "Yeni Rapor Oluşturma"
+    }
+  },
+  "reporting-categories": {
+    "name": "Raporlama Kategorileri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "report-transformation-labels": "Labels",
+      "reporting-categories-for-payslip-items": "Maaş Bordrosu Öğeleri",
+      "reporting-categories-for-tax-codes": "Vergi Kodları"
+    }
+  },
+  "reporting-categories-for-payslip-items": {
+    "name": "ReportingCategoriesForPayslipItems",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "payslip-contribution-item-reporting-categories": "Maaş Bordrosu Katkı Öğeleri",
+      "payslip-earnings-item-reporting-categories": "Maaş Bordrosu Kazanç Öğeleri",
+      "payslip-deduction-item-reporting-categories": "Maaş Bordrosu Kesinti Öğeleri"
+    }
+  },
+  "reporting-categories-for-reverse-charged-tax-codes": {
+    "name": "ReportingCategoriesForReverseChargedTaxCodes",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "tax-code-reversed-reporting-categories": "Net Tutarlar",
+      "tax-amount-reversed-reporting-categories": "Vergi Tutarları"
+    }
+  },
+  "reporting-categories-for-tax-codes": {
+    "name": "ReportingCategoriesForTaxCodes",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-reverse-charged-tax-codes": "Karşı Ödemeli",
+      "tax-code-reporting-categories": "Net Tutarlar",
+      "tax-amount-reporting-categories": "Vergi Tutarları"
+    }
+  },
+  "reports": {
+    "name": "Raporlar",
+    "tab": 37,
+    "links": {
+      "profit-and-loss-statement-list": "Kar ve Zarar Tablosu",
+      "profit-and-loss-statement-actual-vs-budget-list": "Kâr ve Zarar Hesap Beyanı (Güncel-Bütçe)",
+      "balance-sheet-list": "Bilanço",
+      "cash-flow-statement-list": "Nakit Akış Tablosu",
+      "statement-of-changes-in-equity-list": "Özkaynak Değişim Tablosu",
+      "receipts-and-payments-summary-list": "Tahsilatlar & Ödemeler Özeti",
+      "bank-account-summary-list": "Banka Hesap Özeti",
+      "trial-balance-list": "Geçici Bilanço",
+      "general-ledger-summary-list": "Büyük Defter Özeti",
+      "general-ledger-transactions-list": "Büyük Defter İşlemleri",
+      "aged-receivables-list": "Gecikmiş Alacaklar",
+      "customer-summary-list": "Müşteri Özeti",
+      "customer-statements-unpaid-invoices-list": "Müşteri Tabloları ( Ödenmemiş Faturalar )",
+      "customer-statements-transactions-list": "Müşteri Tabloları ( İşlemler )",
+      "aged-payables-list": "Gecikmiş Borçlar",
+      "supplier-summary-list": "Tedarikci Özeti",
+      "supplier-statements-unpaid-invoices-list": "Tedarikçi Tabloları ( Ödenmemiş Faturalar )",
+      "supplier-statements-transactions-list": "Tedarikçi Tabloları ( İşlemler )",
+      "sales-invoice-totals-by-customer-list": "Müşteriye Göre Satış Faturaları Toplamları",
+      "sales-invoice-totals-by-item-list": "Ürüne Göre Satış Faturaları Toplamları",
+      "sales-invoice-totals-by-custom-field-list": "Özel Alana Göre Satış Faturaları Toplamları",
+      "inventory-value-summary-list": "Stok Değer Hareketi",
+      "inventory-quantity-summary-list": "Stok Miktar Hareketi",
+      "inventory-profit-margin-list": "Envanter Kâr Marjı",
+      "inventory-costing-calculation-worksheet-list": "Envanter Maliyetlendirme Hesaplaması Çalışma Sayfası",
+      "fixed-asset-summary-list": "Duran Varlık Özeti",
+      "depreciation-calculation-worksheet-list": "Amortisman Hesaplama Çalışma Sayfası",
+      "intangible-asset-summary-list": "Maddi Olmayan Duran Varlık Özeti",
+      "amortization-calculation-worksheet-list": "Amortisman Hesaplama Çalışma Sayfası",
+      "expense-claims-summary-list": "Gider Talepleri Özeti",
+      "capital-accounts-summary-list": "Sermaye Hesapları Özeti",
+      "billable-time-summary-list": "Faturalanabilir Zaman Özeti",
+      "employee-summary-list": "Personel Özeti",
+      "payslip-summary-list": "Maaş Bordrosu Özeti",
+      "payslip-totals-per-item-and-employee-list": "Ürün ve Personel Başına Maaş Bordrosu Toplamları",
+      "custom-reports": "Özel Raporlar",
+      "realized-investment-gains-summary-list": "Yatırımlardan sermaye kazançları"
+    }
+  },
+  "sales-invoice-footer-form": {
+    "name": "SalesInvoiceFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "sales-invoice-footers": "Satış Faturası"
+    }
+  },
+  "sales-invoice-footers": {
+    "name": "Satış Faturası",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "sales-invoice-footer-form": "Varsayılan Formu"
+    }
+  },
+  "sales-invoice-form": {
+    "name": "Satış Faturası — Düzenle",
+    "tab": 10
+  },
+  "sales-invoice-lines": {
+    "name": "Satış Faturaları - Satırlar",
+    "tab": 10
+  },
+  "sales-invoice-starting-balance-form": {
+    "name": "SalesInvoiceStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Satış Faturası", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "sales-invoice-starting-balance-list": "Başlangıç Bakiyeleri — Satış Faturaları"
+    }
+  },
+  "sales-invoice-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Satış Faturaları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "sales-invoice-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "sales-invoice-totals-by-custom-field-form": {
+    "name": "Özel Alana Göre Satış Faturaları Toplamları — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "sales-invoice-totals-by-custom-field-list": "Özel Alana Göre Satış Faturaları Toplamları"
+    }
+  },
+  "sales-invoice-totals-by-custom-field-list": {
+    "name": "Özel Alana Göre Satış Faturaları Toplamları",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "sales-invoice-totals-by-custom-field-form": "Yeni Rapor"
+    }
+  },
+  "sales-invoice-totals-by-customer-form": {
+    "name": "Müşteriye Göre Satış Faturaları Toplamları — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "sales-invoice-totals-by-customer-list": "Müşteriye Göre Satış Faturaları Toplamları"
+    }
+  },
+  "sales-invoice-totals-by-customer-list": {
+    "name": "Müşteriye Göre Satış Faturaları Toplamları",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "sales-invoice-totals-by-customer-form": "Yeni Rapor"
+    }
+  },
+  "sales-invoice-totals-by-item-form": {
+    "name": "Ürüne Göre Satış Faturaları Toplamları — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "sales-invoice-totals-by-item-list": "Ürüne Göre Satış Faturaları Toplamları"
+    }
+  },
+  "sales-invoice-totals-by-item-list": {
+    "name": "Ürüne Göre Satış Faturaları Toplamları",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "sales-invoice-totals-by-item-form": "Yeni Rapor"
+    }
+  },
+  "sales-invoices": {
+    "name": "Satış Faturaları",
+    "tab": 10,
+    "links": {
+      "sales-invoice-form": "Varsayılan Formu",
+      "sales-invoice-lines": "Satış Faturaları - Satırlar"
+    }
+  },
+  "sales-order-footer-form": {
+    "name": "SalesOrderFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "sales-order-footers": "Satış Siparişi"
+    }
+  },
+  "sales-order-footers": {
+    "name": "Satış Siparişi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "sales-order-footer-form": "Varsayılan Formu"
+    }
+  },
+  "sales-order-form": {
+    "name": "Satış Siparişi — Düzenle",
+    "tab": 9
+  },
+  "sales-order-lines": {
+    "name": "Satış Siparişleri - Satırlar",
+    "tab": 9
+  },
+  "sales-orders": {
+    "name": "Satış Siparişleri",
+    "tab": 9,
+    "links": {
+      "sales-order-form": "Varsayılan Formu",
+      "sales-order-lines": "Satış Siparişleri - Satırlar"
+    }
+  },
+  "sales-quote-footer-form": {
+    "name": "SalesQuoteFooter — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "İçerik"],
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "sales-quote-footers": "Satış Teklifi"
+    }
+  },
+  "sales-quote-footers": {
+    "name": "Satış Teklifi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "footers": "Altbilgiler",
+      "sales-quote-footer-form": "Varsayılan Formu"
+    }
+  },
+  "sales-quote-form": {
+    "name": "Satış Teklifi — Düzenle",
+    "tab": 8
+  },
+  "sales-quote-lines": {
+    "name": "Satış Teklifi - Satırlar",
+    "tab": 8
+  },
+  "sales-quotes": {
+    "name": "Satış Teklifleri",
+    "tab": 8,
+    "links": {
+      "sales-quote-form": "Varsayılan Formu",
+      "sales-quote-lines": "Satış Teklifleri - Satırlar"
+    }
+  },
+  "script-extensions": {
+    "name": "Uzantılar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "obsolete-features": "Eski Özellikler",
+      "script-extension-form": "Yeni Eklenti"
+    }
+  },
+  "settings": {
+    "name": "Ayarlar",
+    "tab": 38,
+    "links": {
+      "chart-of-accounts": "Hesap Planı",
+      "business-details-form": "İşletme Ayrıntıları",
+      "capital-subaccounts": "Sermaye Alt Hesapları",
+      "date-and-number-format-form": "Tarih & Sayı Formatı",
+      "extensions": "Uzantılar",
+      "footers": "Altbilgiler",
+      "bank-feed-providers": "Banka Entegrasyonu Sağlayıcıları",
+      "bank-rules": "Banka Kuralları",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "divisions": "Bölümler",
+      "email-settings": "E-Posta Ayarları",
+      "inventory-kits": "Envanter Setleri",
+      "access-tokens": "Erişim Tokenleri",
+      "obsolete-features": "Eski Özellikler",
+      "billable-expenses-form": "Faturalandırılabilir Giderler",
+      "lock-date-form": "Kapanış Tarihi",
+      "control-accounts": "Kontrol Hesapları",
+      "user-permissions": "Kullanıcı İzinleri",
+      "payslip-items": "Maaş Bordrosu Öğeleri",
+      "customer-portals": "Müşteri Portalları",
+      "cash-flow-statement-groups": "Nakit Akış Tablosu Grupları",
+      "expense-claim-payers": "Ödeyenler",
+      "custom-fields": "Özel Alanlar",
+      "currencies": "Para Birimleri",
+      "report-transformations": "Rapor Formatı",
+      "reporting-categories": "Raporlama Kategorileri",
+      "inventory-unit-costs": "Stok Birim Maliyetleri",
+      "non-inventory-items": "Stok Dışı Ürünler",
+      "inventory-locations": "Stok Konumları",
+      "withholding-tax-form": "Stopaj Vergisi",
+      "forecasts": "Tahminler",
+      "recurring-transactions": "Tekrarlanan İşlemler",
+      "themes": "Temalar",
+      "tax-codes": "Vergi Kodları",
+      "web-services": "Web Servisi",
+      "investment-market-prices": "Yatırım Piyasa Fiyatları"
+    }
+  },
+  "special-account-control-accounts": {
+    "name": "Kontrol Hesapları | Özel Hesaplar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-special-accounts-form": "Varsayılan Formu"
+    }
+  },
+  "special-account-form": {
+    "name": "Özel Hesap — Düzenle",
+    "tab": 34
+  },
+  "special-account-starting-balance-form": {
+    "name": "SpecialAccountStartingBalance — Düzenle",
+    "tab": 38,
+    "fields": ["Özel Hesap", "Başlangıç Bakiyesi"],
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "special-account-starting-balance-list": "Başlangıç Bakiyeleri — Özel Hesaplar"
+    }
+  },
+  "special-account-starting-balance-list": {
+    "name": "Başlangıç Bakiyeleri — Özel Hesaplar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "starting-balances": "Başlangıç Bakiyeleri",
+      "special-account-starting-balance-form": "Varsayılan Formu"
+    }
+  },
+  "special-accounts": {
+    "name": "Özel Hesaplar",
+    "tab": 34,
+    "links": {
+      "special-account-form": "Varsayılan Formu"
+    }
+  },
+  "starting-balances": {
+    "name": "Başlangıç Bakiyeleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "bank-or-cash-account-starting-balance-list": "Banka ve Nakit Hesapları",
+      "balance-sheet-account-starting-balance-list": "Bilanço Hesapları",
+      "fixed-asset-starting-balance-list": "Duran Varlıklar",
+      "inventory-item-starting-balance-list": "Envanter Ürünleri",
+      "intangible-asset-starting-balance-list": "Maddi Olmayan Duran Varlıklar",
+      "special-account-starting-balance-list": "Özel Hesaplar",
+      "employee-starting-balance-list": "Personeller",
+      "purchase-invoice-starting-balance-list": "Satın Alma Faturaları",
+      "sales-invoice-starting-balance-list": "Satış Faturaları",
+      "capital-account-starting-balance-list": "Sermaye Hesapları",
+      "investment-starting-balance-list": "Yatırımlar"
+    }
+  },
+  "statement-of-changes-in-equity-form": {
+    "name": "Özkaynak Değişim Tablosu — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "statement-of-changes-in-equity-list": "Özkaynak Değişim Tablosu"
+    }
+  },
+  "statement-of-changes-in-equity-list": {
+    "name": "Özkaynak Değişim Tablosu",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "statement-of-changes-in-equity-form": "Yeni Rapor"
+    }
+  },
+  "summary-form": {
+    "name": "Özet — Düzenle",
+    "tab": 0
+  },
+  "summary-transactions": {
+    "name": "Dağıtılmamış Karlar",
+    "tab": 0
+  },
+  "summary-view": {
+    "name": "Özet",
+    "tab": 0,
+    "links": {
+      "summary-form": "Düzenle",
+      "summary-transactions": "-",
+      "transactions": "İşlemler"
+    }
+  },
+  "supplier-control-accounts": {
+    "name": "Kontrol Hesapları | Satıcılar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "control-accounts": "Kontrol Hesapları",
+      "control-account-for-suppliers-form": "Varsayılan Formu"
+    }
+  },
+  "supplier-statements-transactions-form": {
+    "name": "Tedarikçi Tabloları ( İşlemler ) — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "supplier-statements-transactions-list": "Tedarikçi Tabloları ( İşlemler )"
+    }
+  },
+  "supplier-statements-transactions-list": {
+    "name": "Tedarikçi Tabloları ( İşlemler )",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "supplier-statements-transactions-form": "Dönem Ayarla"
+    }
+  },
+  "supplier-statements-unpaid-invoices-form": {
+    "name": "Tedarikçi Tabloları ( Ödenmemiş Faturalar ) — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "supplier-statements-unpaid-invoices-list": "Tedarikçi Tabloları ( Ödenmemiş Faturalar )"
+    }
+  },
+  "supplier-statements-unpaid-invoices-list": {
+    "name": "Tedarikçi Tabloları ( Ödenmemiş Faturalar )",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "supplier-statements-unpaid-invoices-form": "Tarihi Ayarla"
+    }
+  },
+  "supplier-summary-form": {
+    "name": "Tedarikci Özeti — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "supplier-summary-list": "Tedarikci Özeti"
+    }
+  },
+  "supplier-summary-list": {
+    "name": "Tedarikci Özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "supplier-summary-form": "Yeni Rapor"
+    }
+  },
+  "tabs-form": {
+    "name": "Sekmeler — Düzenle",
+    "tab": 0
+  },
+  "tax-amount-reporting-categories": {
+    "name": "Vergi Tutarları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "tax-amount-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "tax-amount-reporting-category-form": {
+    "name": "TaxAmountReportingCategory — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "tax-amount-reporting-categories": "Vergi Tutarları"
+    }
+  },
+  "tax-amount-reversed-reporting-categories": {
+    "name": "Vergi Tutarları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "reporting-categories-for-reverse-charged-tax-codes": "ReportingCategoriesForReverseChargedTaxCodes",
+      "tax-amount-reversed-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "tax-code-form": {
+    "name": "Vergi Kodu — Düzenle",
+    "tab": 38,
+    "fields": ["Ad", "Etiket", "Vergi Oranı", "Özel satış faturası başlığı", "Özel kredi notu başlığı"],
+    "links": {
+      "settings": "Ayarlar",
+      "tax-codes": "Vergi Kodları"
+    }
+  },
+  "tax-code-reporting-categories": {
+    "name": "Vergi Kodları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "tax-code-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "tax-code-reporting-category-form": {
+    "name": "TaxCodeReportingCategory — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "tax-code-reporting-categories": "Vergi Kodları"
+    }
+  },
+  "tax-code-reversed-reporting-categories": {
+    "name": "Vergi Kodları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "reporting-categories": "Raporlama Kategorileri",
+      "reporting-categories-for-tax-codes": "ReportingCategoriesForTaxCodes",
+      "reporting-categories-for-reverse-charged-tax-codes": "ReportingCategoriesForReverseChargedTaxCodes",
+      "tax-code-reversed-reporting-category-form": "Varsayılan Formu"
+    }
+  },
+  "tax-codes": {
+    "name": "Vergi Kodları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "tax-code-form": "Varsayılan Formu"
+    }
+  },
+  "text-custom-field-form": {
+    "name": "TextCustomField — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Ad",
+      "Pozisyon",
+      "Yerleştirme",
+      "Tip",
+      "Boyutu",
+      "Açıklama",
+      "Exclude from copying or cloning",
+      "Yazdırılan Evrakta Özel Alanı Göster"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "text-custom-fields": "Metin Özel Alanları"
+    }
+  },
+  "text-custom-fields": {
+    "name": "Metin Özel Alanları",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "custom-fields": "Özel Alanlar",
+      "text-custom-field-form": "Varsayılan Formu"
+    }
+  },
+  "theme-form": {
+    "name": "Tema — Düzenle",
+    "tab": 38,
+    "fields": ["Ad"],
+    "links": {
+      "settings": "Ayarlar",
+      "themes": "Temalar"
+    }
+  },
+  "themes": {
+    "name": "Temalar",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "theme-form": "Yeni tema"
+    }
+  },
+  "transactions": {
+    "name": "İşlemler",
+    "tab": 0
+  },
+  "trial-balance-form": {
+    "name": "Geçici Bilanço — Düzenle",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "trial-balance-list": "Geçici Bilanço"
+    }
+  },
+  "trial-balance-list": {
+    "name": "Geçici Bilanço",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar",
+      "trial-balance-form": "Yeni Rapor"
+    }
+  },
+  "user-permissions": {
+    "name": "Kullanıcı İzinleri",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "user-permissions-form": "Yeni Kullanıcı İzinleri"
+    }
+  },
+  "user-permissions-form": {
+    "name": "Kullanıcı İzinleri — Düzenle",
+    "tab": 38,
+    "fields": [
+      "Kullanıcı Adı",
+      "Erişim Türü",
+      "Alacak Dekontları",
+      "Amortisman Girişleri",
+      "Ayarlar",
+      "Banka Mutabakatları",
+      "Banka ve Nakit Hesapları",
+      "Borç Dekontları",
+      "Duran Varlıklar",
+      "Envanter Değer Kayıpları",
+      "Envanter Ürünleri",
+      "Faturalanabilir Süre",
+      "Geç Ödeme Ücreti",
+      "Gider Talepleri",
+      "Hesaplar Arası Transferler",
+      "Klasörler",
+      "Maaş Bordroları",
+      "Maddi Olmayan Duran Varlıklar",
+      "Mal Makbuzları",
+      "Cariler",
+      "Ödemeler",
+      "Özel Hesaplar",
+      "Özet",
+      "Personeller",
+      "Projeler",
+      "Raporlar",
+      "Satın Alma Faturaları",
+      "Satın Alma Siparişleri",
+      "Satın Alma Teklifleri",
+      "Satış Faturaları",
+      "Satış Siparişleri",
+      "Satış Teklifleri",
+      "Sermaye Hesapları",
+      "Sevk İrsaliyeleri",
+      "Stok Transferleri",
+      "Stopaj Vergisi Makbuzları",
+      "Tahsilatlar",
+      "Üretim Siparişleri",
+      "Yatırımlar",
+      "Yevmiye Kayıtları"
+    ],
+    "links": {
+      "settings": "Ayarlar",
+      "user-permissions": "Kullanıcı İzinleri"
+    }
+  },
+  "users": {
+    "name": "Kullanıcılar",
+    "tab": -1
+  },
+  "web-services": {
+    "name": "Web Servisi",
+    "tab": 38,
+    "links": {
+      "settings": "Ayarlar",
+      "web-service-for-exchange-rates-form": "Döviz Kurları"
+    }
+  },
+  "withholding-tax-form": {
+    "name": "Stopaj Vergisi — Düzenle",
+    "tab": 38,
+    "fields": ["Stopaj Vergisi Alacağı", "Ödenecek stopaj vergisi"],
+    "links": {
+      "settings": "Ayarlar"
+    }
+  },
+  "withholding-tax-receipt-form": {
+    "name": "Stopaj Vergisi Makbuzu — Düzenle",
+    "tab": 15
+  },
+  "withholding-tax-receipts": {
+    "name": "Stopaj Vergisi Makbuzları",
+    "tab": 15,
+    "links": {
+      "withholding-tax-receipt-form": "Varsayılan Formu"
+    }
+  },
+  "papers": {
+    "name": "Çek ve Senetler",
+    "tab": 40,
+    "links": {
+      "paper-form": "Yeni Çek / Senet"
+    }
+  },
+  "contact-moves": {
+    "name": "Mahsup ve Virman",
+    "tab": 41,
+    "links": {
+      "contact-transfer-form": "Yeni Mahsup"
+    }
+  },
+  "timber": {
+    "name": "Tomruk Takip",
+    "tab": 42,
+    "links": {
+      "timber-form": "Yeni Tomruk"
+    }
+  },
+  "vehicles": {
+    "name": "Araçlar",
+    "tab": 43,
+    "links": {
+      "vehicles-form": "Yeni Araç"
+    }
+  },
+  "shipments": {
+    "name": "Sevkiyatlar",
+    "tab": 44,
+    "links": {
+      "shipments-form": "Yeni Sevkiyat"
+    }
+  },
+  "expenses": {
+    "name": "Masraflar",
+    "tab": 45,
+    "links": {
+      "expenses-form": "Yeni Masraf"
+    }
+  },
+  "party-movements": {
+    "name": "Manuel Cari Hareketleri",
+    "tab": 46,
+    "links": {
+      "party-movements-form": "Yeni Cari hareketi"
+    }
+  },
+  "account-movements": {
+    "name": "Manuel Hesap Hareketleri",
+    "tab": 47,
+    "links": {
+      "account-movements-form": "Yeni Hesap hareketi"
+    }
+  },
+  "stock-counts": {
+    "name": "Stok Sayımları",
+    "tab": 48,
+    "links": {
+      "stock-counts-form": "Yeni Stok sayımı"
+    }
+  },
+  "stock-adjustments": {
+    "name": "Stok Düzeltmeleri",
+    "tab": 49,
+    "links": {
+      "stock-adjustments-form": "Yeni Stok düzeltmesi"
+    }
+  },
+  "contact-statement": {
+    "name": "Cari Ekstresi",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "paper-portfolio": {
+    "name": "Çek ve senet portföyü",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "paper-calendar": {
+    "name": "Vade takvimi",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "paper-overdue": {
+    "name": "Vadesi geçenler",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "paper-endorsed": {
+    "name": "Ciro edilenler",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "paper-party": {
+    "name": "Cari bazlı çek ve senet dökümü",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "paper-upcoming": {
+    "name": "Yaklaşan ödemeler ve tahsilatlar",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "stock-ledger": {
+    "name": "Ürün hareketleri",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "product-monthly": {
+    "name": "Aylık ürün satışları",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "period-overview": {
+    "name": "Dönem özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "timber-drivers": {
+    "name": "Tomruk · Şoför özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "timber-sellers": {
+    "name": "Tomruk · Satıcı özeti",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "fx-balances": {
+    "name": "Dövizli cari bakiyeleri",
+    "tab": 37,
+    "links": {
+      "reports": "Raporlar"
+    }
+  },
+  "packing-list": {
+    "name": "Sevk ve teslim listesi",
+    "tab": 44,
+    "links": {}
+  }
+}

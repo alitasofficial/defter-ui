@@ -1,0 +1,62 @@
+{
+  "Finansal Tablolar": [
+    "period-overview",
+    "profit-and-loss-statement-list",
+    "profit-and-loss-statement-actual-vs-budget-list",
+    "balance-sheet-list",
+    "cash-flow-statement-list",
+    "statement-of-changes-in-equity-list"
+  ],
+  "Nakit & Nakit Benzerleri": ["receipts-and-payments-summary-list", "bank-account-summary-list"],
+  "Büyük Defter": [
+    "trial-balance-list",
+    "general-ledger-summary-list",
+    "general-ledger-transactions-list"
+  ],
+  "Cariler": [
+    "contact-statement",
+    "aged-receivables-list",
+    "customer-summary-list",
+    "customer-statements-unpaid-invoices-list",
+    "customer-statements-transactions-list",
+    "aged-payables-list",
+    "supplier-summary-list",
+    "supplier-statements-unpaid-invoices-list",
+    "supplier-statements-transactions-list",
+    "fx-balances"
+  ],
+  "Satış Faturaları": [
+    "sales-invoice-totals-by-customer-list",
+    "sales-invoice-totals-by-item-list",
+    "sales-invoice-totals-by-custom-field-list"
+  ],
+  "Envanter Ürünleri": [
+    "inventory-value-summary-list",
+    "inventory-quantity-summary-list",
+    "inventory-profit-margin-list",
+    "inventory-costing-calculation-worksheet-list",
+    "stock-ledger",
+    "product-monthly"
+  ],
+  "Duran Varlıklar": ["fixed-asset-summary-list", "depreciation-calculation-worksheet-list"],
+  "Maddi Olmayan Duran Varlıklar": [
+    "intangible-asset-summary-list",
+    "amortization-calculation-worksheet-list"
+  ],
+  "Gider Talepleri": ["expense-claims-summary-list"],
+  "Sermaye Hesapları": ["capital-accounts-summary-list"],
+  "Faturalanabilir Süre": ["billable-time-summary-list"],
+  "Personeller": ["employee-summary-list"],
+  "Maaş Bordroları": ["payslip-summary-list", "payslip-totals-per-item-and-employee-list"],
+  "Özel Raporlar": ["custom-reports"],
+  "Yatırımlar": ["realized-investment-gains-summary-list"],
+  "Çek ve Senetler": [
+    "paper-portfolio",
+    "paper-calendar",
+    "paper-overdue",
+    "paper-endorsed",
+    "paper-party",
+    "paper-upcoming"
+  ],
+  "Tomruk Takip": ["timber-drivers", "timber-sellers"]
+}
