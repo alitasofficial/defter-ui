@@ -21,7 +21,6 @@ export const title = (k: string) =>
   titlesFor(titles, k) || catalog[k]?.name?.replace(/ — Düzenle$/, '') || k
 export const single = (k: string) => modules.singles[tableKeys.indexOf(k)] || title(k)
 export const pathFor = (k: string, id: string) => k + '/view/' + id
-export const modes = { classic: 'Klasik', compact: 'Kompakt', wide: 'Ferah' }
 
 export function parseRoute(path: string) {
   const [raw, query = ''] = path.replace(/^#?\/?/, '').split('?')

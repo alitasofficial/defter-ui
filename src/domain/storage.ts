@@ -124,7 +124,7 @@ export function readDatabase(): { database: Database; temporary: boolean } {
   }
   const company = fresh()
   return {
-    database: { version: 1, mode: 'classic', active: company.id, companies: [company] },
+    database: { version: 1, active: company.id, companies: [company] },
     temporary,
   }
 }

@@ -12,7 +12,7 @@ html {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-#rail nav[aria-label='Ana menü'] {
+#rail > nav {
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -37,22 +37,22 @@ body:has(dialog[open]) {
 #rail .rail-end button {
   color: #475c65;
 }
-#top .crumb-item {
+.crumb .crumb-item {
   display: flex;
   align-items: center;
   gap: 7px;
   max-width: 50%;
   min-width: 0;
 }
-#top .crumb-item a {
+.crumb .crumb-item a {
   max-width: 100%;
   min-width: 0;
 }
-#top .crumb-item:last-child {
+.crumb .crumb-item:last-child {
   max-width: none;
   flex: 1;
 }
-#top .global input {
+#top .header-search input {
   padding-left: 0;
 }
 #top .global-results {
@@ -60,7 +60,7 @@ body:has(dialog[open]) {
   right: 180px;
   max-width: calc(100vw - 18px);
 }
-.global kbd {
+.header-search kbd {
   color: #5b656a;
 }
 .popover {
@@ -185,7 +185,8 @@ body:has(dialog[open]) {
   flex-wrap: wrap;
   gap: 0 18px;
 }
-.module-tabs button {
+.module-tabs button,
+.module-tabs a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -430,10 +431,35 @@ textarea {
 .panel-head {
   overflow-wrap: anywhere;
 }
-@media screen and (max-width: 1100px) {
+/* The list adapts to the app viewport or to a narrower embedded preview. */
+@media screen {
+  #root {
+    container: viewport / inline-size;
+  }
+}
+@container viewport (max-width: 1100px) {
   .list-panel .data-table td.list-text {
     min-width: 104px;
     overflow-wrap: break-word;
+  }
+}
+@container viewport (max-width: 820px) {
+  .list-panel .panel-foot .pagination {
+    margin-left: auto;
+  }
+}
+@container viewport (max-width: 625px) {
+  .list-panel .panel-head .filterbar {
+    flex: 1 1 208px;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  .list-panel .panel-head .searchbox {
+    min-width: 0;
+    flex: 0 1 165px;
+  }
+  .list-panel .panel-head .searchbox input {
+    width: 100%;
   }
 }
 @media screen and (max-width: 820px) {
@@ -459,9 +485,6 @@ textarea {
   body.show-menu {
     overflow: hidden;
   }
-  .list-panel .panel-foot .pagination {
-    margin-left: auto;
-  }
   .btn {
     min-height: 32px;
   }
@@ -485,18 +508,6 @@ textarea {
   .filters > .field,
   .advanced-filters > .field {
     flex: 1 1 124px;
-  }
-  .list-panel .panel-head .filterbar {
-    flex: 1 1 208px;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-  }
-  .list-panel .panel-head .searchbox {
-    min-width: 0;
-    flex: 0 1 165px;
-  }
-  .list-panel .panel-head .searchbox input {
-    width: 100%;
   }
   .module-tabs {
     gap: 0 13px;

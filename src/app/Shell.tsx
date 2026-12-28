@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import Frame from '../layout/Frame'
 import { Breadcrumbs, Dropdown, Icon, type MenuItem } from '../components'
-import { catalog, navItems, tableKeys, modes, single, title } from '../domain/navigation'
-import type { Mode } from '../domain/types'
+import { catalog, navItems, tableKeys, single, title } from '../domain/navigation'
+import { Brand, DisplayModeMenu, RailLink } from '../layout/Navigation'
 import { useDemo } from './Demo'
 import Search from './Search'
 
@@ -41,7 +41,8 @@ function Crumb() {
 }
 
 function TopBar() {
-  const { company, database, route, revision, setMode, switchCompany, undo, reset, backup } = useDemo()
+  const { company, database, route, revision, mode, setMode, switchCompany, undo, reset, backup } =
+    useDemo()
   const companies: MenuItem[] = [
     ...database.companies.map((c): MenuItem => ({
       label: c.name,
@@ -51,11 +52,6 @@ function TopBar() {
     { label: 'Şirketleri yönet', icon: 'settings', href: '#businesses', divider: true },
     { label: 'Yeni şirket', icon: 'plus', href: '#businesses/new' },
   ]
-  const modeOptions = Object.entries(modes).map(([k, v]): MenuItem => ({
-    label: v,
-    icon: database.mode === k ? 'check' : 'monitor',
-    action: () => setMode(k as Mode),
-  }))
   const profile: MenuItem[] = [
     { label: 'Şirketler', icon: 'building-2', href: '#businesses' },
     { label: 'Kullanıcılar', icon: 'users', href: '#users' },
@@ -72,17 +68,12 @@ function TopBar() {
   return (
     <>
       <Dropdown label={company.name} align="left" items={companies} className="brand">
-        <img width="21" height="22" src="/defter.svg" alt="" />
-        <span className="brand-name">{company.name}</span>
+        <Brand name={company.name} />
         <i className="tri" />
       </Dropdown>
       <Crumb />
       <Search key={route.path + revision} />
-      <Dropdown className="drop" label={modes[database.mode]} items={modeOptions}>
-        <Icon name="monitor" />
-        <span className="top-label">{modes[database.mode]}</span>
-        <i className="tri" />
-      </Dropdown>
+      <DisplayModeMenu mode={mode} setMode={setMode} />
       <Dropdown className="drop userbtn" label={company.users[0].name} items={profile}>
         <Icon name="circle-user" />
         <span className="top-label">{company.users[0].name}</span>
@@ -106,18 +97,15 @@ function Sidebar() {
   if (!list.includes(selected) && tableKeys.includes(selected))
     list.splice(Math.max(1, list.length - 2), 0, selected)
   function link(k: string, label: string, icon: string) {
-    const active = selected === k || key === k
     return (
-      <a
+      <RailLink
         key={k}
         href={'#' + k}
-        aria-current={active ? 'page' : undefined}
-        className={active ? 'active' : ''}
-      >
-        <Icon name={icon} size={14} />
-        <span>{label}</span>
-        {tableKeys.includes(k) && <span className="count">{num(rows(k).length, 0)}</span>}
-      </a>
+        active={selected === k || key === k}
+        icon={icon}
+        label={label}
+        count={tableKeys.includes(k) ? num(rows(k).length, 0) : undefined}
+      />
     )
   }
   return (

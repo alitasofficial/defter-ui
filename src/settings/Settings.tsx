@@ -14,7 +14,8 @@ import {
   Table,
   Textarea,
 } from '../components'
-import { catalog, title, modes, directConfig } from '../domain/navigation'
+import { catalog, title, directConfig } from '../domain/navigation'
+import { modes } from '../layout/useDisplayMode'
 import { norm, settingsOf } from '../domain/values'
 import { previewRoutes } from '../domain/modules.json'
 import settingsIcons from '../domain/settingsIcons.json'
@@ -170,7 +171,7 @@ function Home() {
   )
 }
 function List({ id: t }: { id: string }) {
-  const { books, database, rows, fmt, num, money, setMode, remove } = useDemo()
+  const { books, mode, rows, fmt, num, money, setMode, remove } = useDemo()
   const links = Object.entries(catalog[t]?.links || {}).filter(
     ([k]) =>
       !['settings', t, 'reorder-chart-of-accounts', 'upgrade-classic-custom-field'].includes(k) &&
@@ -229,7 +230,7 @@ function List({ id: t }: { id: string }) {
               <Button
                 key={k}
                 icon="monitor"
-                variant={k === database.mode ? 'primary' : 'default'}
+                variant={k === mode ? 'primary' : 'default'}
                 onClick={() => setMode(k as Mode)}
               >
                 {n}

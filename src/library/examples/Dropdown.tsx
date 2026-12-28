@@ -2,16 +2,16 @@ import { useState } from 'react'
 import { Dropdown } from '../../components'
 
 export default function Example() {
-  const [mode, setMode] = useState('Klasik')
+  const [filter, setFilter] = useState('Tüm faturalar')
   return (
     <Dropdown
-      label={mode}
-      icon="monitor"
+      label={filter}
+      icon="list-filter"
       align="left"
-      items={['Klasik', 'Kompakt', 'Ferah'].map((label) => ({
+      items={['Tüm faturalar', 'Açık faturalar', 'Kapalı faturalar'].map((label) => ({
         label,
-        icon: mode === label ? 'check' : 'monitor',
-        action: () => setMode(label),
+        icon: filter === label ? 'check' : 'file-text',
+        action: () => setFilter(label),
       }))}
     />
   )

@@ -26,6 +26,10 @@ Yerelde [demoyu](http://localhost:3000/) veya [dokümantasyonu](http://localhost
 
 ## Ortak bileşenler
 
+Görsel referans demodur. Her iki giriş de `src/layout` altındaki çerçeveyi, arama alanını, menü bağlantılarını ve görünüm seçiciyi kullanır. Ortak kontrolleri `src/components` içinde, stillerini `src/styles` içinde düzenleyin. Kataloğa özgü örnek yerleşimi ve kod gösterimi `src/library/library.css` içindedir.
+
+Üst çubuktaki **Klasik**, **Kompakt** ve **Ferah** seçenekleri aynı tarayıcıda ve aynı alan adında demo ile katalog arasında paylaşılır. Tercih `localStorage` içinde `defter-ui-mode` anahtarında tutulur. Önceki sürümde kaydedilen görünüm, demo ilk açıldığında ve henüz ortak bir seçim yoksa aktarılır.
+
 [Ortak arayüz](src/components/index.ts) 27 bileşen sunar. [Katalog](src/library/Library.tsx) 35 örnek içerir. Örneklerdeki kontrolleri deneyin, dar görünümü açın veya sıfırlayın. **Kod** sekmesinden seçili örneğin TSX kodunu kopyalayın. **Özellikler** sekmesi prop adlarını, tipleri ve kullanımını gösterir.
 
 ```tsx

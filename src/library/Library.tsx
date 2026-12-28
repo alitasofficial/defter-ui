@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
 import Frame from '../layout/Frame'
+import { Brand, DisplayModeMenu, HeaderSearch, RailLink } from '../layout/Navigation'
+import { useDisplayMode } from '../layout/useDisplayMode'
 import { useSearchShortcut } from '../layout/useSearchShortcut'
 import { componentsRoot } from '../routes'
 import { entryUrl, useLibraryNavigation } from './navigation'
 import {
   Badge,
+  Breadcrumbs,
   Button,
+  Card,
   CopyButton,
   EmptyState,
   Icon,
   iconNames,
+  LinkButton,
   PageHeader,
   SearchInput,
   Table,
@@ -25,11 +30,12 @@ function Code({ text }: { text: string }) {
     /('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b(?:import|export|default|function|from|return|const|type|let|true|false)\b|\b[A-Z][\w]*\b|[a-z][\w]*(?==))/g,
   )
   return (
-    <div className="source">
-      <div className="between">
-        <span>TSX · src/Example.tsx</span>
-        <CopyButton text={text} label="Kodu kopyala" />
-      </div>
+    <Card
+      className="source"
+      title="TSX · src/Example.tsx"
+      extra={<CopyButton text={text} label="Kodu kopyala" />}
+      padded={false}
+    >
       <pre tabIndex={0}>
         <code>
           {tokens.map((part, i) =>
@@ -56,7 +62,7 @@ function Code({ text }: { text: string }) {
           )}
         </code>
       </pre>
-    </div>
+    </Card>
   )
 }
 function Glyphs() {
@@ -74,7 +80,7 @@ function Glyphs() {
         {iconNames
           .filter((n) => n.includes(norm(q)))
           .map((n) => (
-            <button
+            <Button
               key={n}
               onClick={async () => {
                 try {
@@ -87,7 +93,7 @@ function Glyphs() {
             >
               <Icon name={n} size={19} />
               <span>{n}</span>
-            </button>
+            </Button>
           ))}
       </div>
       {message && <Toast onClose={() => setMessage('')}>{message}</Toast>}
@@ -105,9 +111,10 @@ const orderedEntries = groups.flatMap((group) => entries.filter((entry) => entry
 function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; example: string | null }) {
   const [reset, setReset] = useState(0)
   const [narrow, setNarrow] = useState(false)
-  const { name, summary, props, samples, icon, group } = entry
+  const { name, summary, props, samples, group } = entry
   const sample = samples.find((s) => s.key === example) || samples[0]
   const { Example, code } = sample
+  const importLine = `import { ${name} } from './components'`
   const url = (section: string, variant = sample.key) => entryUrl(name, section, variant)
   const active = sections.some((t) => t[0] === tab) ? tab : ''
   const position = orderedEntries.indexOf(entry)
@@ -115,31 +122,34 @@ function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; ex
     next = orderedEntries[position + 1]
   return (
     <section className="entry-detail">
-      <a className="all-link" href={componentsRoot}>
-        <Icon name="arrow-left" size={14} /> Tüm komponentler
-      </a>
       <div className="entry-name">
-        <Icon name={icon} size={20} />
-        <h1>{name}</h1>
-        <Badge tone="neutral">{group}</Badge>
+        <PageHeader
+          title={name}
+          actions={
+            samples.length > 1 && (
+              <nav className="sample-options actions" aria-label="Örnekler">
+                {samples.map((s) => (
+                  <LinkButton
+                    key={s.key}
+                    href={url(active, s.key)}
+                    variant={sample === s ? 'primary' : 'default'}
+                    aria-current={sample === s ? 'page' : undefined}
+                  >
+                    {s.label}
+                  </LinkButton>
+                ))}
+              </nav>
+            )
+          }
+        />
       </div>
-      <p>{summary}</p>
-      {samples.length > 1 && (
-        <nav className="sample-options no-print" aria-label="Örnekler">
-          {samples.map((s) => (
-            <a
-              key={s.key}
-              href={url(active, s.key)}
-              aria-current={sample.key === s.key ? 'page' : undefined}
-            >
-              {s.label}
-            </a>
-          ))}
-        </nav>
-      )}
+      <div className="quickbar">
+        <Badge tone="neutral">{group}</Badge>
+        <span className="muted">{summary}</span>
+      </div>
       <div className="example-box">
-        <div className="example-bar">
-          <nav aria-label="Örnek sekmeleri">
+        <div className="example-bar bordered-tabs between">
+          <nav className="module-tabs" aria-label="Örnek sekmeleri">
             {sections.map(([key, label, symbol]) => (
               <a key={key} aria-current={active === key ? 'page' : undefined} href={url(key)}>
                 <Icon name={symbol} size={14} />
@@ -150,7 +160,6 @@ function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; ex
           {active === '' && (
             <div className="actions">
               <Button
-                variant="ghost"
                 className="preview-toggle"
                 size="small"
                 icon={narrow ? 'monitor' : 'panel-left-close'}
@@ -160,7 +169,6 @@ function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; ex
                 {narrow ? 'Geniş' : 'Dar'}
               </Button>
               <Button
-                variant="ghost"
                 icon="rotate-ccw"
                 size="small"
                 aria-label="Örneği sıfırla"
@@ -173,25 +181,30 @@ function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; ex
         {active === 'kod' ? (
           <Code text={code} />
         ) : active === 'ozellikler' ? (
-          <Table
-            label={name + ' özellikleri'}
-            headers={['Özellik', 'Tür', 'Kullanım']}
-            rows={props.map(([prop, type, usage]) => [<code>{prop}</code>, <code>{type}</code>, usage])}
-          />
+          <Card padded={false}>
+            <Table
+              label={name + ' özellikleri'}
+              headers={['Özellik', 'Tür', 'Kullanım']}
+              rows={props.map(([prop, type, usage]) => [
+                <code>{prop}</code>,
+                <code>{type}</code>,
+                usage,
+              ])}
+            />
+          </Card>
         ) : (
-          <div className="example-canvas">
-            <div className={`example-body ${narrow ? 'narrow' : ''}`} data-demo={name}>
-              <Example key={reset} />
-            </div>
+          <div className={narrow ? 'example-body narrow' : 'example-body'} data-demo={name}>
+            <Example key={reset} />
           </div>
         )}
       </div>
       {active === '' && (
         <>
-          <div className="import-line">
-            <code>import {'{ ' + name + ' }'} from './components'</code>
-            <CopyButton text={`import { ${name} } from './components'`} />
-          </div>
+          <Card
+            className="import-line mt"
+            title={<code>{importLine}</code>}
+            extra={<CopyButton text={importLine} />}
+          />
           {name === 'Icon' && <Glyphs />}
         </>
       )}
@@ -218,100 +231,109 @@ function Tile({ entry }: { entry: LibraryEntry }) {
   const { name, Example, summary } = entry
   const url = entryUrl(name)
   return (
-    <article className={'demo-tile' + (name === 'DataTable' ? ' double' : '')}>
-      <div className="tile-head">
-        <h2>
-          <a href={url}>
-            {name}
-            <Icon name="chevron-right" size={14} />
-          </a>
-        </h2>
-        <a href={url + '/kod'} className="code-link" aria-label={'Kod · ' + name}>
-          <Icon name="code-2" size={14} />
-          Kod
-        </a>
-      </div>
-      <p>{summary}</p>
-      <div className="example-canvas">
-        <div className="example-body" data-demo={name}>
-          <Example />
+    <Card
+      className={'demo-tile' + (name === 'DataTable' ? ' full' : '')}
+      title={
+        <div className="tile-head">
+          <h2>
+            <a href={url}>
+              {name}
+              <Icon name="chevron-right" size={14} />
+            </a>
+          </h2>
         </div>
+      }
+      extra={
+        <LinkButton href={url + '/kod'} size="small" icon="code-2" aria-label={'Kod · ' + name}>
+          Kod
+        </LinkButton>
+      }
+    >
+      <p className="muted small-text mb">{summary}</p>
+      <div className="example-body" data-demo={name}>
+        <Example />
       </div>
-    </article>
+    </Card>
   )
 }
 
 function LibraryIndex({ visible, current }: { visible: LibraryEntry[]; current?: LibraryEntry }) {
   return (
-    <nav className="library-index" aria-label="Komponent dizini">
-      <a href={componentsRoot} aria-current={!current ? 'page' : undefined}>
-        <Icon name="layout-grid" size={15} />
-        Tüm komponentler
-        <small>{entries.length}</small>
-      </a>
-      {groups.map((group) => {
-        const items = visible.filter((e) => e.group === group)
-        if (!items.length) return null
-        return (
-          <div key={group}>
-            <h2>{group}</h2>
-            {items.map((item) => (
-              <a
-                key={item.name}
-                href={entryUrl(item.name)}
-                aria-current={current === item ? 'page' : undefined}
-              >
-                <Icon name={item.icon} size={15} />
-                {item.name}
-              </a>
-            ))}
-          </div>
-        )
-      })}
-    </nav>
+    <>
+      <nav className="library-index" aria-label="Komponent dizini">
+        <RailLink
+          href={componentsRoot}
+          active={!current}
+          icon="layout-grid"
+          label="Tüm komponentler"
+          count={entries.length}
+        />
+        {groups.map((group) => {
+          const items = visible.filter((e) => e.group === group)
+          if (!items.length) return null
+          return (
+            <div key={group}>
+              <h2>{group}</h2>
+              {items.map((item) => (
+                <RailLink
+                  key={item.name}
+                  href={entryUrl(item.name)}
+                  active={current === item}
+                  icon={item.icon}
+                  label={item.name}
+                />
+              ))}
+            </div>
+          )
+        })}
+      </nav>
+      <div className="rail-end">
+        <span>Tasarım sistemi</span>
+      </div>
+    </>
   )
 }
 
 function LibraryHeader({
+  current,
   query,
   onChange,
   onSubmit,
 }: {
+  current?: LibraryEntry
   query: string
   onChange: (value: string) => void
   onSubmit: () => boolean
 }) {
   const search = useSearchShortcut()
+  const display = useDisplayMode()
   return (
     <>
-      <a className="docs-brand" href={componentsRoot} aria-label="Defter UI Tasarım sistemi">
-        <img src="/defter.svg" width="29" height="29" alt="" />
-        <span>
-          Defter UI <small>Tasarım sistemi</small>
-        </span>
+      <a className="brand" href={componentsRoot} aria-label="Defter UI Tasarım sistemi">
+        <Brand name="Defter UI" />
       </a>
-      <div className="docs-search">
-        <SearchInput
-          ref={search}
-          label="Komponent ara"
-          placeholder="Komponent ara…"
-          value={query}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              onChange('')
-            } else if (e.key === 'Enter' && query.trim()) {
-              e.preventDefault()
-              if (onSubmit()) e.currentTarget.blur()
-            }
-          }}
-        />
-        {!query && <kbd>{/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd>}
-      </div>
-      <a className="demo-link" href="/" aria-label="UI demosu" title="UI demosu">
-        <Icon name="monitor" size={15} />
-        <span>UI demosu</span>
+      <Breadcrumbs
+        items={current ? [{ label: 'Komponentler', href: componentsRoot }, { label: current.name }] : []}
+      />
+      <HeaderSearch
+        ref={search}
+        aria-label="Komponent ara"
+        value={query}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault()
+            onChange('')
+          } else if (e.key === 'Enter' && query.trim()) {
+            e.preventDefault()
+            if (onSubmit()) e.currentTarget.blur()
+          }
+        }}
+      />
+      <DisplayModeMenu {...display} />
+      <a className="drop userbtn" href="/" aria-label="UI demosu" title="UI demosu">
+        <Icon name="house" />
+        <span className="top-label">UI demosu</span>
       </a>
     </>
   )
@@ -340,11 +362,12 @@ export default function Library() {
   }
 
   return (
-    <div className="docs" onClick={followLink}>
+    <div onClick={followLink}>
       <Frame
         navigationKey={name}
         header={
           <LibraryHeader
+            current={current}
             query={query}
             onChange={(value) => {
               setQuery(value)
@@ -361,17 +384,15 @@ export default function Library() {
           ) : (
             <>
               <PageHeader
-                title={
-                  <>
-                    {term ? 'Arama sonuçları' : 'Komponentler'}{' '}
-                    <span aria-live="polite" className={term ? undefined : 'catalog-count'}>
-                      {visible.length}
-                    </span>
-                  </>
+                title={term ? 'Arama sonuçları' : 'Komponentler'}
+                actions={
+                  <span className={term ? 'muted' : 'muted catalog-count'} aria-live="polite">
+                    {visible.length} komponent
+                  </span>
                 }
               />
               {visible.length ? (
-                <div className="library-grid">
+                <div className="grid-two library-grid">
                   {visible.map((entry) => (
                     <Tile key={entry.name} entry={entry} />
                   ))}

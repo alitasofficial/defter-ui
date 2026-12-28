@@ -6,7 +6,8 @@ import { parseRoute, pathFor, single, title } from '../domain/navigation'
 import { today, uid } from '../domain/values'
 import { moveKind } from '../domain/moves'
 import { download } from '../domain/files'
-import type { Company, Mode, Row } from '../domain/types'
+import type { Company, Row } from '../domain/types'
+import { useDisplayMode } from '../layout/useDisplayMode'
 import { componentsUrl } from '../routes'
 
 interface Confirmation {
@@ -21,6 +22,7 @@ function readRoute() {
 }
 function useDemoState() {
   const [initial] = useState(readDatabase)
+  const { mode, setMode } = useDisplayMode(initial.database.mode)
   const [database, setDatabase] = useState(initial.database)
   const [temporary, setTemporary] = useState(initial.temporary)
   const [previous, setPrevious] = useState<Company | null>(null)
@@ -58,9 +60,7 @@ function useDemoState() {
   useEffect(() => {
     document.title = title(route.key) + ' · ' + company.name + ' · Demo'
     document.body.dataset.print = company.name + '   ·   DEMO   /   ' + data.fmt(today())
-    document.body.classList.remove('classic', 'wide', 'compact')
-    document.body.classList.add(database.mode)
-  }, [company.name, data, database.mode, route.key])
+  }, [company.name, data, route.key])
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [revision])
@@ -88,9 +88,6 @@ function useDemoState() {
     }))
     setPrevious(null)
     go('summary-view')
-  }
-  function setMode(mode: Mode) {
-    setDatabase((db) => ({ ...db, mode }))
   }
   function replaceCompany(next: Company) {
     setDatabase((db) => ({ ...db, companies: db.companies.map((c) => (c.id === next.id ? next : c)) }))
@@ -203,6 +200,7 @@ function useDemoState() {
     revision,
     go,
     switchCompany,
+    mode,
     setMode,
     temporary,
     change,

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { HeaderSearch } from '../layout/Navigation'
 import { useSearchShortcut } from '../layout/useSearchShortcut'
 import { useDemo } from './Demo'
 import { catalog, navItems, tableKeys, aliases, title, single, pathFor } from '../domain/navigation'
@@ -93,50 +94,45 @@ export default function Search() {
     input.current?.blur()
   }
   return (
-    <div className="global" ref={box}>
-      <Icon name="search" size={13} />
-      <input
-        type="search"
-        autoComplete="off"
-        ref={input}
-        placeholder="Ara…"
-        aria-label="Genel arama"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={id}
-        aria-activedescendant={open && matches[index] ? id + index : undefined}
-        value={q}
-        onFocus={() => {
-          setOpen(true)
-          setIndex(0)
-        }}
-        onClick={() => setOpen(true)}
-        onChange={(e) => {
-          setQ(e.target.value)
-          setIndex(0)
-          setOpen(true)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.preventDefault()
-            close()
-          }
-          if (!matches.length) return
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            demo.go(matches[index].path)
-            close()
-          }
-          if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
-            e.preventDefault()
-            const next = (index + matches.length + (e.key === 'ArrowDown' ? 1 : -1)) % matches.length
-            setIndex(next)
-            document.getElementById(id + next)?.scrollIntoView({ block: 'nearest' })
-          }
-        }}
-      />
-      <kbd>{/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd>
+    <HeaderSearch
+      containerRef={box}
+      ref={input}
+      aria-label="Genel arama"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded={open}
+      aria-controls={id}
+      aria-activedescendant={open && matches[index] ? id + index : undefined}
+      value={q}
+      onFocus={() => {
+        setOpen(true)
+        setIndex(0)
+      }}
+      onClick={() => setOpen(true)}
+      onChange={(e) => {
+        setQ(e.target.value)
+        setIndex(0)
+        setOpen(true)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          close()
+        }
+        if (!matches.length) return
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          demo.go(matches[index].path)
+          close()
+        }
+        if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+          e.preventDefault()
+          const next = (index + matches.length + (e.key === 'ArrowDown' ? 1 : -1)) % matches.length
+          setIndex(next)
+          document.getElementById(id + next)?.scrollIntoView({ block: 'nearest' })
+        }
+      }}
+    >
       <div
         className="popover global-results"
         id={id}
@@ -163,6 +159,6 @@ export default function Search() {
         ))}
         {!matches.length && <p className="empty">Sonuç bulunamadı</p>}
       </div>
-    </div>
+    </HeaderSearch>
   )
 }

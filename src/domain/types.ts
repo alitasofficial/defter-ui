@@ -142,7 +142,7 @@ export interface Company {
   saved: unknown[]
   outbox: Draft[]
 }
-export type Database = { version: 1; companies: Company[]; active: string; mode: Mode }
+export type Database = { version: 1; companies: Company[]; active: string; mode?: Mode }
 export type StatementLine = [string, number]
 export type Statement = Record<
   'assets' | 'liabilities' | 'equity' | 'income' | 'expenses',
