@@ -140,7 +140,17 @@ test('demo ve katalog üç görünümde aynı stilleri ve tercihi paylaşır', a
       await expect(tab.locator('body')).toHaveClass(mode)
     }
     for (const width of [1920, 390]) {
-      for (const tab of [page, docs]) await tab.setViewportSize({ width, height: 920 })
+      for (const tab of [page, docs]) {
+        await tab.setViewportSize({ width, height: 920 })
+        if (mode === 'classic') {
+          const sizes = await tab
+            .locator('#rail nav a > span:first-of-type')
+            .evaluateAll((labels) =>
+              Array.from(new Set(labels.map((label) => getComputedStyle(label).fontSize))),
+            )
+          expect(sizes).toEqual(['12px'])
+        }
+      }
       expect(await appearance(docs), label + ' · ' + width).toEqual(await appearance(page))
     }
   }
