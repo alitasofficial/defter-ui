@@ -71,8 +71,14 @@ test('eski cari kartı sorguyu korur, menü ve geçmiş belgeyi yeniden yükleme
 })
 
 test('katalog yer imi şirket açmadan sekme, örnek ve kod içeriğini korur', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/#komponentler/Card/kod?ornek=CardTable')
   await expect(page).toHaveURL('/components/Card/kod?ornek=CardTable')
   await expect(page.locator('pre')).toContainText("from '@defter/ui'")
+  await page.goto('/#koponentler/Foundations')
+  await expect(page).toHaveURL('/components/Foundations')
+  await expect(page.locator('.fd-type .number').first()).toHaveText('18 / 24 · 700')
+  expect(errors).toEqual([])
   expect(await page.evaluate(() => localStorage.getItem('yalcinlar-demo-2541-v1'))).toBeNull()
 })

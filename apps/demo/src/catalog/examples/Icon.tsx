@@ -5,7 +5,7 @@ export default function Example() {
     <div className="inline">
       {['landmark', 'users', 'file-text', 'box', 'calendar-days', 'receipt', 'settings', 'blocks'].map(
         (name) => (
-          <Icon key={name} name={name} size={20} />
+          <Icon key={name} name={name} size="large" />
         ),
       )}
     </div>

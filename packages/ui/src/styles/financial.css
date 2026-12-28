@@ -1,0 +1,80 @@
+:where([data-defter-ui]) {
+  .financial-control {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .financial-control > input {
+    flex: 1 1 0;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .input-group {
+    display: flex;
+    position: relative;
+    min-width: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+  /* One frame around the whole control without subtracting its border from the input height. */
+  .input-group::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: var(--control-border);
+    border-radius: inherit;
+  }
+  .input-group:focus-within {
+    box-shadow: var(--shadow-focus);
+  }
+  .input-group:focus-within::after {
+    border-color: var(--color-focus);
+  }
+  .input-group:has(input[aria-invalid='true'])::after {
+    border-color: var(--color-danger-border);
+  }
+  .input-group > input {
+    flex: 1 1 0;
+  }
+  .input-group input[data-size] {
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    font-variant-numeric: inherit;
+  }
+  .input-group input[readonly] {
+    color: var(--color-text);
+    background: var(--color-hover);
+    box-shadow: none;
+  }
+  .input-addon {
+    display: flex;
+    align-items: center;
+    max-width: 50%;
+    padding-inline: var(--space-2);
+    overflow-wrap: anywhere;
+    background: var(--color-hover);
+    font-weight: var(--weight-medium);
+  }
+  .input-addon:first-child {
+    border-inline-end: var(--control-border);
+  }
+  .input-addon:last-child {
+    border-inline-start: var(--control-border);
+  }
+  .input-addon:has(> input) {
+    padding: 0;
+    align-items: stretch;
+  }
+  .input-group:has(> input:disabled) .input-addon {
+    color: var(--color-disabled);
+    cursor: not-allowed;
+  }
+  .amount-text {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

@@ -1,10 +1,13 @@
 import { Link } from './Link'
 import type { ComponentProps, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
+import { Select } from './fields'
+
+export type ControlSize = 'small' | 'default' | 'large'
 
 type Appearance = {
   variant?: 'default' | 'primary' | 'danger' | 'ghost'
-  size?: 'small' | 'default' | 'large'
+  size?: ControlSize
   icon?: IconName
   loading?: boolean
 }
@@ -13,9 +16,15 @@ export type ButtonProps = ComponentProps<'button'> &
     variant?: Appearance['variant'] | 'link' | 'plain'
   }
 
+function iconOnly(hasIcon: boolean, children: ReactNode) {
+  return hasIcon && (children == null || typeof children === 'boolean' || children === '')
+    ? true
+    : undefined
+}
+
 export function Button({
   variant = 'default',
-  size = 'default',
+  size,
   icon,
   loading = false,
   disabled,
@@ -24,24 +33,27 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const inline = variant === 'link' || variant === 'plain'
   return (
     <button
       type={type}
+      data-size={inline ? size : undefined}
+      data-icon-only={iconOnly((!inline || !!size) && (!!icon || loading), children)}
       className={
         variant === 'plain'
           ? className
           : variant === 'link'
             ? `link ${className}`
-            : `btn ${variant} ${size} ${className}`
+            : `btn ${variant} ${size ?? 'default'} ${className}`
       }
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
     >
       {loading ? (
-        <Icon name="loader-circle" className="spin" size={14} />
+        <Icon name="loader-circle" className="spin" size="small" />
       ) : (
-        icon && <Icon name={icon} size={14} />
+        icon && <Icon name={icon} size="small" />
       )}
       {children}
     </button>
@@ -56,8 +68,12 @@ export function LinkButton({
   ...props
 }: ComponentProps<'a'> & Omit<Appearance, 'loading'>) {
   return (
-    <Link className={`btn ${variant} ${size} ${className}`} {...props}>
-      {icon && <Icon name={icon} size={14} />}
+    <Link
+      className={`btn ${variant} ${size} ${className}`}
+      data-icon-only={iconOnly(!!icon, children)}
+      {...props}
+    >
+      {icon && <Icon name={icon} size="small" />}
       {children}
     </Link>
   )
@@ -159,7 +175,7 @@ export function Alert({
     <div role={tone === 'danger' ? 'alert' : 'status'} className={'alert ' + tone}>
       <Icon
         name={tone === 'info' ? 'info' : tone === 'success' ? 'circle-check' : 'circle-alert'}
-        size={16}
+        size="default"
       />
       <div>{children}</div>
     </div>
@@ -236,7 +252,7 @@ export function Tabs({
           aria-pressed={t.value === value}
           onClick={() => onChange(t.value)}
         >
-          {t.icon && <Icon name={t.icon} size={14} />}
+          {t.icon && <Icon name={t.icon} size="small" />}
           {t.label}
         </button>
       ))}
@@ -244,36 +260,61 @@ export function Tabs({
   )
 }
 
+export type PageSize = number | 'all'
+
+export function pageBounds(page: number, size: PageSize, total: number) {
+  const limit = size === 'all' ? Math.max(1, total) : Math.max(1, size)
+  const last = Math.max(1, Math.ceil(total / limit))
+  const current = Math.max(1, Math.min(page, last))
+  const start = (current - 1) * limit
+  return { current, last, start, end: Math.min(start + limit, total) }
+}
+
+export const defaultPageSizes = [25, 50, 100]
+
 export function Pagination({
   page,
   total,
-  size,
+  size = 25,
   onChange,
+  onSizeChange,
+  sizes = defaultPageSizes,
 }: {
   page: number
   total: number
-  size: number
+  size?: PageSize
   onChange: (page: number) => void
+  onSizeChange?: (size: PageSize) => void
+  sizes?: readonly number[]
 }) {
-  const last = Math.max(1, Math.ceil(total / size))
+  const { current, last, start, end } = pageBounds(page, size, total)
   return (
     <nav className="pagination actions" aria-label="Sayfalama">
+      {onSizeChange && (
+        <Select
+          size="small"
+          aria-label="Sayfa başına kayıt"
+          value={size}
+          options={[...sizes, ['all', 'Tümü']]}
+          onChange={(e) => onSizeChange(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+        />
+      )}
       <span aria-live="polite" className="small-text muted">
-        {total ? (page - 1) * size + 1 : 0}–{Math.min(page * size, total)} / {total}
+        {total ? start + 1 : 0}–{end} / {total}
       </span>
       <Button
         size="small"
         icon="chevron-left"
         aria-label="Önceki sayfa"
-        disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
+        disabled={current <= 1}
+        onClick={() => onChange(current - 1)}
       />
       <Button
         size="small"
         icon="chevron-right"
         aria-label="Sonraki sayfa"
-        disabled={page >= last}
-        onClick={() => onChange(page + 1)}
+        disabled={current >= last}
+        onClick={() => onChange(current + 1)}
       />
     </nav>
   )

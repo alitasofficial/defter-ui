@@ -155,6 +155,8 @@ test('tek mobil menüden her komponentin önizleme, kod ve özellik sekmelerine 
   })
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/components')
+  // Wait for React to attach the mobile menu handler to the server-rendered button.
+  await expect(page.locator('body')).toHaveClass(/\b(classic|wide)\b/)
   await expect(page.locator('.demo-tile')).toHaveCount(namesCount)
   await expect(page.locator('main .library-index, .mobile-index')).toHaveCount(0)
   const names = await page.locator('.tile-head h2').allTextContents()

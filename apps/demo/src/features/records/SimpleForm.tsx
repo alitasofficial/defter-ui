@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   Form,
+  Grid,
   Input,
   LinkButton,
   Modal,
@@ -117,56 +118,64 @@ export default function SimpleForm({ table, record = {}, onCreate, onClose }: Pr
   const form = (
     <Form
       id="simple-form"
-      layout="fields"
       onSubmit={(e) => {
         e.preventDefault()
         save((e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'more')
       }}
     >
-      {items.map(({ key: k, required }) => {
-        if (
-          (k === 'openingRate' && values.currency === 'TRY') ||
-          (k === 'opening' && values.kind === 'service')
-        )
-          return null
-        const label =
-          k === 'opening' && party
-            ? 'Açılış (' + values.currency + ' · + alacak / − borç)'
-            : labels[table]?.[k] || names[k]
-        const common = { name: k, label, required, value: values[k] }
-        const options =
-          controls[k] ||
-          (k === 'currency'
-            ? fx.codes
-            : refs[k]
-              ? choices(
-                  k === 'asset' && table === 'amortization-entries' ? 'intangible-assets' : refs[k],
-                )
-              : null)
-        if (options)
-          return (
-            <Select key={k} {...common} options={options} onChange={(e) => update(k, e.target.value)} />
+      <Grid variant="wrap">
+        {items.map(({ key: k, required }) => {
+          if (
+            (k === 'openingRate' && values.currency === 'TRY') ||
+            (k === 'opening' && values.kind === 'service')
           )
-        if (['description', 'billing', 'shipping', 'note'].includes(k))
-          return <Textarea key={k} {...common} onChange={(e) => update(k, e.target.value)} />
-        const type = numeric.includes(k)
-          ? 'number'
-          : k === 'date' || k === 'email'
-            ? k
-            : k === 'phone'
-              ? 'tel'
-              : 'text'
-        return (
-          <Input
-            key={k}
-            {...common}
-            type={type}
-            step={type === 'number' ? 'any' : undefined}
-            readOnly={billable && k === 'amount'}
-            onChange={(e) => update(k, e.target.value)}
-          />
-        )
-      })}
+            return null
+          const label =
+            k === 'opening' && party
+              ? 'Açılış (' + values.currency + ' · + alacak / − borç)'
+              : labels[table]?.[k] || names[k]
+          const common = { name: k, label, required, value: values[k] }
+          const options =
+            controls[k] ||
+            (k === 'currency'
+              ? fx.codes
+              : refs[k]
+                ? choices(
+                    k === 'asset' && table === 'amortization-entries' ? 'intangible-assets' : refs[k],
+                  )
+                : null)
+          if (options)
+            return (
+              <Select
+                key={k}
+                {...common}
+                fieldWidth={refs[k] ? 'medium' : 'small'}
+                options={options}
+                onChange={(e) => update(k, e.target.value)}
+              />
+            )
+          if (['description', 'billing', 'shipping', 'note'].includes(k))
+            return <Textarea key={k} {...common} onChange={(e) => update(k, e.target.value)} />
+          const type = numeric.includes(k)
+            ? 'number'
+            : k === 'date' || k === 'email'
+              ? k
+              : k === 'phone'
+                ? 'tel'
+                : 'text'
+          return (
+            <Input
+              key={k}
+              {...common}
+              type={type}
+              fieldWidth={['name', 'email', 'iban'].includes(k) ? 'medium' : 'small'}
+              step={type === 'number' ? 'any' : undefined}
+              readOnly={billable && k === 'amount'}
+              onChange={(e) => update(k, e.target.value)}
+            />
+          )
+        })}
+      </Grid>
     </Form>
   )
   const action = (

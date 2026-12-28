@@ -159,11 +159,8 @@ function StandardReport() {
   const range = (filters.from ? fmt(filters.from) + ' – ' : '') + fmt(filters.to || today())
   return (
     <>
-      <ReportHeader
-        id={t}
-        grid={[result.headers, ...body, ...(totals && list.length ? [totals] : [])]}
-      />
-      <Card className="no-print">
+      <ReportHeader id={t} />
+      <Card title="Rapor filtreleri" className="no-print">
         <Stack variant="filters">
           <DateRange value={filters} onChange={(x) => setFilters({ ...filters, ...x })} />
           {/customer|supplier|aged/.test(k) && (

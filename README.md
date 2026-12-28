@@ -1,9 +1,10 @@
 # Defter UI
 
-Defter UI, React 19 ve TypeScript ile geliştirilen bir arayüz kütüphanesidir. [TanStack Start uygulaması](apps/demo), Yalçınlar ön muhasebe demosunu ve bileşen kataloğunu sunar. Her ikisi de [`@defter/ui`](packages/ui) paketini kullanır. Depoyu pnpm workspaces ve Turborepo yönetir.
+Defter UI, ön muhasebe ve operasyon uygulamalarında kullanılmak üzere React 19 ve TypeScript ile geliştirilen bir arayüz kütüphanesidir. [TanStack Start uygulaması](apps/demo), [`@defter/ui`](packages/ui) bileşenlerini hem katalogda hem de örnek iş akışlarında gösterir. Örnek şirket, veriler ve iş kuralları paketin parçası değildir. Depoyu pnpm workspaces ve Turborepo yönetir.
 
 - `/` altında UI demosu açılır. Menüde 12 başlık vardır. Özet, Banka ve Nakit Hesapları, Tahsilatlar, Çek ve Senetler, Cariler, Mahsup ve Virman, Satış Faturaları, Envanter Ürünleri, Yevmiye Kayıtları, Raporlar, Ayarlar ve Modüller aynı şirketle çalışır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
 - `/components` adresinde tasarım sisteminin tüm bileşenleri tek menüde listelenir. `Ctrl+K` veya `⌘K` ile ad, grup, açıklama veya özellik arayın. `Enter` eşleşen bileşeni açar. Dokümantasyon demo şirket verisini okumaz veya yazmaz.
+- `/components/Foundations` adresindeki [Temeller](apps/demo/src/catalog/Foundations.tsx) sayfasında tema ölçülerini karşılaştırın, alan durumlarını deneyin ve değişken adlarına tıklayarak CSS karşılıklarını kopyalayın.
 
 | Ekran        | Adres                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -12,6 +13,7 @@ Defter UI, React 19 ve TypeScript ile geliştirilen bir arayüz kütüphanesidir
 | Sidebar      | [Gruplu yan menü](https://defter-ui-codex.numerus360.com/components/Sidebar)                                    |
 | Modüller     | [Menü ayarları](https://defter-ui-codex.numerus360.com/modules)                                                 |
 | Button       | [Boyutlar](https://defter-ui-codex.numerus360.com/components/Button?ornek=ButtonSizes)                          |
+| Input        | [Alan ve düğme boyutları](https://defter-ui-codex.numerus360.com/components/Input?ornek=InputSizes)             |
 | DataTable    | [Toplu işlemler](https://defter-ui-codex.numerus360.com/components/DataTable?ornek=DataTableActions)            |
 | Card         | [Tablolu kartın özellikleri](https://defter-ui-codex.numerus360.com/components/Card/ozellikler?ornek=CardTable) |
 
@@ -38,18 +40,37 @@ Geliştirme sunucusu 3000 portunu kullanır. Üretim çıktısını denemek içi
 
 ## Ortak bileşenler
 
-Görsel referans demodur. İki arayüzün menüleri, aramaları ve içerikleri ayrıdır. Bileşenler, tema, yazı tipleri ve sayfa yerleşimi aynı paketten gelir.
+Görsel referans Defter UI bileşenleridir. Demo ve katalog aynı bileşenleri, aynı ayarlarla aynı görünümü verecek şekilde kullanır. Sayfalar veriyi ve yerleşimi belirler; bileşenlerin iç boşluğunu, yazı tipini, rengini veya kontrol yüksekliğini sayfaya özel CSS ile değiştirmez. Yeni bir görünüm gerekiyorsa önce kütüphanede tanımlanır ve katalogda gösterilir.
 
-| İçe aktarma yolu        | Kullanım                                                         |
-| ----------------------- | ---------------------------------------------------------------- |
-| `@defter/ui`            | Bileşenler, tipler ve görünüm kancaları                          |
-| `@defter/ui/shell`      | Frame, Brand, HeaderSearch, DisplayModeMenu ve NavigationContext |
-| `@defter/ui/styles.css` | Uygulamanın kökünde bir kez yüklenen ortak stiller               |
-| `@defter/ui/utils`      | Türkçe metin normalleştirme, CSV ve dosya indirme                |
+| İçe aktarma yolu        | Kullanım                                                                   |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `@defter/ui`            | Bileşenler, tipler ve görünüm kancaları                                    |
+| `@defter/ui/shell`      | Frame, Brand, HeaderSearch, DisplayModeMenu ve NavigationContext           |
+| `@defter/ui/styles.css` | Uygulamanın kökünde bir kez yüklenen ortak stiller                         |
+| `@defter/ui/utils`      | Türkçe metin normalleştirme, ondalık sayı ayrıştırma, CSV ve dosya indirme |
 
 UI paketi React ve React DOM'u tüketen uygulamadan alır. TanStack bağımlılığı uygulamada kalır. Bağlantılar tek başına normal HTML bağlantıları olarak çalışır. [Kök sayfadaki](apps/demo/src/routes/__root.tsx) `NavigationContext`, uygulama içi tıklamaları TanStack Router'a iletir. [ESLint kuralları](eslint.config.js) uygulamanın paket kaynaklarına doğrudan erişmesini, ortak kontrollerin yerel HTML karşılıklarıyla çoğaltılmasını ve UI paketinin demo koduna bağlanmasını denetler.
 
-Ana içerik, yan menüden kalan alanda ortalanır. [Ortak tema](packages/ui/src/styles/theme.css) üst sınırı `--page-max` ile 1440 px olarak belirler. Daha dar ekranlarda içerik kullanılabilir genişliğe uyum sağlar.
+### Uygulamaya ekleme
+
+Stilleri bir kez yükleyin ve **`data-defter-ui=""` niteliğini kapsayıcıya ekleyin**. Önceden yalnızca CSS'i içe aktaran uygulamalarda da bu adım gerekir. Tüm sayfayı Defter UI yönetiyorsa niteliği demo gibi `<html>` üzerinde, yalnızca bir bölümünü yönetiyorsa o bölümün kapsayıcısında kullanın. Bu sayede dışarıdaki bağlantılar, form alanları ve aynı adlı sınıflar Defter UI stillerini almaz. Paket, açılır menü ve pencere portallarını kendisi kapsar.
+
+```tsx
+import '@defter/ui/styles.css'
+import { MoneyInput } from '@defter/ui'
+import { useState } from 'react'
+
+export default function Payment() {
+  const [draft, setDraft] = useState('')
+  return (
+    <div data-defter-ui="">
+      <MoneyInput label="Tahsilat tutarı" value={draft} onChange={setDraft} min={0} required />
+    </div>
+  )
+}
+```
+
+Yerleşim için `#root` veya bir yönlendirici gerekmez. `Frame` kullanıldığında ana içerik, yan menüden kalan alanda ortalanır. [Tasarım değişkenleri](packages/ui/src/styles/tokens.css) üst sınırı `--page-max` ile 1440 px olarak belirler. Daha dar ekranlarda içerik kullanılabilir genişliğe uyum sağlar.
 
 Üst çubuktaki **Klasik** ve **Ferah** seçenekleri, demo ile katalog arasında paylaşılır. Ferah görünüm menü ve tablo satırlarını genişletir. Yazı boyutları her iki görünümde de aynıdır. Tercih aynı tarayıcı ve alan adında `localStorage` içindeki `defter-ui-mode` anahtarına kaydedilir. Eski bir görünüm artık desteklenmiyorsa Klasik kullanılır.
 
@@ -81,7 +102,40 @@ export default function Example() {
 3. [Katalog kaydına](apps/demo/src/catalog/registry.ts) bileşen adını, grubunu, simgesini, açıklamasını ve özelliklerini ekleyin. Ek örnekleri `apps/demo/src/catalog/variants` içine koyup `variants` eşlemesine kaydedin.
 4. `pnpm test` ile örneklerin ve özellik bilgilerinin eksiksiz olduğunu doğrulayın. Vite, canlı önizlemeyi ve kod sekmesini aynı dosyadan üretir.
 
-`DataTable<T>` kayıtları, sütun tanımlarını ve `rowKey` fonksiyonunu parametre olarak alır. Arama, filtreler, sıralama, seçim, sayfalama, verilen kayıtları kopyalama ve CSV indirme bileşenin içindedir. Uygulamanın sütun tercihleri ve kayıt silme işlemi üst katmandan bağlanır. `Table` sabit satırlı raporlarda kullanılır.
+[`DataTable<T>`](apps/demo/src/catalog/examples/DataTable.tsx) kayıtları, sütun tanımlarını ve `rowKey` fonksiyonunu alır. `Table` sabit satırlı raporlarda kullanılır.
+
+- **Sayfalama:** Varsayılan sayfa boyutu 25'tir. Alt çubuktan 25, 50, 100 veya Tümü (`'all'`) seçilebilir. Boyut değişince ilk sayfa açılır. Tümü, arama ve filtrelerle eşleşen kayıtları gösterir.
+- **Satır seçimi:** Varsayılan olarak kapalıdır. `selectable` kutuları doğrudan, `selectable="toggle"` ise **Satır seç** düğmesiyle gösterir. Seçim sayfalar arasında korunur. CSV, yazdırma ve toplamlar seçim varsa seçilen satırları, yoksa filtrelenmiş sonuçların tamamını kullanır.
+- **Tarih:** `date` satırdan YYYY-AA-GG biçiminde tarih döndürdüğünde [tarih menüsü](apps/demo/src/catalog/examples/DateRangePicker.tsx) kullanılabilir. `dateLabel` filtrelenen tarihi adlandırır. Son 7 ve 30 gün bugünü, bu hafta pazartesiden pazara tüm günleri, bu ay takvim ayının tamamını kapsar. Özel aralıkta iki sınır da dahildir.
+
+**Sütunlar** penceresinde sütunları sürükleyerek veya oklarla taşıyın, görünmesini istediklerinizi işaretleyin ve **Uygula**’ya basın. Kopyalama, CSV ve yazdırma aynı sırayı kullanır. **Sırayı sıfırla** görünürlüğü değiştirmeden tanım sırasına döner.
+
+Başlangıç için `initialHiddenColumns` ve `initialColumnOrder` kullanın. [Sütun düzeni örneğindeki](apps/demo/src/catalog/variants/DataTableColumns.tsx) gibi `hiddenColumns`, `columnOrder` ve `onColumnLayoutChange` ile iki tercihi birlikte yönetebilirsiniz. `hidden` ve `order` her zaman özgün `columns` dizisinin indisleridir. Yalnızca görünürlüğü dışarıdan yönetmek için `hiddenColumns` ve `onHiddenChange` verin.
+
+### Kontrol boyutları ve tipografi
+
+`Button`, `LinkButton`, `Input`, `Select`, `SearchInput`, `Combobox` ve `DateRange` aynı `ControlSize` tipini kullanır. `size="small"` yüksekliği 24 px, `size="default"` 27 px, `size="large"` 36 px yapar. Boyut belirtilmezse `default` kullanılır. [Boyut örneğinde](apps/demo/src/catalog/variants/InputSizes.tsx) aynı satırdaki alan, seçim kutusu ve düğmeye aynı `size` değeri verilir.
+
+[Alan genişliği](apps/demo/src/catalog/variants/InputWidths.tsx) yükseklikten bağımsızdır. Tarih ve referans için `fieldWidth="small"` (200 px), cari adı için `fieldWidth="medium"` (416 px) kullanın. Orta genişlik, aralarında 16 px bulunan iki küçük alanla hizalanır. Alanlar dar ekranda küçülür. Genişlik belirtilmezse mevcut yerleşim belirleyicidir. `Grid variant="wrap"` sığmayan alanları bir sonraki satıra taşır.
+
+`Input`, `SearchInput` ve `Select` sayısal `size` değerini de kabul eder. Örneğin `size={12}` piksel yüksekliği değildir; değer doğrudan HTML öğesinin `size` niteliğine aktarılır. Satır içinde kullanılan `link` ve `plain` düğmeleri, yalnızca açıkça `size` verilirse kontrol yüksekliğini alır.
+
+[AutoGrowTextarea](apps/demo/src/catalog/examples/AutoGrowTextarea.tsx) tek satırda aynı boyutları kullanır. Enter ile veya metin genişliğe sığmadığında büyür, silindikçe küçülür. Fatura kalemleri gibi satır içi kullanım için varsayılanı `full={false}` değeridir. Sabit bir başlangıç satırı sayısı ve elle boyutlandırma için `Textarea` kullanın.
+
+Yazı tipi Inter’dir. Yazı boyutu/satır yüksekliği çiftleri **11/16**, **12/18**, **14/20**, **16/22** ve **18/24** px’tir. Kullanılan yazı ağırlıkları 400, 500, 600 ve 700’dür.
+
+Boşluklar 4, 8, 12, 16, 24 ve 32 px; köşeler 4 ve 8 px; simgeler 14, 16 ve 20 px’tir. Renk, kenar ve gölgeler için sabit değerleri tekrarlamak yerine örneğin `var(--color-danger)`, `var(--border)` ve `var(--shadow-menu)` kullanın. Uygulamanın görünüm kancasını kullanmadan tek bir alanı Ferah yapmak için kapsayıcıya `data-defter-ui="wide"` verin.
+
+### Formlar ve işlemler
+
+- [InputGroup](apps/demo/src/catalog/examples/InputGroup.tsx) ile ön eki veya birimi değere katmadan aynı çerçevede gösterin: `<InputGroup suffix="kg"><Input label="Ağırlık" /></InputGroup>`. Etiketi, hatayı ve boyutu içteki alana verin. `QuantityInput` için `unit`, `MoneyInput` için `currencyDisplay="code"` aynı görünümü doğrudan sağlar. Hesaplanan tutarlar için `readOnly` yeterlidir.
+- [Fatura satırı örneğinde](apps/demo/src/catalog/variants/InputGroupInvoice.tsx) `stretch` açıkken gruplar ve KDV seçimi, açıklama alanıyla birlikte uzar. Varsayılan durumda alanlar seçilen boyutta kalır.
+- [Finans alanlarında](packages/ui/src/components/financial.tsx) `DecimalInput`, `MoneyInput`, `QuantityInput` ve `PercentageInput` düzenlenmekte olan metni korur. `onChange(metin, sayı)` ikinci değer olarak boş, eksik veya geçersiz girişte `null` verir. Nokta binlik, virgül ondalık ayırıcıdır: `1.234` bin iki yüz otuz dört, `1,234` ise üç ondalıklı bir sayıdır. Fazla basamaklar sessizce yuvarlanmaz. Gösterim için `AmountText` kullanın.
+- `DateInput`, `onChange(metin, iso)` ile geçerli tarihi `YYYY-MM-DD`, diğer girişleri `null` olarak bildirir. Örneğin `310127`, alandan çıkınca `31.01.2027` görünür.
+- `Field` ile tek bir kontrolün etiket, ipucu ve hata metnini bağlayın. `Combobox` içinde arama yapmak varsayılan olarak seçimi değiştirmez. Oklarla gezinin, Enter ile seçin veya Escape ile önceki seçime dönün. Liste dışı KDV oranı gibi girişleri kabul etmek için `allowCustomValue` kullanın. Bu durumda yazılan değer anında iletilir, Escape önceki değeri geri getirir.
+- [EditableRows](packages/ui/src/components/EditableRows.tsx) için satır sırasından bağımsız, benzersiz bir `rowKey` sağlayın. `Ctrl/⌘ + Enter` satır ekler. `Alt + ↑/↓` aynı sütundaki alana geçer; seçim kutularının kendi kısayollarını devralmaz.
+- [Operasyon bileşenleri](packages/ui/src/components/operations.tsx): filtreler için `FilterBar`, alan yanındaki eylem için `FieldWithAction`, alternatif işlemler için `SplitButton`, yükleme için `Skeleton` kullanın. `FormDialog` ve `ConfirmDialog` kontrollüdür; başarılı işlemden sonra pencereyi çağıran taraf kapatır. Onay penceresinde ilk odak Vazgeç düğmesindedir.
+- [Drawer](packages/ui/src/components/Drawer.tsx) 820 px ve altında alttan, daha geniş ekranlarda varsayılan olarak sağdan açılır. [Soldan açmak](apps/demo/src/catalog/variants/DrawerLeft.tsx) için `side="left"`, her genişlikte alttan açmak için `side="bottom"` kullanın. Başlığı sürüklemek, dışarı tıklamak, Esc ve kapat düğmesi `onClose` çağırır. [Filtre örneğinde](apps/demo/src/catalog/examples/Drawer.tsx) olduğu gibi `open` değerini çağıran bileşende yönetin.
 
 ### Sidebar
 
@@ -89,7 +143,7 @@ Demo ve katalog, [Frame](packages/ui/src/layouts/Frame.tsx) üzerinden aynı [Si
 
 - Önce `items` bağlantıları, sonra `groups` içindeki dolu gruplar görünür. Başlıklar tıklanmaz. Modüller bağlantısı da menüyle birlikte kayar. Durum bilgisi ve isteğe bağlı eylem `footer` alanında kalır.
 - Her bağlantının benzersiz bir `href` değeri, etiketi ve simgesi vardır. `activeHref` seçili bağlantıyı vurgular ve `aria-current="page"` ekler. Sayaç verilmemişse alan ayrılmaz, sıfır verilmişse gösterilir.
-- [Ortak stiller](packages/ui/src/styles/sidebar.css) iki görünümde de bağlantı metinlerini 12 px, grup başlıklarını 11 px, simgeleri 14 px ve sayaçları 10 px tutar. Aynı bileşenin grup başlığı, satır ve sayaç ölçüleri demo ve katalogda test edilir.
+- [Ortak stiller](packages/ui/src/styles/sidebar.css) iki görünümde de bağlantı metinleri için 12/18 px, grup başlıkları ve sayaçlar için 11/16 px kullanır. Simgeler 14 px’tir. Aynı bileşenin grup başlığı, satır ve sayaç ölçüleri demo ve katalogda test edilir.
 
 **Modüller → Menü sırası** ekranında **Menüyü gruplandır** seçeneğiyle grup başlıklarını açıp kapatabilirsiniz. **Grup ekle** ile ad verip modülleri seçin. Özet en üstte kalır. Modüller dahil diğer bağlantıların grubunu satırdaki listeden, sırasını oklarla değiştirebilirsiniz. Grup silmek modülleri grupsuz bırakır. **Uygula** düzeni yalnızca etkin şirkete kaydeder. Önceki sürümde kaydedilmiş özel sıralar gruplandırma açılana kadar korunur.
 

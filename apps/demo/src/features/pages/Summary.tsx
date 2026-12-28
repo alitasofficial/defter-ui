@@ -45,10 +45,17 @@ function Period({ close }: { close: () => void }) {
           close()
         }}
       >
-        <Grid variant="fields">
-          <Input label="Başlangıç" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <Grid variant="wrap">
+          <Input
+            label="Başlangıç"
+            type="date"
+            fieldWidth="small"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
           <Input
             label="Bitiş"
+            fieldWidth="small"
             type="date"
             required
             min={from}
@@ -115,14 +122,9 @@ export default function Summary() {
       <PageHeader
         title="Özet"
         actions={
-          <>
-            <Button icon="calendar-days" onClick={() => setPeriod(true)}>
-              Düzenle
-            </Button>
-            <Button icon="printer" onClick={() => window.print()}>
-              Yazdır
-            </Button>
-          </>
+          <Button icon="calendar-days" onClick={() => setPeriod(true)}>
+            Düzenle
+          </Button>
         }
       />
       <Stack variant="toolbar">
@@ -131,7 +133,7 @@ export default function Summary() {
         </span>
         <span className="muted">·</span>
         <Link href="/transactions">
-          <Icon name="list" size={14} />
+          <Icon name="list" size="small" />
           İşlemler
         </Link>
       </Stack>
@@ -160,7 +162,7 @@ export default function Summary() {
                   href={demoUrl(x.path && isDemoPath(x.path) ? x.path : 'history')}
                 >
                   <span>{x.text}</span>
-                  <Icon name="chevron-right" size={13} />
+                  <Icon name="chevron-right" size="small" />
                 </Link>
               ))
             ) : invoices.length ? (

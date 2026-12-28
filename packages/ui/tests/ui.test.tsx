@@ -1,6 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import { Button, DataTable, Field, Form, Grid, Input, LinkButton, Sidebar, Stack } from '../src'
+import {
+  AutoGrowTextarea,
+  Button,
+  Combobox,
+  DataTable,
+  DateRange,
+  Field,
+  Form,
+  Grid,
+  Input,
+  MoneyInput,
+  LinkButton,
+  SearchInput,
+  Select,
+  Sidebar,
+  Textarea,
+  Stack,
+  type ControlSize,
+} from '../src'
 import { Frame, Brand, DisplayModeMenu, HeaderSearch } from '../src/shell'
 import { csvText, norm } from '../src/utils'
 
@@ -23,6 +41,83 @@ it('sunucuda yönlendirici veya tarayıcı olmadan form ve bağlantı üretir', 
   expect(html).toContain('disabled=""')
   expect(html).toContain('aria-busy="true"')
   expect(html).toContain('href="/list"')
+})
+
+it('otomatik açıklama tek satırda başlar ve normal metin alanının satır sayısını değiştirmez', () => {
+  const html = renderToStaticMarkup(
+    <AutoGrowTextarea id="note" label="Açıklama" size="small" defaultValue={'A\nB'} hint="Not" />,
+  )
+  expect(html).toContain('for="note"')
+  expect(html).toContain('aria-describedby="note-message"')
+  expect(html).toContain('rows="1"')
+  expect(html).toContain('data-size="small"')
+  expect(html).toContain('>A\nB</textarea>')
+  const regular = renderToStaticMarkup(<Textarea rows={4} />)
+  expect(regular).toContain('rows="4"')
+  expect(regular).not.toContain('data-autogrow')
+})
+
+it('genişliği kontrol yüksekliğinden bağımsız olarak alanın tamamına uygular', () => {
+  const html = renderToStaticMarkup(
+    <Grid variant="wrap">
+      <Input label="Kod" size="large" fieldWidth="small" />
+      <Select fieldWidth="small" aria-label="Birim" options={['kg']} />
+      <Combobox fieldWidth="medium" label="Cari" options={[]} value="" onChange={() => {}} />
+      <MoneyInput label="Tutar" fieldWidth="medium" value="25" readOnly />
+      <AutoGrowTextarea fieldWidth="medium" aria-label="Not" />
+    </Grid>,
+  )
+  expect(html.match(/data-field-width="small"/g)).toHaveLength(2)
+  expect(html.match(/data-field-width="medium"/g)).toHaveLength(3)
+  expect(html).toContain('data-size="large"')
+  expect(html).not.toMatch(/\sfieldwidth=/i)
+})
+
+it('kontrol boyutunu yerel HTML size değerinden ayırır', () => {
+  const size: ControlSize = 'small'
+  const html = renderToStaticMarkup(
+    <>
+      <Input />
+      <Select options={[]} size="large" />
+      <SearchInput label="Ara" size={size} />
+      <Combobox label="Cari" options={[]} value="" onChange={() => {}} size="large" />
+      <DateRange value={{ from: '', to: '' }} onChange={() => {}} size={size} />
+      <Button variant="link" size={size}>
+        Aç
+      </Button>
+      <Button variant="plain" size="large">
+        Özel
+      </Button>
+    </>,
+  )
+  expect(html).toMatch(/<input [^>]*data-size="default"/)
+  expect(html).toMatch(/<select [^>]*data-size="large"/)
+  expect(html).toMatch(/<label class="searchbox[^"]*" data-size="small"/)
+  expect(html).toContain('class="combobox" data-size="large"')
+  expect(html.match(/<input [^>]*data-size="small"/g)).toHaveLength(2)
+  expect(html).toMatch(/<button [^>]*data-size="small"/)
+  expect(html).toMatch(/<button [^>]*data-size="large"/)
+  expect(html).not.toMatch(/\ssize="/)
+  expect(renderToStaticMarkup(<Input size={12} />)).toContain(' size="12"')
+  expect(renderToStaticMarkup(<Select size={3} options={[]} />)).toContain(' size="3"')
+})
+
+it('yalnız simgeli veya yüklenen düğmeleri içerikli düğmelerden ayırır', () => {
+  const html = renderToStaticMarkup(
+    <>
+      <Button icon="plus" aria-label="Ekle" />
+      <Button loading aria-label="Yükleniyor" />
+      <LinkButton icon="house" href="/" aria-label="Ana sayfa" />
+      <Button icon="plus">{0}</Button>
+      <Button loading>Kaydet</Button>
+      <LinkButton icon="house" href="/">
+        Ana sayfa
+      </LinkButton>
+      <Button icon="plus" variant="plain" aria-label="Özel" />
+    </>,
+  )
+  expect(html.match(/<button [^>]*data-icon-only="true"/g)).toHaveLength(2)
+  expect(html.match(/<a [^>]*data-icon-only="true"/g)).toHaveLength(1)
 })
 
 it('grupsuz öğeleri, sıfır sayacını ve etkin bağlantıyı korur, boş grubu göstermez', () => {

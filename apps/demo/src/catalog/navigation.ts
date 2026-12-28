@@ -8,6 +8,8 @@ export const catalogRoute = {
   validateSearch: (search: Record<string, unknown>): { ornek?: string } =>
     typeof search.ornek === 'string' ? { ornek: search.ornek } : {},
   head: ({ params }: { params: { component: string } }) => ({
-    meta: [{ title: params.component + ' · Defter UI' }],
+    meta: [
+      { title: (params.component === 'Foundations' ? 'Temeller' : params.component) + ' · Defter UI' },
+    ],
   }),
 }

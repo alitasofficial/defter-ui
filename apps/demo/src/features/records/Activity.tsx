@@ -41,9 +41,11 @@ export function Activity({ row: x, party = false }: { row: Row; party?: boolean 
       rowHref={(r) => (demoTables.includes(r.table) ? demoUrl(r.path) : undefined)}
       search={(e) => [e.side, fmt(e.date), money(rowTotal(e.row))].join(' ')}
       date={(x) => x.date}
+      dateLabel="İşlem tarihi"
       openingLabel={(from) => (carry(from) ? (from ? 'Devreden Bakiye' : 'Açılış Bakiyesi') : '')}
       summaryLabel="Dönem Toplamı"
-      exportTotals
+      // A custom header suppresses DataTable's default CSV action in the footer.
+      header={() => null}
       filters={[
         {
           key: 'kind',

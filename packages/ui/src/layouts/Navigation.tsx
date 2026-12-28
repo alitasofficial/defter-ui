@@ -23,7 +23,7 @@ export function HeaderSearch({
   }, [])
   return (
     <div className="header-search" ref={containerRef}>
-      <Icon name="search" size={13} />
+      <Icon name="search" size="small" />
       <input
         type="search"
         autoComplete="off"

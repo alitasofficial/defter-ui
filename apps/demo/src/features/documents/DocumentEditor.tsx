@@ -1,5 +1,6 @@
 import {
   Alert,
+  AutoGrowTextarea,
   Button,
   Card,
   Checkbox,
@@ -14,7 +15,7 @@ import {
   Textarea,
   type Option,
 } from '@defter/ui'
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useDemo } from '../../app/Demo'
 import { accountTable, itemTable, newPaperTitle, single } from '../../domain/navigation'
 import {
@@ -33,6 +34,13 @@ import SimpleForm from '../records/SimpleForm'
 import { documentType, draftLine, readLines } from './lines'
 import LineEditor from './LineEditor'
 import { chosenPapers, newPaper, PaperInputs, savePapers, type PaperSelection } from './PaperInputs'
+
+const infoTitles: Record<string, string> = {
+  'sales-invoices': 'Fatura bilgileri',
+  'journal-entries': 'Yevmiye bilgileri',
+  receipts: 'Tahsilat bilgileri',
+  payments: 'Ödeme bilgileri',
+}
 
 export default function DocumentEditor({
   table: t,
@@ -58,6 +66,7 @@ export default function DocumentEditor({
     amountBased,
   } = documentType(t)
   const editing = !!record.id,
+    salesInvoice = t === 'sales-invoices',
     receipt = t === 'receipts',
     invTable = receipt ? 'sales-invoices' : 'purchase-invoices'
   const isReturn = !!record.source && ['credit-notes', 'debit-notes'].includes(t)
@@ -177,6 +186,7 @@ export default function DocumentEditor({
           <Select
             label={label}
             name={which}
+            fieldWidth="medium"
             required
             options={choices(
               accountTable,
@@ -300,6 +310,13 @@ export default function DocumentEditor({
   ]
   const currentParty = get('cariler', doc.party)
   const quickTable = quick === 'party' ? 'cariler' : quick === 'item' ? itemTable : accountTable
+  const description = {
+    name: 'description',
+    value: doc.description || '',
+    placeholder: 'Belge açıklaması',
+    maxLength: 2000,
+    onChange: (e: ChangeEvent<HTMLTextAreaElement>) => patch({ description: e.target.value }),
+  }
   return (
     <div className="document-editor">
       <PageHeader
@@ -311,57 +328,63 @@ export default function DocumentEditor({
         }
       />
       <Form onSubmit={submit} className={journal ? 'journal' : ''}>
-        <Card>
-          <Grid variant="document">
-            <Input
-              label="Tarih"
-              name="date"
-              type="date"
-              value={doc.date}
-              required
-              onChange={(e) => {
-                const date = e.target.value
-                patch({ date, due: doc.due === doc.date ? date : doc.due })
-              }}
-            />
-            {dueLabel && (
-              <Stack variant="fields">
-                <Input
-                  label={dueLabel}
-                  name="due"
-                  type="date"
-                  min={doc.date}
-                  value={doc.due || ''}
-                  onChange={(e) => patch({ due: e.target.value })}
-                />
-                <Select
-                  value=""
-                  aria-label="Belge tarihine gün ekle"
-                  disabled={!doc.date}
-                  options={[
-                    ['', '+ gün'],
-                    ['0', 'Aynı gün'],
-                    ...[7, 14, 30, 45, 60, 90].map((n): Option => [n, '+' + n + ' gün']),
-                  ]}
-                  onChange={(e) => {
-                    if (e.target.value) patch({ due: shiftDay(doc.date!, +e.target.value) })
-                  }}
-                />
-              </Stack>
-            )}
-            <Input
-              label="Referans"
-              name="ref"
-              required
-              value={doc.ref || ''}
-              maxLength={64}
-              onChange={(e) => patch({ ref: e.target.value })}
-            />
+        <Card title={infoTitles[t] || 'Belge bilgileri'}>
+          <Grid variant="wrap">
+            <Grid variant="wrap" className="full">
+              <Input
+                label="Tarih"
+                fieldWidth="small"
+                name="date"
+                type="date"
+                value={doc.date}
+                required
+                onChange={(e) => {
+                  const date = e.target.value
+                  patch({ date, due: doc.due === doc.date ? date : doc.due })
+                }}
+              />
+              {dueLabel && (
+                <Stack variant="fields">
+                  <Input
+                    label={dueLabel}
+                    fieldWidth="small"
+                    name="due"
+                    type="date"
+                    min={doc.date}
+                    value={doc.due || ''}
+                    onChange={(e) => patch({ due: e.target.value })}
+                  />
+                  <Select
+                    value=""
+                    aria-label="Belge tarihine gün ekle"
+                    disabled={!doc.date}
+                    options={[
+                      ['', '+ gün'],
+                      ['0', 'Aynı gün'],
+                      ...[7, 14, 30, 45, 60, 90].map((n): Option => [n, '+' + n + ' gün']),
+                    ]}
+                    onChange={(e) => {
+                      if (e.target.value) patch({ due: shiftDay(doc.date!, +e.target.value) })
+                    }}
+                  />
+                </Stack>
+              )}
+              <Input
+                label="Referans"
+                fieldWidth="small"
+                name="ref"
+                required
+                value={doc.ref || ''}
+                maxLength={64}
+                onChange={(e) => patch({ ref: e.target.value })}
+              />
+            </Grid>
             {hasParty && (
-              <div className="span-two">
+              <div className={salesInvoice ? 'full' : undefined}>
                 <Stack variant="fields">
                   <Combobox
                     name="party"
+                    fieldWidth="medium"
                     label={'Cari (' + (purchase ? 'Tedarikçi' : 'Müşteri') + ')'}
                     disabled={isReturn}
                     required
@@ -379,10 +402,31 @@ export default function DocumentEditor({
                 )}
               </div>
             )}
+            {payment && (
+              <Select
+                label="İşlem yöntemi"
+                fieldWidth="small"
+                required
+                options={methods}
+                value={method}
+                onChange={(e) => selectMethod(e.target.value)}
+              />
+            )}
+            {!salesInvoice && (trade || payment) && (
+              <Select
+                label="Proje"
+                name="project"
+                fieldWidth="small"
+                options={choices('projects', 'Proje yok')}
+                value={doc.project || ''}
+                onChange={(e) => patch({ project: e.target.value })}
+              />
+            )}
             {t === 'inventory-transfers' && (
               <>
                 <Input
                   label="Çıkış deposu"
+                  fieldWidth="medium"
                   value={doc.fromLocation || ''}
                   required
                   onChange={(e) => patch({ fromLocation: e.target.value })}
@@ -390,6 +434,7 @@ export default function DocumentEditor({
                 />
                 <Input
                   label="Giriş deposu"
+                  fieldWidth="medium"
                   value={doc.toLocation || ''}
                   required
                   onChange={(e) => patch({ toLocation: e.target.value })}
@@ -404,9 +449,10 @@ export default function DocumentEditor({
             )}
             {production && (
               <>
-                <Stack variant="fields" className="span-two">
+                <Stack variant="fields">
                   <Select
                     label="Üretilen ürün"
+                    fieldWidth="medium"
                     value={doc.item || ''}
                     onChange={(e) => patch({ item: e.target.value })}
                     required
@@ -416,6 +462,7 @@ export default function DocumentEditor({
                 </Stack>
                 <Input
                   label="Üretim miktarı"
+                  fieldWidth="small"
                   inputMode="decimal"
                   value={qtyField}
                   required
@@ -423,37 +470,32 @@ export default function DocumentEditor({
                 />
               </>
             )}
-            {payment && (
-              <Select
-                label="İşlem yöntemi"
-                required
-                options={methods}
-                value={method}
-                onChange={(e) => selectMethod(e.target.value)}
-              />
-            )}
-            {(transfer || (payment && !instrument)) &&
-              bankField(
-                'bank',
-                transfer ? 'Çıkış hesabı' : receipt ? 'Tahsilat hesabı' : 'Ödeme hesabı',
-              )}
-            {transfer && bankField('toBank', 'Giriş hesabı')}
-            {payment && (
-              <div className="span-two">
-                <Select
-                  label={receipt ? 'Satış faturası' : 'Alış faturası'}
-                  name="invoice"
-                  value={doc.invoice || ''}
-                  options={invoiceOptions}
-                  onChange={(e) => selectInvoice(e.target.value)}
-                  disabled={!doc.party}
-                />
-              </div>
+            {(payment || transfer) && (
+              <Grid variant="wrap" className="full">
+                {!instrument &&
+                  bankField(
+                    'bank',
+                    transfer ? 'Çıkış hesabı' : receipt ? 'Tahsilat hesabı' : 'Ödeme hesabı',
+                  )}
+                {transfer && bankField('toBank', 'Giriş hesabı')}
+                {payment && (
+                  <Select
+                    label={receipt ? 'Satış faturası' : 'Alış faturası'}
+                    fieldWidth="medium"
+                    name="invoice"
+                    value={doc.invoice || ''}
+                    options={invoiceOptions}
+                    onChange={(e) => selectInvoice(e.target.value)}
+                    disabled={!doc.party}
+                  />
+                )}
+              </Grid>
             )}
             {(payment || transfer) && (
               <Input
                 label={'Tutar (' + currency + ')'}
                 name="amount"
+                fieldWidth="small"
                 required
                 readOnly={instrument}
                 inputMode="decimal"
@@ -470,39 +512,25 @@ export default function DocumentEditor({
                 onChange={(e) => setAmount(e.target.value)}
               />
             )}
-            {(trade || payment) && (
-              <Select
-                label="Proje"
-                name="project"
-                options={choices('projects', 'Proje yok')}
-                value={doc.project || ''}
-                onChange={(e) => patch({ project: e.target.value })}
-              />
-            )}
-            <Textarea
-              label="Açıklama"
-              rows={2}
-              name="description"
-              value={doc.description || ''}
-              placeholder="Belge açıklaması"
-              maxLength={2000}
-              onChange={(e) => patch({ description: e.target.value })}
-            />
             {hasFx && !instrument && (
-              <Stack variant="inline" className="full">
-                <Select
-                  label="Para birimi"
-                  options={fx.codes}
-                  value={currency}
-                  disabled={isReturn}
-                  onChange={(e) => {
-                    patch({ currency: e.target.value })
-                    setRate(inputNumber(fx.rate(e.target.value, doc.date)))
-                  }}
-                />
+              <>
+                {!salesInvoice && (
+                  <Select
+                    label="Para birimi"
+                    fieldWidth="small"
+                    options={fx.codes}
+                    value={currency}
+                    disabled={isReturn}
+                    onChange={(e) => {
+                      patch({ currency: e.target.value })
+                      setRate(inputNumber(fx.rate(e.target.value, doc.date)))
+                    }}
+                  />
+                )}
                 {currency !== 'TRY' && (
                   <Input
-                    label="Kur"
+                    label={salesInvoice ? 'Kur (' + currency + ')' : 'Kur'}
+                    fieldWidth="small"
                     required
                     inputMode="decimal"
                     value={rateField}
@@ -510,11 +538,12 @@ export default function DocumentEditor({
                     onChange={(e) => setRate(e.target.value)}
                   />
                 )}
-                {payment && currency !== 'TRY' && (
-                  <strong>TL karşılığı {money(rnd(amount * rate))}</strong>
-                )}
-              </Stack>
+              </>
             )}
+            {payment && currency !== 'TRY' && (
+              <strong className="full">TL karşılığı {money(rnd(amount * rate))}</strong>
+            )}
+            {!salesInvoice && <Textarea label="Açıklama" rows={2} {...description} />}
             {trade && (
               <details className="full" open={quote}>
                 <summary>{quote ? 'Teklif ve proforma seçenekleri' : 'Belge notları'}</summary>
@@ -535,6 +564,7 @@ export default function DocumentEditor({
                       />
                       <Input
                         label="Genel iskonto %"
+                        fieldWidth="small"
                         inputMode="decimal"
                         value={discountField}
                         onChange={(e) => setDiscount(e.target.value)}
@@ -576,6 +606,11 @@ export default function DocumentEditor({
             )}
           </Grid>
         </Card>
+        {salesInvoice && (
+          <Card title="Açıklama">
+            <AutoGrowTextarea aria-label="Açıklama" full {...description} />
+          </Card>
+        )}
         {instrument && (
           <PaperInputs
             receipt={receipt}

@@ -195,14 +195,17 @@ export default function InventoryReports() {
       : overview(m, dates)
   return (
     <>
-      <ReportHeader
-        id={key}
-        grid={invalid || !report.rows.length ? [] : [report.headers, ...report.rows, report.totals]}
-      />
-      <Card className="no-print">
+      <ReportHeader id={key} />
+      <Card title="Rapor filtreleri" className="no-print">
         <Stack variant="filters">
           {byMonth && (
-            <Select label="Yıl" options={years} value={year} onChange={(e) => setYear(e.target.value)} />
+            <Select
+              label="Yıl"
+              fieldWidth="small"
+              options={years}
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            />
           )}
           {(byMonth || isLedger) && (
             <Select
@@ -215,6 +218,7 @@ export default function InventoryReports() {
           {byMonth ? (
             <Select
               label="Gösterim"
+              fieldWidth="small"
               options={[
                 ['qty', 'Miktar'],
                 ['net', 'Tutar · KDV hariç'],

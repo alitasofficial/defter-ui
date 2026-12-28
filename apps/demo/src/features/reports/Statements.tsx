@@ -57,38 +57,10 @@ export function Statement() {
   const dir = (n: number) => (n > 0 ? 'Alacağımız' : n < 0 ? 'Borcumuz' : 'Kapalı')
   const cash = (n: number) => money(Math.abs(n) / 100)
   const carryLabel = from ? 'Devreden bakiye' : 'Açılış bakiyesi'
-  const head = ['Tarih', 'İşlem', 'Referans', 'Açıklama', 'Borç', 'Alacak', 'Bakiye', 'Yön']
-  const data = list.map((x) => [
-    fmt(x.date),
-    x.kind,
-    x.ref,
-    x.description,
-    x.value > 0 ? num(x.value / 100) : '',
-    x.value < 0 ? num(-x.value / 100) : '',
-    num(x.balance / 100),
-    dir(x.balance),
-  ])
-  const grid = [
-    ['Cari', 'Dönem', ...head],
-    ...[
-      ['', carryLabel, '', '', '', '', num(opening / 100), dir(opening)],
-      ...data,
-      [
-        '',
-        'Dönem toplamı',
-        '',
-        '',
-        num(debit / 100),
-        num(credit / 100),
-        num(closing / 100),
-        dir(closing),
-      ],
-    ].map((r) => [name, range, ...r]),
-  ]
   return (
     <>
-      <ReportHeader id={key} grid={contact && !invalid ? grid : []} />
-      <Card className="no-print">
+      <ReportHeader id={key} />
+      <Card title="Ekstre filtreleri" className="no-print">
         <Stack variant="filters">
           <Select
             label="Cari"
@@ -130,16 +102,16 @@ export function Statement() {
               numeric={[3, 4, 5]}
               rows={[
                 ['', <strong>{carryLabel}</strong>, '', '', '', num(opening / 100)],
-                ...data.map(([date, kind, ref, note, dr, cr, balance], i) => [
-                  date,
+                ...list.map((x) => [
+                  fmt(x.date),
                   <>
-                    <DemoLink path={list[i].path}>{ref}</DemoLink>
-                    <span className="small-text muted">{kind}</span>
+                    <DemoLink path={x.path}>{x.ref}</DemoLink>
+                    <span className="small-text muted">{x.kind}</span>
                   </>,
-                  note,
-                  dr || '–',
-                  cr || '–',
-                  balance,
+                  x.description,
+                  x.value > 0 ? num(x.value / 100) : '–',
+                  x.value < 0 ? num(-x.value / 100) : '–',
+                  num(x.balance / 100),
                 ]),
               ]}
               totals={[
@@ -186,18 +158,21 @@ export function FxBalances() {
     }))
     .filter((g) => g.data.length)
   const heads = ['Cari', 'Alacağımız', 'Borcumuz', 'TL defter bakiyesi']
-  const grid = [
-    ['Döviz', ...heads],
-    ...groups.flatMap(({ c, data }) => data.map((x) => [c, x.p.name, x.debit, x.credit, x.tl])),
-  ]
   return (
     <>
-      <ReportHeader id={key} grid={grid} />
-      <Card className="no-print">
+      <ReportHeader id={key} />
+      <Card title="Rapor filtreleri" className="no-print">
         <Stack variant="filters">
-          <Input label="Tarih" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <Input
+            label="Tarih"
+            fieldWidth="small"
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
           <Select
             label="Para birimi"
+            fieldWidth="small"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             options={[['', 'Tümü'], ...fx.codes]}

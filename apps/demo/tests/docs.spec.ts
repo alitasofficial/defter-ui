@@ -1,7 +1,15 @@
 import { test, expect, type Page } from '@playwright/test'
 
+// useDisplayMode applies the body class only after hydration.
+function expectHydrated(page: Page) {
+  return expect(page.locator('body')).toHaveClass(/\b(classic|wide)\b/)
+}
+
 test('tasarım sistemi sadece kendi menüsünü ve aramasını yükler', async ({ page }) => {
   await page.goto('/components')
+  await expectHydrated(page)
+  const current = page.locator('#top .crumb [aria-current="page"]')
+  await expect(current).toHaveText('Komponentler')
   const menu = page.getByRole('navigation', { name: 'Komponent dizini' })
   await expect(menu).toBeVisible()
   await expect(page.locator('aside')).toHaveCount(1)
@@ -16,8 +24,10 @@ test('tasarım sistemi sadece kendi menüsünü ve aramasını yükler', async (
   await expect(menu.locator('[aria-current="page"]')).toHaveText('Card')
   const search = page.getByLabel('Komponent ara')
   await search.fill('satış faturaları')
+  await expect(current).toHaveText('Arama sonuçları')
   await expect(page.getByText('Eşleşen komponent yok')).toBeVisible()
   await search.press('Escape')
+  await expect(current).toHaveText('Card')
   await expect(page.locator('.entry-name h1')).toHaveText('Card')
   await search.fill('table')
   await search.press('Enter')
@@ -42,6 +52,7 @@ test('eski örnek bağlantısı, sekmeler, geri ve ileri gezinme seçimi korur',
   const code = '/components/Card/kod?ornek=CardTable'
   await page.goto('/#komponentler/Card/ozellikler?ornek=CardTable')
   await expect(page).toHaveURL(props)
+  await expectHydrated(page)
   await expect(page.locator('.entry-name h1')).toHaveText('Card')
   await expect(page.locator('.sample-options [aria-current]')).toHaveText('Tablolu kart')
   await expect(page.locator('.example-bar [aria-current]')).toHaveText('Özellikler')
@@ -55,6 +66,7 @@ test('eski örnek bağlantısı, sekmeler, geri ve ileri gezinme seçimi korur',
   await page.goForward()
   await expect(page).toHaveURL(code)
   await page.reload()
+  await expectHydrated(page)
   await expect(page.locator('pre')).toContainText('Son işlemler')
   await page.getByRole('link', { name: 'Önizleme' }).click()
   await expect(page).toHaveURL('/components/Card?ornek=CardTable')
@@ -71,6 +83,7 @@ test('eski örnek bağlantısı, sekmeler, geri ve ileri gezinme seçimi korur',
 test('mobilde arama ve masaüstüne geçiş menüyü açık bırakmaz', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/components/Button')
+  await expectHydrated(page)
   const toggle = page.getByRole('button', { name: 'Menü', exact: true })
   const main = page.locator('main')
   await toggle.click()
@@ -103,7 +116,7 @@ function appearance(page: Page) {
     const search = style('#top .header-search')
     const title = document.querySelector('main h1')!
     const panel = style('.list-panel > .panel-head')
-    const button = style('.list-panel .filterbar .btn')
+    const button = style('.list-panel .panel-head .btn')
     const input = style('.list-panel .searchbox input')
     const cell = style('.list-panel tbody td:nth-child(2)')
     return {
@@ -131,8 +144,10 @@ test('demo ve katalog iki görünümde aynı stilleri, ölçüleri ve tercihi pa
 }) => {
   const docs = await context.newPage()
   await page.goto('/cariler')
+  await expectHydrated(page)
   await expect(page.locator('main h1')).toHaveText('Cariler')
   await docs.goto('/components')
+  await expectHydrated(docs)
   await expect(docs.getByRole('table', { name: 'Örnek faturalar' })).toBeVisible()
 
   const menu = (tab: Page) => tab.locator('#top button.drop:not(.userbtn)')
@@ -208,6 +223,7 @@ test('eski demo tercihi korunur, katalog sadece görünümü kaydeder', async ({
 
 test('kaldırılan görünümden Klasik görünüme geçiş ortak tercihi günceller', async ({ page }) => {
   await page.goto('/components')
+  await expectHydrated(page)
   await page.evaluate(() => localStorage.setItem('defter-ui-mode', 'compact'))
   await page.reload()
   await expect(page.locator('body')).toHaveClass('classic')

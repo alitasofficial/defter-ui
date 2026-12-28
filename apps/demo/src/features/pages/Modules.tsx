@@ -1,5 +1,5 @@
 import { demoUrl } from '../../domain/navigation'
-import { Button, Card, Checkbox, Link, PageHeader, Tabs } from '@defter/ui'
+import { Badge, Button, Card, Checkbox, LinkButton, PageHeader, Tabs } from '@defter/ui'
 import { useState, type ReactNode } from 'react'
 import { useDemo } from '../../app/Demo'
 import {
@@ -57,8 +57,7 @@ export default function Modules({
                   aria-label={name}
                   label={
                     <span>
-                      {name}
-                      {popular.has(k) && <small>Popüler</small>}
+                      {name} {popular.has(k) && <Badge>Popüler</Badge>}
                     </span>
                   }
                   checked={enabled.has(k)}
@@ -69,9 +68,9 @@ export default function Modules({
                     setEnabled(next)
                   }}
                 />
-                <Link href={demoUrl(k)} aria-label={name + ' ekranını aç'}>
+                <LinkButton variant="ghost" href={demoUrl(k)} aria-label={name + ' ekranını aç'}>
                   Aç
-                </Link>
+                </LinkButton>
               </div>
               {children[k] && tree(children[k])}
             </li>
@@ -113,7 +112,6 @@ export default function Modules({
         />
       </div>
       <Card
-        className="module-panel"
         padded={false}
         title={
           <Tabs

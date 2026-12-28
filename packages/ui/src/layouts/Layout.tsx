@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 type GroupProps = ComponentProps<'div'>
 const layouts = {
   columns: 'grid-two',
+  wrap: 'wrap-grid',
   fields: 'field-grid',
   stats: 'cards',
   details: 'contact-grid',

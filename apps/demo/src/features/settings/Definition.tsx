@@ -25,6 +25,23 @@ import { settingsRecords, formKeys } from '../../domain/modules.json'
 import { norm, today, uid } from '../../domain/values'
 import type { Fields, Row } from '../../domain/types'
 
+const compactFields = new Set([
+  'Sembol',
+  'Ondalık Basamak',
+  'Minimal ondalık basamakları',
+  'Birimi',
+  'Mik',
+  'Pozisyon',
+  'Tip',
+  'Boyutu',
+  'Width',
+  'Height',
+  'Tekrar',
+  'Tarihinden',
+  'Tarihine',
+  '... ve miktarıdır',
+])
+
 function targetTable(t: string) {
   const tables: Fields = {
     'bank-or': accountTable,
@@ -61,12 +78,13 @@ function Extras({ t, x }: { t: string; x: Partial<Row> }) {
     const name = 'f' + i
     const props = { label, name, defaultValue: String(x[name] ?? '') }
     if (['Kod', 'Ürün Kodu'].includes(label))
-      nodes.push(<Input key={i} name="code" label="Kod" defaultValue={x.code} />)
+      nodes.push(<Input key={i} name="code" label="Kod" fieldWidth="small" defaultValue={x.code} />)
     else if (label === 'Hesap')
       nodes.push(
         <Select
           key={i}
           name="account"
+          fieldWidth="medium"
           label={label}
           options={books.accounts()}
           defaultValue={String(x.account || '')}
@@ -74,12 +92,20 @@ function Extras({ t, x }: { t: string; x: Partial<Row> }) {
       )
     else if (label === 'Envanter Ürünü')
       nodes.push(
-        <Select key={i} name="item" label={label} options={choices(itemTable)} defaultValue={x.item} />,
+        <Select
+          key={i}
+          name="item"
+          label={label}
+          fieldWidth="medium"
+          options={choices(itemTable)}
+          defaultValue={x.item}
+        />,
       )
     else if (/Otomatik|Gizle|Göster|Etkin|Yazdır/.test(label))
       nodes.push(<Checkbox key={i} label={label} name={name} defaultChecked={!!x[name]} />)
     else if (['Açıklama', 'Seçenekler'].includes(label)) nodes.push(<Textarea key={i} {...props} />)
-    else nodes.push(<Input key={i} {...props} />)
+    else
+      nodes.push(<Input key={i} {...props} fieldWidth={compactFields.has(label) ? 'small' : 'medium'} />)
   }
   return nodes
 }
@@ -161,6 +187,7 @@ export default function Definition() {
         }}
       >
         <Card
+          title={recurring ? 'Şablon bilgileri' : initial ? 'Açılış bilgileri' : 'Tanım bilgileri'}
           footer={
             <>
               <Button variant="primary" type="submit">
@@ -175,12 +202,19 @@ export default function Definition() {
             </>
           }
         >
-          <Grid variant="fields">
+          <Grid variant="wrap">
             {recurring ? (
               <>
-                <Input label="Şablon adı" name="name" required defaultValue={x.name} />
+                <Input
+                  label="Şablon adı"
+                  fieldWidth="medium"
+                  name="name"
+                  required
+                  defaultValue={x.name}
+                />
                 <Select
                   label="Örnek belge"
+                  fieldWidth="medium"
                   name="source"
                   options={choices(recurring, 'Seçin…', (r) => !r.paperIds)}
                   required
@@ -188,6 +222,7 @@ export default function Definition() {
                 />
                 <Input
                   label="Sonraki tarih"
+                  fieldWidth="small"
                   type="date"
                   name="date"
                   required
@@ -195,6 +230,7 @@ export default function Definition() {
                 />
                 <Select
                   label="Sıklık"
+                  fieldWidth="small"
                   name="cycle"
                   options={['Aylık', 'Haftalık', 'Yıllık']}
                   defaultValue={String(x.cycle || 'Aylık')}
@@ -205,16 +241,18 @@ export default function Definition() {
                 {dest ? (
                   <Select
                     label={single(dest)}
+                    fieldWidth="medium"
                     name="target"
                     required
                     defaultValue={String(x.target || '')}
                     options={choices(dest)}
                   />
                 ) : (
-                  <Input name="name" label="Hesap" required defaultValue={x.name} />
+                  <Input name="name" label="Hesap" fieldWidth="medium" required defaultValue={x.name} />
                 )}
                 <Input
                   name="amount"
+                  fieldWidth="small"
                   label={initial ? (dest === itemTable ? 'Miktar' : 'Açılış tutarı') : 'Birim fiyatı'}
                   type="number"
                   required
@@ -224,6 +262,7 @@ export default function Definition() {
                 {!initial && (
                   <Input
                     label="Tarih"
+                    fieldWidth="small"
                     type="date"
                     name="date"
                     required
@@ -235,6 +274,7 @@ export default function Definition() {
               <>
                 <Input
                   label={t === 'forecast-form' ? 'Hedef adı' : 'Ad'}
+                  fieldWidth={t === 'exchange-rate-form' ? 'small' : 'medium'}
                   name="name"
                   required
                   defaultValue={x.name}
@@ -242,6 +282,7 @@ export default function Definition() {
                 {t === 'tax-code-form' && (
                   <Input
                     label="Vergi oranı (%)"
+                    fieldWidth="small"
                     name="rate"
                     type="number"
                     min={0}
@@ -253,9 +294,17 @@ export default function Definition() {
                 )}
                 {t === 'forecast-form' && (
                   <>
-                    <Input label="Dönem" type="date" name="date" required defaultValue={x.date} />
+                    <Input
+                      label="Dönem"
+                      fieldWidth="small"
+                      type="date"
+                      name="date"
+                      required
+                      defaultValue={x.date}
+                    />
                     <Input
                       label="Hedef kâr"
+                      fieldWidth="small"
                       type="number"
                       name="amount"
                       step="any"
@@ -271,6 +320,7 @@ export default function Definition() {
                   <>
                     <Input
                       label="Kur"
+                      fieldWidth="small"
                       name="rate"
                       type="number"
                       required
@@ -280,6 +330,7 @@ export default function Definition() {
                     />
                     <Input
                       label="Tarih"
+                      fieldWidth="small"
                       type="date"
                       name="date"
                       required
@@ -290,6 +341,7 @@ export default function Definition() {
                 {['payment-rule-form', 'receipt-rule-form'].includes(t) && (
                   <Select
                     label="Cari"
+                    fieldWidth="medium"
                     name="party"
                     options={choices('cariler')}
                     required

@@ -79,55 +79,67 @@ export function PaperInputs({ receipt, method, selection, update, date, party }:
         <Stack variant="vertical">
           {items.map((x, i) => (
             <Grid key={x.id} variant="entry">
-              <Select
-                label="Tür"
-                value={x.kind}
-                options={['Çek', 'Senet']}
-                onChange={(e) => replace(i, { kind: e.target.value })}
-              />
-              <Input
-                label="Belge no"
-                required
-                value={x.ref}
-                onChange={(e) => replace(i, { ref: e.target.value })}
-              />
-              <Input
-                label="Keşideci"
-                placeholder={receipt ? 'Cari ile aynı' : ''}
-                required={!receipt}
-                value={x.issuer}
-                onChange={(e) => replace(i, { issuer: e.target.value })}
-              />
-              {x.kind === 'Çek' && (
-                <Input
-                  label="Banka"
-                  required
-                  value={x.bankName}
-                  onChange={(e) => replace(i, { bankName: e.target.value })}
+              <Grid variant="wrap" className="full">
+                <Select
+                  label="Tür"
+                  fieldWidth="small"
+                  value={x.kind}
+                  options={['Çek', 'Senet']}
+                  onChange={(e) => replace(i, { kind: e.target.value })}
                 />
-              )}
-              <Input
-                label="Vade tarihi"
-                type="date"
-                required
-                min={date}
-                value={x.due}
-                onChange={(e) => replace(i, { due: e.target.value })}
-              />
-              <Input
-                label="Tutar (₺)"
-                required
-                inputMode="decimal"
-                value={x.value}
-                onChange={(e) => replace(i, { value: e.target.value })}
-              />
-              <Button
-                variant="danger"
-                icon="x"
-                aria-label="Belgeyi kaldır"
-                disabled={items.length === 1}
-                onClick={() => update({ ...selection, items: items.filter((d) => x !== d) })}
-              />
+                <Input
+                  label="Belge no"
+                  fieldWidth="small"
+                  required
+                  value={x.ref}
+                  onChange={(e) => replace(i, { ref: e.target.value })}
+                />
+                <Input
+                  label="Vade tarihi"
+                  fieldWidth="small"
+                  type="date"
+                  required
+                  min={date}
+                  value={x.due}
+                  onChange={(e) => replace(i, { due: e.target.value })}
+                />
+                <Stack variant="fields">
+                  <Input
+                    label="Tutar (₺)"
+                    fieldWidth="small"
+                    required
+                    inputMode="decimal"
+                    value={x.value}
+                    onChange={(e) => replace(i, { value: e.target.value })}
+                  />
+                  <Button
+                    variant="danger"
+                    icon="x"
+                    aria-label="Belgeyi kaldır"
+                    disabled={items.length === 1}
+                    onClick={() => update({ ...selection, items: items.filter((d) => x !== d) })}
+                  />
+                </Stack>
+              </Grid>
+              <Grid variant="wrap" className="full">
+                <Input
+                  label="Keşideci"
+                  fieldWidth="medium"
+                  placeholder={receipt ? 'Cari ile aynı' : ''}
+                  required={!receipt}
+                  value={x.issuer}
+                  onChange={(e) => replace(i, { issuer: e.target.value })}
+                />
+                {x.kind === 'Çek' && (
+                  <Input
+                    label="Banka"
+                    fieldWidth="medium"
+                    required
+                    value={x.bankName}
+                    onChange={(e) => replace(i, { bankName: e.target.value })}
+                  />
+                )}
+              </Grid>
               <details className="full">
                 <summary>Şube, hesap ve diğer bilgiler</summary>
                 <Grid variant="fields" className="mt">
@@ -138,6 +150,7 @@ export function PaperInputs({ receipt, method, selection, update, date, party }:
                   />
                   <Input
                     label="Hesap numarası"
+                    fieldWidth="small"
                     value={x.accountNumber}
                     onChange={(e) => replace(i, { accountNumber: e.target.value })}
                   />

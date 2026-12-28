@@ -26,6 +26,12 @@ import { componentsRoot } from '../urls'
 import { entryUrl } from './navigation'
 import { norm } from '@defter/ui/utils'
 import { entries, groups, type LibraryEntry } from './registry'
+import Foundations from './Foundations'
+
+const foundations = 'Foundations'
+const foundationTerms = norm(
+  'Temeller Foundations tasarım değerleri boyut tipografi renk boşluk kenar gölge simge',
+)
 
 function Code({ text }: { text: string }) {
   // Highlight tokens as text nodes. No source is executed by this viewer.
@@ -94,8 +100,10 @@ function Glyphs() {
                 }
               }}
             >
-              <Icon name={n} size={19} />
-              <span>{n}</span>
+              <span className="glyph-content">
+                <Icon name={n} size="large" />
+                <span>{n}</span>
+              </span>
             </Button>
           ))}
       </div>
@@ -155,7 +163,7 @@ function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; ex
           <nav className="module-tabs" aria-label="Örnek sekmeleri">
             {sections.map(([key, label, symbol]) => (
               <Link key={key} aria-current={active === key ? 'page' : undefined} href={url(key)}>
-                <Icon name={symbol} size={14} />
+                <Icon name={symbol} size="small" />
                 {label}
               </Link>
             ))}
@@ -197,7 +205,7 @@ function Details({ entry, tab, example }: { entry: LibraryEntry; tab: string; ex
           </Card>
         ) : (
           <div className={narrow ? 'example-body narrow' : 'example-body'} data-demo={name}>
-            <Example key={reset} />
+            <Example key={reset} narrow={narrow} />
           </div>
         )}
       </div>
@@ -241,7 +249,7 @@ function Tile({ entry }: { entry: LibraryEntry }) {
           <h2>
             <Link href={url}>
               {name}
-              <Icon name="chevron-right" size={14} />
+              <Icon name="chevron-right" size="small" />
             </Link>
           </h2>
         </div>
@@ -260,12 +268,13 @@ function Tile({ entry }: { entry: LibraryEntry }) {
   )
 }
 
-function librarySidebar(visible: LibraryEntry[], current?: LibraryEntry): SidebarProps {
+function librarySidebar(visible: LibraryEntry[], current?: string): SidebarProps {
   return {
     label: 'Komponent dizini',
-    activeHref: current ? entryUrl(current.name) : componentsRoot,
+    activeHref: current ? entryUrl(current) : componentsRoot,
     items: [
       { href: componentsRoot, icon: 'layout-grid', label: 'Tüm komponentler', count: entries.length },
+      { href: entryUrl(foundations), icon: 'ruler', label: 'Temeller' },
     ],
     groups: groups.map((title) => ({
       title,
@@ -278,12 +287,14 @@ function librarySidebar(visible: LibraryEntry[], current?: LibraryEntry): Sideba
 }
 
 function LibraryHeader({
+  listTitle,
   current,
   query,
   onChange,
   onSubmit,
 }: {
-  current?: LibraryEntry
+  listTitle: string
+  current?: string
   query: string
   onChange: (value: string) => void
   onSubmit: () => boolean
@@ -296,7 +307,11 @@ function LibraryHeader({
         <Brand name="Defter UI" />
       </Link>
       <Breadcrumbs
-        items={current ? [{ label: 'Komponentler', href: componentsRoot }, { label: current.name }] : []}
+        items={
+          current
+            ? [{ label: listTitle, href: componentsRoot }, { label: current }]
+            : [{ label: listTitle }]
+        }
       />
       <HeaderSearch
         ref={search}
@@ -334,6 +349,9 @@ export default function Library({
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
   const term = norm(query)
+  const listTitle = term ? 'Arama sonuçları' : 'Komponentler'
+  const isFoundations = !term && norm(name) === norm(foundations)
+  const matchesFoundations = !!term && foundationTerms.includes(term)
   const current = !term ? entries.find((entry) => norm(entry.name) === norm(name)) : undefined
   const visible = term
     ? entries.filter((entry) =>
@@ -344,10 +362,11 @@ export default function Library({
     : entries
 
   function openMatch() {
-    const match = visible.find((entry) => norm(entry.name) === term) ?? visible[0]
+    const exact = visible.find((entry) => norm(entry.name) === term)
+    const match = exact?.name ?? (matchesFoundations ? foundations : visible[0]?.name)
     if (!match) return false
     setQuery('')
-    void navigate({ to: '/components/$component', params: { component: match.name } })
+    void navigate({ to: '/components/$component', params: { component: match } })
     return true
   }
 
@@ -356,7 +375,8 @@ export default function Library({
       navigationKey={name}
       header={
         <LibraryHeader
-          current={current}
+          listTitle={listTitle}
+          current={isFoundations ? 'Temeller' : current?.name}
           query={query}
           onChange={(value) => {
             setQuery(value)
@@ -365,28 +385,37 @@ export default function Library({
           onSubmit={openMatch}
         />
       }
-      sidebar={librarySidebar(visible, current)}
+      sidebar={librarySidebar(visible, isFoundations ? foundations : current?.name)}
     >
       <div className="library">
-        {current ? (
+        {isFoundations ? (
+          <Foundations />
+        ) : current ? (
           <Details key={current.name} entry={current} tab={tab} example={example} />
         ) : (
           <>
             <PageHeader
-              title={term ? 'Arama sonuçları' : 'Komponentler'}
+              title={listTitle}
               actions={
                 <span className={term ? 'muted' : 'muted catalog-count'} aria-live="polite">
                   {visible.length} komponent
                 </span>
               }
             />
+            {matchesFoundations && (
+              <div className="mb">
+                <LinkButton href={entryUrl(foundations)} icon="ruler">
+                  Temeller
+                </LinkButton>
+              </div>
+            )}
             {visible.length ? (
               <Grid variant="columns" className="library-grid">
                 {visible.map((entry) => (
                   <Tile key={entry.name} entry={entry} />
                 ))}
               </Grid>
-            ) : (
+            ) : matchesFoundations ? null : (
               <EmptyState
                 icon="search"
                 title="Eşleşen komponent yok"

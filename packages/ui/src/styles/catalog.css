@@ -1,113 +1,147 @@
-/* Layout for the catalog only. The frame and the examples use the demo theme. */
-.library {
-  container: library / inline-size;
-}
-.demo-tile,
-.example-body > .panel,
-.example-body > .cards,
-.example-body > .page-title {
-  margin-bottom: 0;
-}
-.tile-head h2 {
-  font: inherit;
-  letter-spacing: normal;
-}
-.tile-head a,
-.siblings a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.example-body {
-  min-width: 0;
-}
-.example-body > .field {
-  max-width: 320px;
-}
-.example-body.narrow {
-  container: viewport / inline-size;
-  max-width: 348px;
-  margin-inline: auto;
-}
-.example-box .table-wrap code {
-  white-space: nowrap;
-}
-.import-line code {
-  overflow-wrap: anywhere;
-}
-.source pre {
-  margin: 0;
-  padding: 16px;
-  overflow: auto;
-  max-height: 62vh;
-  tab-size: 2;
-  line-height: 1.7;
-}
-.source .literal {
-  color: #19603e;
-}
-.source .keyword {
-  color: #623e89;
-}
-.source .symbol {
-  color: var(--blue);
-}
-.source .attr {
-  color: #80560c;
-}
-.siblings {
-  margin-top: 16px;
-  border-top: 1px solid var(--line2);
-  padding-top: 14px;
-}
-.glyphs {
-  margin-top: 16px;
-}
-.glyph-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 6px;
-  margin-top: 12px;
-}
-.glyph-grid .btn {
-  display: grid;
-  justify-items: center;
-  gap: 9px;
-  padding-block: 13px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-@container library (max-width:800px) {
-  .library-grid {
-    grid-template-columns: minmax(0, 1fr);
+:where([data-defter-ui]) {
+  /* Layout for the catalog only. The frame and the examples use the demo theme. */
+  .library {
+    container: library / inline-size;
   }
-}
-@container library (max-width:625px) {
-  .example-bar .preview-toggle {
-    display: none;
+  .demo-tile,
+  .example-body > .panel,
+  .example-body > .cards,
+  .example-body > .page-title {
+    margin-bottom: 0;
   }
-}
-@container library (max-width:370px) {
-  .example-bar a svg {
-    display: none;
+  .tile-head h2 {
+    font: inherit;
+    letter-spacing: normal;
   }
-}
-@media screen and (min-width: 821px) {
-  .library .catalog-count {
-    display: none;
+  .tile-head a,
+  .siblings a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
   }
-}
-@media print {
-  .example-bar,
-  .import-line,
+  .example-body {
+    min-width: 0;
+  }
+  .example-body > .field:not([data-field-width]) {
+    max-width: 320px;
+  }
+  .example-body[data-demo='Input'] > .stack {
+    max-width: 560px;
+  }
+  .example-body.narrow {
+    container: viewport / inline-size;
+    max-width: 348px;
+    margin-inline: auto;
+  }
+  .example-body[data-demo='InputGroup'] {
+    container: joined-fields / inline-size;
+  }
+  .grouped-fields {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    max-width: 780px;
+  }
+  .grouped-line {
+    display: grid;
+    align-items: start;
+    grid-template-columns:
+      minmax(226px, 2fr) minmax(96px, 0.85fr) repeat(2, minmax(123px, 1fr))
+      102px repeat(2, minmax(123px, 1fr));
+    gap: var(--space-2);
+  }
+  @container joined-fields (max-width: 990px) {
+    .grouped-line {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .grouped-line > :first-child {
+      grid-column: 1/-1;
+    }
+  }
+  @container joined-fields (max-width: 490px) {
+    .grouped-line {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .example-box .table-wrap code {
+    white-space: nowrap;
+  }
+  .import-line code {
+    overflow-wrap: anywhere;
+  }
+  .source pre {
+    margin: 0;
+    padding: var(--space-4);
+    overflow: auto;
+    max-height: 62vh;
+    tab-size: 2;
+  }
+  .source .literal {
+    color: var(--color-success);
+  }
+  .source .keyword {
+    color: var(--color-purple);
+  }
+  .source .symbol {
+    color: var(--blue);
+  }
+  .source .attr {
+    color: var(--color-warning);
+  }
   .siblings {
-    display: none !important;
+    margin-top: var(--space-4);
+    border-top: var(--divider);
+    padding-top: var(--space-3);
   }
-  .library-grid {
-    display: block;
+  .glyphs {
+    margin-top: var(--space-4);
   }
-  .demo-tile {
-    margin-bottom: 12px;
-    break-inside: avoid;
+  .glyph-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+  }
+  .glyph-content {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  @container library (max-width:800px) {
+    .library-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container library (max-width:625px) {
+    .example-bar .preview-toggle {
+      display: none;
+    }
+  }
+  @container library (max-width:370px) {
+    .example-bar a svg {
+      display: none;
+    }
+  }
+  @media screen and (min-width: 821px) {
+    .library .catalog-count {
+      display: none;
+    }
+  }
+  @media print {
+    .example-bar,
+    .import-line,
+    .siblings {
+      display: none !important;
+    }
+    .library-grid {
+      display: block;
+    }
+    .demo-tile {
+      margin-bottom: var(--space-3);
+      break-inside: avoid;
+    }
   }
 }

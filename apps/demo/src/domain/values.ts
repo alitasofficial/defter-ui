@@ -1,4 +1,5 @@
 import type { Company, Line, Row } from './types'
+import { parseDecimal } from '@defter/ui/utils'
 
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul' })
 export const today = () => clock.format(new Date())
@@ -18,6 +19,7 @@ export const rnd = (v: number) => Math.round((Number(v || 0) + Number.EPSILON) *
 export const amountSum = <T>(data: readonly T[], value: (row: T) => number | undefined) =>
   data.reduce((n, x) => n + Math.round(rnd(value(x) || 0) * 100), 0) / 100
 
+// Native type="number" inputs return dot-decimal strings, not localized drafts.
 export function parseNumber(n: unknown) {
   if (typeof n === 'number') return n
   let a = String(n ?? '')
@@ -27,17 +29,10 @@ export function parseNumber(n: unknown) {
   return Number(a)
 }
 export function decimal(value: unknown, precision = 2, signed = false) {
-  const s = String(value ?? '').trim()
-  if (
-    !s ||
-    (!signed && s.startsWith('-')) ||
-    !/^[-+]?(?:\d+(?:[.,]\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?)$/.test(s)
-  )
-    return NaN
-  const n = parseNumber(
-    precision === 2 && /^[+-]?\d{1,3}(?:\.\d{3})+$/.test(s) ? s.replaceAll('.', '') : s,
-  )
-  return Math.abs(n) <= 1e12 && Number(n.toFixed(precision)) === n ? n : NaN
+  const text = typeof value === 'number' ? inputNumber(value) : String(value ?? '').trim()
+  if (!signed && text.startsWith('-')) return NaN
+  const n = parseDecimal(text, precision)
+  return Math.abs(n) <= 1e12 ? n : NaN
 }
 export const inputNumber = (n?: number) => (n == null ? '' : String(n).replace('.', ','))
 

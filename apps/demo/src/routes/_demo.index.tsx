@@ -8,7 +8,9 @@ export const Route = createFileRoute('/_demo/')({
     if (!location.hash) return
     const catalog = componentsUrl(location.hash)
     const href = catalog ?? (await import('../domain/navigation')).demoUrl(location.hash)
-    throw redirect({ href, replace: true })
+    // Only the catalog is server-rendered. A legacy hash isn't sent to the server,
+    // so fetch its canonical document instead of hydrating it against the demo shell.
+    throw redirect({ href, replace: true, reloadDocument: !!catalog })
   },
   component: Summary,
 })

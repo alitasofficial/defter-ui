@@ -189,9 +189,10 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
         }}
       >
         <Card title="İşlem bilgileri">
-          <Grid variant="fields">
+          <Grid variant="wrap">
             <Input
               label="Tarih"
+              fieldWidth="small"
               type="date"
               value={date}
               onChange={(e) => {
@@ -202,6 +203,7 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
             />
             <Input
               label="Referans"
+              fieldWidth="small"
               name="ref"
               maxLength={64}
               defaultValue={x?.ref || moves.next(type)}
@@ -210,6 +212,7 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
             {!offset && (
               <Select
                 label="Aktarılacak bakiye"
+                fieldWidth="small"
                 options={[
                   ['debit', 'Borç · Alacağımız'],
                   ['credit', 'Alacak · Borcumuz'],
@@ -221,6 +224,7 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
             )}
             <Input
               label={'Tutar (' + currency + ')'}
+              fieldWidth="small"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               inputMode="decimal"
@@ -256,6 +260,7 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
               {currency !== 'TRY' && (
                 <Input
                   label="Kaynak kuru"
+                  fieldWidth="small"
                   type="number"
                   min="0.000001"
                   step="any"
@@ -267,6 +272,7 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
               {targetCurrency !== 'TRY' && targetCurrency !== currency && (
                 <Input
                   label="Hedef kuru"
+                  fieldWidth="small"
                   type="number"
                   min="0.000001"
                   step="any"

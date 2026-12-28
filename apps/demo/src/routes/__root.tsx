@@ -24,7 +24,7 @@ export const Route = createRootRoute({
 
 function Document({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="tr" data-defter-ui="">
       <head>
         <HeadContent />
       </head>

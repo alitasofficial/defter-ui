@@ -181,7 +181,7 @@ test('12 başlıklı menüde Modüller kayar, taşınabilir ve grubu kaydedilir'
           ),
         ),
       )
-    expect(sizes).toEqual(['12px 15'])
+    expect(sizes).toEqual(['12px 18'])
   }
   await menu.evaluate((n) => {
     n.scrollTop = n.scrollHeight

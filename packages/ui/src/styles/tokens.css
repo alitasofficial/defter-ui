@@ -1,0 +1,139 @@
+/* Opt in at the application root, or only around the controls you embed. */
+:where([data-defter-ui]:not([data-defter-ui] *)) {
+  /* Spacing and shape. Half a unit is reserved for optical adjustments. */
+  --space-half: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Semantic colors. Text / surface pairs also apply to badges and messages. */
+  --color-text: #131f22;
+  --color-muted: #58666d;
+  --color-surface: #fff;
+  --color-subtle: #f5f5f5;
+  --color-primary: #115694;
+  --color-primary-fill: #225e9e;
+  --color-primary-soft: #eaf4ff;
+  --color-success: #19603e;
+  --color-success-soft: #e7f5ed;
+  --color-warning: #80560c;
+  --color-warning-soft: #fff2d7;
+  --color-danger: #a43424;
+  --color-danger-soft: #ffebe7;
+  --color-danger-border: #c75749;
+  --color-neutral-soft: #ebeff2;
+  --color-purple: #623e89;
+  --color-purple-soft: #f2ecff;
+  --color-border: #d4d4d4;
+  --color-divider: #e5e5e5;
+  --color-control-border: #c8d0d3;
+  --color-hover: #eee;
+  --color-highlight: #e7f2fe;
+  --color-selected: #edf6ff;
+  --color-focus: #2874b8;
+  --color-focus-ring: #3986d426;
+  --color-disabled: #64717a;
+  --color-placeholder: #68767e;
+  --color-inverse: #243844;
+  --color-backdrop: #12273750;
+  --opacity-disabled: 0.55;
+  --border: 1px solid var(--color-border);
+  --divider: 1px solid var(--color-divider);
+  --control-border: 1px solid var(--color-control-border);
+  --focus-ring: 2px solid var(--color-focus);
+  --shadow-focus: 0 0 0 2px var(--color-focus-ring);
+  --shadow-field: inset 0 1px 2px #14293508;
+  --shadow-card: 0 1px 2px #1332390a;
+  --shadow-button: inset 0 1px #fff9, 0 1px 1px #1d383e04;
+  --shadow-pressed: inset 0 1px 3px #223a4629;
+  --shadow-floating: 0 4px 12px #16364920;
+  --shadow-menu: 0 7px 24px #10283824;
+  --shadow-dialog: 0 14px 70px #1a2e3b30;
+  --primary-fill: linear-gradient(#337ac3, var(--color-primary-fill));
+  --chrome: linear-gradient(var(--color-surface), var(--color-subtle));
+
+  --control-small: 24px;
+  --control-default: 27px;
+  --control-large: 36px;
+  --control-height: var(--control-default);
+  --field-width-small: 200px;
+  --field-width-medium: calc(2 * var(--field-width-small) + var(--space-4));
+  --icon-small: 14px;
+  --icon-default: 16px;
+  --icon-large: 20px;
+  --icon-stroke: 1.7;
+
+  /* Inter: caption 11/16, body 12/18, section 14/20, value 16/22, page 18/24. */
+  --font-family: Inter, Arial, sans-serif;
+  --text-caption: 0.6875rem;
+  --leading-caption: 1rem;
+  --text-body: 0.75rem;
+  --leading-body: 1.125rem;
+  --text-section: 0.875rem;
+  --leading-section: 1.25rem;
+  --text-value: 1rem;
+  --leading-value: 1.375rem;
+  --text-page: 1.125rem;
+  --leading-page: 1.5rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Frame and display density. */
+  --side: 232px;
+  --page-max: 1440px;
+  --top: 40px;
+  --pad: var(--space-4);
+  --rail-bg: var(--color-divider);
+  --nav-bg: #fafafa;
+  --nav-hover: var(--color-hover);
+  --menu-hover: var(--color-highlight);
+  --row-hover: #fffedc;
+  --row-padding: var(--space-2);
+  --nav-row: 30px;
+
+  /* Short names remain available to existing consumers. */
+  --ink: var(--color-text);
+  --blue: var(--color-primary);
+  --muted: var(--color-muted);
+  --line: var(--color-border);
+  --line2: var(--color-divider);
+  --fog: var(--color-subtle);
+  --gray: var(--fog);
+  --radius: var(--radius-sm);
+
+  font: var(--weight-regular) var(--text-body)/var(--leading-body) var(--font-family);
+  color: var(--ink);
+  font-synthesis: none;
+}
+:where([data-defter-ui='portal']) {
+  display: contents;
+}
+html[data-defter-ui] {
+  /* rem-based roles must be relative to the browser's default, not the body role. */
+  font-size: 100%;
+  scroll-padding-top: calc(var(--top) + var(--space-3));
+  background: var(--color-surface);
+}
+:where([data-defter-ui='wide'], [data-defter-ui] body.wide) {
+  --row-padding: var(--space-3);
+  --nav-row: 36px;
+}
+@media screen and (max-width: 820px) {
+  :where([data-defter-ui]:not([data-defter-ui] *)) {
+    --top: 45px;
+    --pad: var(--space-3);
+  }
+}
+@media screen and (max-width: 625px) {
+  :where([data-defter-ui]:not([data-defter-ui] *)) {
+    --pad: var(--space-2);
+  }
+}

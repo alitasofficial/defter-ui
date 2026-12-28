@@ -20,7 +20,6 @@ import { fresh, restore } from '../../domain/storage'
 import DemoLink from '../../app/DemoLink'
 import { demoTables } from '../../domain/navigation'
 import { norm, uid } from '../../domain/values'
-import { csv } from '@defter/ui/utils'
 import type { Company } from '../../domain/types'
 
 function AddCompany({ importing, close }: { importing: boolean; close: () => void }) {
@@ -269,25 +268,15 @@ function History({ mail }: { mail: boolean }) {
   const { company, undo } = useDemo()
   const heading = mail ? 'E-posta taslakları' : 'İşlem geçmişi'
   const header = mail ? ['Alıcı', 'Konu', 'İleti'] : ['Zaman', 'Kullanıcı', 'İşlem']
-  const list = company.history.map((x) => [
-    new Date(x.at).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }),
-    x.user,
-    x.text,
-  ])
   return (
     <>
       <PageHeader
         title={heading}
         actions={
           !mail && (
-            <>
-              <Button icon="undo-2" onClick={undo}>
-                Geri al
-              </Button>
-              <Button icon="download" onClick={() => csv(heading, [header, ...list])}>
-                CSV
-              </Button>
-            </>
+            <Button icon="undo-2" onClick={undo}>
+              Geri al
+            </Button>
           )
         }
       />
@@ -302,8 +291,8 @@ function History({ mail }: { mail: boolean }) {
                   <DemoLink path={r.path}>{r.subject}</DemoLink>,
                   <span className="text-block">{r.body}</span>,
                 ])
-              : company.history.map((x, i) => [
-                  list[i][0],
+              : company.history.map((x) => [
+                  new Date(x.at).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }),
                   x.user,
                   <DemoLink path={x.path}>{x.text}</DemoLink>,
                 ])
@@ -348,7 +337,7 @@ function Help() {
           <p>
             Sonuçları <Link href="/inventory-items">envanter</Link>,{' '}
             <Link href="/reports/contact-statement">cari ekstresi</Link> ve{' '}
-            <Link href="/reports">raporlar</Link> üzerinden takip edin. Yazdır ile PDF alabilirsiniz.
+            <Link href="/reports">raporlar</Link> üzerinden takip edin.
           </p>
           <p>
             <Link href="/modules">Modüller</Link> ekranından sol menüyü düzenleyin. Ctrl / ⌘ K ile

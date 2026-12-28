@@ -67,6 +67,7 @@ import {
   FolderKanban,
   Folders,
   Globe,
+  GripVertical,
   History,
   House,
   Info,
@@ -144,6 +145,8 @@ import {
   Wind,
   X,
 } from 'lucide-react'
+import type { ControlSize } from './primitives'
+
 const symbols = {
   'alarm-clock': AlarmClock,
   'align-left': AlignLeft,
@@ -213,6 +216,7 @@ const symbols = {
   'folder-chart-column': FolderKanban,
   folders: Folders,
   globe: Globe,
+  'grip-vertical': GripVertical,
   history: History,
   house: House,
   info: Info,
@@ -294,13 +298,22 @@ export type IconName = keyof typeof symbols
 export const iconNames = Object.keys(symbols) as IconName[]
 export function Icon({
   name,
-  size = 15,
+  size = 'default',
   className,
 }: {
   name: string
-  size?: number
+  size?: ControlSize | number
   className?: string
 }) {
   const Glyph = Object.hasOwn(symbols, name) ? symbols[name as IconName] : Folder
-  return <Glyph aria-hidden="true" size={size} strokeWidth={1.7} className={className} />
+  const pixels = { small: 14, default: 16, large: 20 }
+  const dimension = typeof size === 'number' ? size : `var(--icon-${size}, ${pixels[size]}px)`
+  return (
+    <Glyph
+      aria-hidden="true"
+      size={dimension}
+      strokeWidth="var(--icon-stroke, 1.7)"
+      className={className}
+    />
+  )
 }

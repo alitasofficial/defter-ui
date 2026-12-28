@@ -54,6 +54,15 @@ export function draftLine(line: Line = {}, stock = false) {
 }
 export type DraftLine = ReturnType<typeof draftLine>
 
+export const lineLimits = {
+  qty: { precision: 6, max: 1e9 },
+  price: { precision: 6, max: 1e12 },
+  discount: { precision: 2, max: 100 },
+  tax: { precision: 2, max: 100 },
+  debit: { precision: 2, max: 1e12 },
+  credit: { precision: 2, max: 1e12 },
+}
+
 export function readLines(
   table: string,
   lines: DraftLine[],
@@ -65,14 +74,9 @@ export function readLines(
     const fail = (text: string) => {
       throw Error(i + 1 + '. satır · ' + text)
     }
-    function numeric(
-      key: 'qty' | 'price' | 'discount' | 'tax' | 'debit' | 'credit',
-      title: string,
-      max = 1e12,
-      precision = 2,
-      required = false,
-    ) {
+    function numeric(key: keyof typeof lineLimits, title: string, required = false) {
       if (!required && !d[key].trim()) return 0
+      const { precision, max } = lineLimits[key]
       const n = decimal(d[key], precision)
       if (!Number.isFinite(n) || n > max || n < 0) {
         if (validate) fail(title + ' alanını kontrol edin.')
@@ -88,8 +92,8 @@ export function readLines(
       if (validate && debit > 0 === credit > 0) fail('Yalnızca borç veya alacak tarafına tutar girin.')
       return { account: d.account, description, debit, credit }
     }
-    const qty = numeric('qty', 'Miktar', 1e9, 6, true),
-      price = numeric('price', 'Birim fiyat', 1e12, 6, amountBased)
+    const qty = numeric('qty', 'Miktar', true),
+      price = numeric('price', 'Birim fiyat', amountBased)
     if (validate) {
       if (!d.item && (stock || logistics)) fail('Stok ürünü seçin.')
       if (!d.item && !description) fail('Ürün seçin veya açıklama yazın.')
@@ -103,8 +107,8 @@ export function readLines(
       qty,
       price,
       unit: d.unit.trim(),
-      discount: numeric('discount', 'İskonto', 100),
-      tax: numeric('tax', 'KDV', 100),
+      discount: numeric('discount', 'İskonto'),
+      tax: numeric('tax', 'KDV'),
       sourceLine: d.sourceLine,
     }
   })

@@ -77,17 +77,18 @@ function GroupEditor({
             <p className="muted mt mb">Seçtiğiniz modüller bu gruba taşınır.</p>
             <div className="group-members" role="group" aria-label="Gruptaki modüller">
               {visible.map((key) => (
-                <Checkbox
-                  key={key}
-                  label={menuItems.get(key)!.name}
-                  checked={members.has(key)}
-                  onChange={(e) => {
-                    const next = new Set(members)
-                    if (e.target.checked) next.add(key)
-                    else next.delete(key)
-                    setMembers(next)
-                  }}
-                />
+                <div key={key}>
+                  <Checkbox
+                    label={menuItems.get(key)!.name}
+                    checked={members.has(key)}
+                    onChange={(e) => {
+                      const next = new Set(members)
+                      if (e.target.checked) next.add(key)
+                      else next.delete(key)
+                      setMembers(next)
+                    }}
+                  />
+                </div>
               ))}
             </div>
           </>
@@ -143,6 +144,7 @@ export default function MenuOrder({ visible, grouping, onChange, reorder }: Orde
           <span>{name}</span>
           {enabled && (
             <Select
+              size="small"
               aria-label={name + ' grubu'}
               value={groupId}
               options={options}

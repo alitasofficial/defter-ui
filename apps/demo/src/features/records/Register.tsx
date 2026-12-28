@@ -1,6 +1,7 @@
 import {
   accountTable,
   demoUrl,
+  invoices,
   itemTable,
   master,
   pathFor,
@@ -59,6 +60,8 @@ export default function Register({ table: t }: { table: string }) {
         rowKey={(r) => r.id}
         rowHref={(r) => demoUrl(pathFor(t, r.id))}
         date={[itemTable, 'cariler', accountTable].includes(t) ? undefined : (r) => r.date}
+        dateLabel={invoices.includes(t) ? 'Fatura tarihi' : 'İşlem tarihi'}
+        selectable="toggle"
         onRemove={(list) => remove(t, list)}
         emptyAction={newButton}
         search={(r) =>
@@ -85,7 +88,7 @@ export default function Register({ table: t }: { table: string }) {
             ...(r.lines || []).map((l) => label(itemTable, l.item) || l.description),
           ].join(' ')
         }
-        header={({ selected, exportCsv }) => (
+        header={({ selected }) => (
           <PageHeader
             title={title(t)}
             actions={
@@ -103,12 +106,6 @@ export default function Register({ table: t }: { table: string }) {
                     Toplu güncelle
                   </Button>
                 )}
-                <Button icon="download" onClick={exportCsv}>
-                  CSV
-                </Button>
-                <Button icon="printer" onClick={() => window.print()}>
-                  Yazdır
-                </Button>
                 {moves && (
                   <LinkButton icon="plus" href="/contact-moves/virman">
                     Yeni virman
@@ -158,7 +155,6 @@ export default function Register({ table: t }: { table: string }) {
             </LinkButton>
           )
         }
-        exportTotals={moves}
       />
       {moves && <Link href="/reports/contact-statement">Cari ekstresi</Link>}
       {importing && <ImportCards table={t} close={() => setImporting(false)} />}
@@ -258,26 +254,12 @@ export function LineList({ table: t }: { table: string }) {
       rows={data}
       label={heading}
       {...saved}
-      header={({ exportCsv }) => (
-        <PageHeader
-          title={heading}
-          actions={
-            <>
-              <Button icon="download" onClick={exportCsv}>
-                CSV
-              </Button>
-              <Button icon="printer" onClick={() => window.print()}>
-                Yazdır
-              </Button>
-            </>
-          }
-        />
-      )}
+      header={() => <PageHeader title={heading} />}
       search={(x) => [label('cariler', x.row.party), x.line.unit, x.row.currency, x.row.date].join(' ')}
       rowKey={(x) => x.key}
       rowHref={(x) => demoUrl(pathFor(t, x.row.id))}
       date={(x) => x.row.date}
-      exportTotals
+      dateLabel={invoices.includes(t) ? 'Fatura tarihi' : 'İşlem tarihi'}
     />
   )
 }

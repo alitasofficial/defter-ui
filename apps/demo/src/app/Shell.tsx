@@ -2,6 +2,7 @@ import {
   catalog,
   demoTables,
   demoUrl,
+  invoices,
   navItems,
   newPaperTitle,
   single,
@@ -26,8 +27,8 @@ function Crumb() {
   const {
     route: { key, action, id },
     get,
+    label,
   } = useDemo()
-  const record = get(key, id)
   const inModule = demoTables.includes(key)
   const back =
     inModule && action
@@ -39,21 +40,25 @@ function Crumb() {
           : catalog[key]?.tab === 38 && key !== 'settings'
             ? 'settings'
             : ''
-  const heading =
-    key === 'papers' && (action === 'out' || action === 'new')
-      ? newPaperTitle(action === 'out')
-      : action === 'new'
-        ? 'Yeni ' + single(key)
-        : action === 'edit'
-          ? single(key) + ' · Düzenle'
-          : action === 'lines'
-            ? 'Satırlar'
-            : action === 'virman'
-              ? 'Yeni virman'
-              : record?.name || record?.ref || title(key)
-  return (
-    <Breadcrumbs items={back ? [{ label: title(back), href: demoUrl(back) }, { label: heading }] : []} />
-  )
+  if (!back) return <Breadcrumbs items={[{ label: title(key) }]} />
+
+  function currentLabel() {
+    if (key === 'papers' && (action === 'out' || action === 'new'))
+      return newPaperTitle(action === 'out')
+    if (action === 'new') return 'Yeni ' + single(key)
+    if (action === 'edit') return single(key) + ' · Düzenle'
+    if (action === 'lines') return 'Satırlar'
+    if (action === 'virman') return 'Yeni virman'
+
+    const record = get(key, id)
+    if (invoices.includes(key) && record?.ref) {
+      const party = label('cariler', record.party) || record.other || record.otherName || record.contact
+      return party ? record.ref + ' - ' + party : record.ref
+    }
+    return record?.name || record?.ref || title(key)
+  }
+
+  return <Breadcrumbs items={[{ label: title(back), href: demoUrl(back) }, { label: currentLabel() }]} />
 }
 
 function TopBar() {

@@ -19,7 +19,6 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
   }, [navigationKey])
   useLayoutEffect(() => {
     if (!mobile) return
-    document.body.classList.add('show-menu')
     const wide = window.matchMedia('(min-width: 821px)')
     const close = () => setMobile(false)
     const escape = (event: KeyboardEvent) => {
@@ -31,7 +30,6 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
     document.addEventListener('keydown', escape)
     wide.addEventListener('change', close)
     return () => {
-      document.body.classList.remove('show-menu')
       document.removeEventListener('keydown', escape)
       wide.removeEventListener('change', close)
     }
@@ -43,7 +41,7 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
   }, [navigationKey, mobile])
 
   return (
-    <>
+    <div className="defter-frame" data-menu-open={mobile || undefined}>
       <header
         id="top"
         onFocus={(event) => {
@@ -58,11 +56,11 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
           aria-controls="rail"
           aria-expanded={mobile}
         >
-          <Icon name={mobile ? 'x' : 'menu'} size={19} />
+          <Icon name={mobile ? 'x' : 'menu'} size="large" />
         </button>
         {header}
       </header>
-      <div id="dim" hidden onClick={() => setMobile(false)} />
+      <div id="dim" hidden={!mobile} onClick={() => setMobile(false)} />
       <aside
         id="rail"
         ref={rail}
@@ -75,6 +73,6 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
       <main id="main" inert={mobile}>
         {children}
       </main>
-    </>
+    </div>
   )
 }

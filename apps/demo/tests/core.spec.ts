@@ -7,10 +7,29 @@ async function open(page: Page, path: string) {
 function button(page: Page, name: string) {
   return page.getByRole('button', { name, exact: true })
 }
+async function expectNoExportActions(page: Page) {
+  await expect(page.getByRole('button', { name: /^(CSV|Yazdır|E-posta)$/ })).toHaveCount(0)
+}
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', (error) => {
     throw error
   })
+})
+
+test('gezinme yolu listede sayfa adını, detayda geri bağlantısını ve kayıt adını gösterir', async ({
+  page,
+}) => {
+  await open(page, 'bank-and-cash-accounts')
+  const path = page.getByRole('navigation', { name: 'Gezinme yolu' })
+  const current = path.locator('[aria-current="page"]')
+  const title = 'Banka ve Nakit Hesapları'
+  await expect(current).toBeVisible()
+  await expect(current).toHaveText(title)
+  await expect(path.getByRole('link')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Ufuk Bankası · POS' }).click()
+  await expect(current).toHaveText('Ufuk Bankası · POS')
+  await path.getByRole('link', { name: title }).click()
+  await expect(current).toHaveText(title)
 })
 
 test('yeni cari, iskonto ve KDV, tahsilat, kalıcılık ve geri alma', async ({ page }) => {
@@ -19,15 +38,28 @@ test('yeni cari, iskonto ve KDV, tahsilat, kalıcılık ve geri alma', async ({ 
   await page.getByLabel('Kod', { exact: true }).fill('CR-TEST')
   await button(page, 'Oluştur').click()
   await expect(page.locator('h1')).toHaveText('Deneme Ahşap')
+  await expectNoExportActions(page)
   await button(page, 'Satış Faturası').click()
   await expect(page.getByRole('combobox', { name: /Cari \(Müşteri\)/ })).toHaveValue(/Deneme Ahşap/)
+  const invoiceDescription = 'İlk sevkiyat\nTeslim yeri: Bursa'
+  await page.getByRole('textbox', { name: 'Açıklama', exact: true }).fill(invoiceDescription)
   await page.getByLabel('1. satır Ürün', { exact: true }).selectOption('st001')
+  const description = '10×15×400 cm\n10×15×500 cm'
+  await page.getByLabel('1. satır Açıklama').fill(description)
   await page.getByLabel('1. satır Miktar', { exact: true }).fill('2')
   await page.getByLabel('1. satır Birim fiyat').fill('100')
   await page.getByLabel('1. satır İsk. %').fill('10')
   await expect(page.locator('.editor-totals')).toContainText('216,00 ₺')
   await button(page, 'Oluştur').click()
   await expect(page.locator('h1')).toHaveText(/^SF-/)
+  const invoiceNumber = await page.locator('h1').innerText()
+  await expect(page.locator('.crumb [aria-current="page"]')).toHaveText(
+    invoiceNumber + ' - Deneme Ahşap',
+  )
+  await expectNoExportActions(page)
+  await expect(page.getByText(invoiceDescription, { exact: true })).toBeVisible()
+  const detail = page.getByRole('table', { name: 'Satırlar' }).getByRole('cell', { name: /10×15×400/ })
+  expect(await detail.innerText()).toBe(description)
   const url = page.url()
   await button(page, 'Tahsil et').click()
   await expect(page.getByLabel('Tutar (TRY)')).toHaveValue('216')
@@ -42,13 +74,15 @@ test('yeni cari, iskonto ve KDV, tahsilat, kalıcılık ve geri alma', async ({ 
   await expect(page.getByRole('status')).toHaveText(/Geri alınabilecek işlem yok/)
 })
 
-test('cari arama, seçim, görünür sütunlar, sayfa ve CSV', async ({ page }) => {
+test('cari arama, seçim, görünür sütunlar ve sayfalama', async ({ page }) => {
   await open(page, 'sales-invoices')
   await expect(page.locator('main')).toContainText('48 kayıt')
+  await expectNoExportActions(page)
   await button(page, 'Sonraki sayfa').click()
   await expect(page.locator('.pagination')).toContainText('26–48 / 48')
   await page.getByRole('searchbox', { name: 'Listede ara' }).fill('TASPINAR')
   await expect(page.locator('main')).toContainText('4 kayıt')
+  await button(page, 'Satır seç').click()
   await button(page, 'Tutar').click()
   const amounts = await page.locator('tbody td:nth-child(6)').allTextContents()
   const converted = amounts.map((s) => Number(s.replaceAll('.', '').replace(',', '.').replace(' ₺', '')))
@@ -58,12 +92,7 @@ test('cari arama, seçim, görünür sütunlar, sayfa ve CSV', async ({ page }) 
     .first()
     .check()
   await expect(page.locator('main')).toContainText('1 seçili')
-  const download = page.waitForEvent('download')
-  await button(page, 'CSV').click()
-  const file = await download
-  expect(file.suggestedFilename()).toMatch(/csv$/)
-  const { readFile } = await import('node:fs/promises')
-  expect((await readFile(await file.path(), 'utf8')).split('\r\n')).toHaveLength(2)
+  await expectNoExportActions(page)
   await button(page, 'Sütunlar').click()
   await page.getByRole('dialog').getByRole('checkbox', { name: 'Vade' }).uncheck()
   await button(page, 'Uygula').click()
@@ -82,10 +111,22 @@ test('komponent kataloğu, çalışan tablo ve kod sekmeleri', async ({ page, co
   await page.getByLabel('Komponent ara').fill('datatable')
   await expect(page.locator('.demo-tile')).toHaveCount(1)
   await page.getByRole('heading', { name: 'DataTable' }).getByRole('link').click()
-  await button(page, 'Sonraki sayfa').click()
-  await expect(page.locator('.pagination')).toContainText('4–6 / 6')
+  const header = page.locator('main .list-panel > .panel-head')
+  const search = header.getByRole('searchbox', { name: 'Listede ara' })
+  await expect(search).toBeVisible()
+  await expect(header).not.toContainText('kayıt')
+  await expect(page.locator('main tfoot')).toContainText('6 kayıt')
+  expect((await search.boundingBox())!.x).toBeLessThan((await button(page, 'Filtrele').boundingBox())!.x)
+  await expect(page.locator('main table').getByRole('checkbox')).toHaveCount(0)
+  await expect(page.locator('.pagination')).toContainText('1–6 / 6')
+  await expect(button(page, 'Sonraki sayfa')).toBeDisabled()
+  const size = page.getByRole('combobox', { name: 'Sayfa başına kayıt' })
+  await expect(size).toHaveValue('25')
+  await expect(size.locator('option')).toHaveText(['25', '50', '100', 'Tümü'])
+  await size.selectOption('all')
+  await expect(size).toHaveValue('all')
   await button(page, 'Örneği sıfırla').click()
-  await expect(page.locator('.pagination')).toContainText('1–3 / 6')
+  await expect(size).toHaveValue('25')
   await page.getByRole('link', { name: 'Kod', exact: true }).click()
   await expect(page.locator('pre')).toContainText('export default function Example')
   await button(page, 'Kodu kopyala').click()
@@ -108,7 +149,9 @@ test('mobil menü, Türkçe arama, diyalog ve klavye', async ({ page }) => {
   await page.keyboard.type('satis faturalari')
   await page.keyboard.press('Enter')
   await expect(page.locator('main h1')).toHaveText('Satış Faturaları')
+  await expect(page.locator('#top .crumb [aria-current="page"]')).toHaveText('Satış Faturaları')
   await page.goto('/components')
+  await expect(page.locator('body')).toHaveClass(/\b(classic|wide)\b/)
   await button(page, 'Menü').click()
   await page.keyboard.press('Escape')
   await expect(button(page, 'Menü')).toBeFocused()
@@ -159,6 +202,7 @@ test('bileşen arama, alternatif örnek, paylaşılabilir sekme ve eşleşen kod
   await page.getByRole('link', { name: 'Kod', exact: true }).click()
   await expect(page.locator('pre')).toContainText('Örnek cari ekle')
   await page.reload()
+  await expect(page.locator('body')).toHaveClass(/\b(classic|wide)\b/)
   await expect(page.locator('pre')).toContainText('Örnek cari ekle')
   await page.getByRole('link', { name: 'Önizleme', exact: true }).click()
   await page.getByRole('link', { name: 'Toplu işlemler' }).click()
@@ -171,6 +215,7 @@ test('bileşen arama, alternatif örnek, paylaşılabilir sekme ve eşleşen kod
   await expect(page.locator('main')).not.toContainText('3 seçili')
   await page.goto('/#koponentler/Button')
   await expect(page).toHaveURL('/components/Button')
+  await expect(page.locator('body')).toHaveClass(/\b(classic|wide)\b/)
   await page.getByRole('link', { name: 'Yükleniyor', exact: true }).click()
   await button(page, 'Verileri yenile').click()
   await expect(button(page, 'Yükleniyor…')).toBeDisabled()

@@ -1,14 +1,17 @@
 import { Input } from './fields'
+import type { ControlSize } from './primitives'
 
 type Range = { from: string; to: string }
 export function DateRange({
   value,
   onChange,
+  size,
   required = false,
   labels = ['Başlangıç', 'Bitiş'],
 }: {
   value: Range
   onChange: (value: Range) => void
+  size?: ControlSize
   required?: boolean
   labels?: [string, string]
 }) {
@@ -17,6 +20,7 @@ export function DateRange({
     <>
       <Input
         type="date"
+        size={size}
         name="from"
         label={labels[0]}
         value={value.from}
@@ -24,6 +28,7 @@ export function DateRange({
       />
       <Input
         type="date"
+        size={size}
         name="to"
         label={labels[1]}
         value={value.to}

@@ -13,6 +13,7 @@ export default function Example() {
     amount.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })
   return (
     <DataTable
+      selectable
       rows={accounts}
       label="Örnek kasalar"
       rowKey={(row) => row.id}

@@ -29,7 +29,7 @@ export function Sidebar({ label, activeHref, items, groups, footer }: SidebarPro
         aria-current={active ? 'page' : undefined}
         className={active ? 'active' : undefined}
       >
-        <Icon name={item.icon} size={14} />
+        <Icon name={item.icon} size="small" />
         <span>{item.label}</span>
         {item.count != null && <span className="count">{item.count}</span>}
       </Link>

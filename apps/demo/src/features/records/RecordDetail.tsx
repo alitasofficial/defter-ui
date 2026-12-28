@@ -31,7 +31,7 @@ import type { Row } from '../../domain/types'
 import { Activity, Contact } from './Activity'
 import { receiptForInvoice, duplicate } from './actions'
 import { tone } from './columns'
-import { MailDialog, PriceDialog } from './DetailDialogs'
+import { PriceDialog } from './DetailDialogs'
 
 type Props = { table: string; row: Row }
 function Stats({ table: t, row: x }: Props) {
@@ -140,10 +140,10 @@ function Lines({ table: t, row: x }: Props) {
     : ['Ürün', 'Açıklama', 'Miktar', 'Birim fiyat', 'İndirim', 'KDV', 'Tutar']
   const cells = lines.map((l) =>
     journal
-      ? [l.account, l.description, money(l.debit), money(l.credit)]
+      ? [l.account, <span className="text-block">{l.description}</span>, money(l.debit), money(l.credit)]
       : [
           label(itemTable, l.item),
-          l.description,
+          <span className="text-block">{l.description}</span>,
           num(l.qty, 3) + ' ' + l.unit,
           fx.show(l.price, x.currency),
           '%' + num(l.discount, 1),
@@ -232,8 +232,7 @@ function Links({ table: t, row: x }: Props) {
 export default function RecordDetail({ table: t, row: x }: Props) {
   const m = useDemo()
   const { go, remove, books, rows, label } = m
-  const [dialog, setDialog] = useState('')
-  const dialogs = { table: t, row: x, close: () => setDialog('') }
+  const [showPrices, setShowPrices] = useState(false)
   const immutable = !!x.paperIds
   const account = t === accountTable,
     item = t === itemTable
@@ -259,12 +258,6 @@ export default function RecordDetail({ table: t, row: x }: Props) {
           Çoğalt
         </Button>
       )}
-      <Button icon="printer" onClick={() => window.print()}>
-        Yazdır
-      </Button>
-      <Button icon="mail" onClick={() => setDialog('mail')}>
-        E-posta
-      </Button>
       {!immutable && (
         <Button icon="trash-2" variant="danger" onClick={() => remove(t, [x], true)}>
           Sil
@@ -276,8 +269,7 @@ export default function RecordDetail({ table: t, row: x }: Props) {
   return (
     <>
       <PageHeader title={x.name || x.ref || single(t)} actions={tools} />
-      {dialog === 'mail' && <MailDialog {...dialogs} />}
-      {dialog === 'prices' && <PriceDialog {...dialogs} />}
+      {showPrices && <PriceDialog row={x} close={() => setShowPrices(false)} />}
       {t === 'cariler' ? (
         <Contact row={x} />
       ) : (
@@ -307,7 +299,7 @@ export default function RecordDetail({ table: t, row: x }: Props) {
               </LinkButton>
             )}
             {item && (
-              <Button icon="history" onClick={() => setDialog('prices')}>
+              <Button icon="history" onClick={() => setShowPrices(true)}>
                 Son fiyatlar
               </Button>
             )}

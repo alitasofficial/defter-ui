@@ -37,15 +37,14 @@ function Bank() {
         Açık satış faturalarından örnek ekstre oluşturulur. Aktarılan işlemleri kaydetmeden önce
         inceleyebilirsiniz.
       </p>
-      <Card>
-        <Grid variant="fields">
-          <Select
-            label="Hesap"
-            options={choices(accountTable)}
-            value={bank}
-            onChange={(e) => setBank(e.target.value)}
-          />
-        </Grid>
+      <Card title="Ekstre hesabı">
+        <Select
+          label="Hesap"
+          fieldWidth="medium"
+          options={choices(accountTable)}
+          value={bank}
+          onChange={(e) => setBank(e.target.value)}
+        />
       </Card>
       {bank ? (
         <Card title={'Örnek ekstre · ' + label(accountTable, bank)} padded={false}>
@@ -90,10 +89,11 @@ function Portal() {
       <p className="hint">
         Seçili carinin satış faturaları bu tarayıcıda önizlenir. Erişim bağlantısı oluşturulmaz.
       </p>
-      <Card className="no-print">
+      <Card title="Fatura filtreleri" className="no-print">
         <Stack variant="filters">
           <Select
             label="Cari"
+            fieldWidth="medium"
             value={party}
             onChange={(e) => setParty(e.target.value)}
             options={choices('cariler')}
@@ -103,9 +103,6 @@ function Portal() {
             checked={open}
             onChange={(e) => setOpen(e.target.checked)}
           />
-          <Button icon="printer" onClick={() => window.print()}>
-            Yazdır
-          </Button>
         </Stack>
       </Card>
       {party ? (
@@ -162,6 +159,7 @@ function Fx() {
         }}
       >
         <Card
+          title="Kur bilgileri"
           footer={
             <>
               <Button variant="primary" type="submit">
@@ -171,9 +169,10 @@ function Fx() {
             </>
           }
         >
-          <Grid variant="fields">
+          <Grid variant="wrap">
             <Select
               label="Döviz"
+              fieldWidth="small"
               value={symbol}
               options={Object.keys(rates)}
               onChange={(e) => {
@@ -181,9 +180,17 @@ function Fx() {
                 setRate(String(rates[e.target.value]))
               }}
             />
-            <Input label="Tarih" type="date" name="date" defaultValue={today()} required />
+            <Input
+              label="Tarih"
+              fieldWidth="small"
+              type="date"
+              name="date"
+              defaultValue={today()}
+              required
+            />
             <Input
               label="Örnek TL kuru"
+              fieldWidth="small"
               type="number"
               value={rate}
               onChange={(e) => setRate(e.target.value)}
@@ -193,6 +200,7 @@ function Fx() {
             />
             <Input
               label="Döviz tutarı"
+              fieldWidth="small"
               type="number"
               value={qty}
               onChange={(e) => setQty(e.target.value)}
@@ -235,17 +243,19 @@ function Shortcuts({ pass }: { pass: boolean }) {
         }}
       >
         <Card
+          title={pass ? 'Yeni deneme etiketi' : 'Yeni kısayol'}
           footer={
             <Button type="submit" variant="primary">
               {pass ? 'Deneme etiketi oluştur' : 'Kısayol ekle'}
             </Button>
           }
         >
-          <Grid variant="fields">
-            <Input label="Ad" name="name" required />
+          <Grid variant="wrap">
+            <Input label="Ad" fieldWidth="medium" name="name" required />
             {!pass && (
               <Select
                 label="Hedef sayfa"
+                fieldWidth="medium"
                 name="path"
                 defaultValue="sales-invoices"
                 options={links.map((k) => [k, title(k)])}

@@ -1,4 +1,4 @@
-import { Button, Modal, Toast, type TableView, useDisplayMode } from '@defter/ui'
+import { type ColumnLayout, ConfirmDialog, Toast, type TableView, useDisplayMode } from '@defter/ui'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { model } from '../domain/model'
 import { fresh, readDatabase, storageKey, backupText } from '../domain/storage'
@@ -225,27 +225,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     <Context.Provider value={state}>
       {children}
       {confirm && (
-        <Modal
+        <ConfirmDialog
           open
+          danger
           title={confirm.title}
           onClose={() => ask(null)}
-          footer={
-            <>
-              <Button onClick={() => ask(null)}>Vazgeç</Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  ask(null)
-                  confirm.run()
-                }}
-              >
-                {confirm.accept}
-              </Button>
-            </>
-          }
+          confirmLabel={confirm.accept}
+          onConfirm={() => {
+            ask(null)
+            confirm.run()
+          }}
         >
           {confirm.body}
-        </Modal>
+        </ConfirmDialog>
       )}
       {message.text && (
         <Toast key={message.id} onClose={() => toast('')}>
@@ -262,10 +254,11 @@ export function useTableView(id: string, scope = '') {
   const key = [company.id, id, scope].join('/')
   const [initialView] = useState(() => tableViews.current.get(key))
   return {
-    hiddenColumns: company.preferences[id]?.hidden,
-    onHiddenChange: (hidden: number[]) =>
+    hiddenColumns: company.preferences[id]?.hidden ?? [],
+    columnOrder: company.preferences[id]?.order ?? [],
+    onColumnLayoutChange: (layout: ColumnLayout) =>
       change((c) => {
-        c.preferences[id] = { hidden, splitAmounts: true }
+        c.preferences[id] = { ...layout, splitAmounts: true }
       }),
     initialView,
     onViewChange: (view: TableView) => {

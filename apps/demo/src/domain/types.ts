@@ -140,7 +140,7 @@ export interface Company {
   menuGrouping?: MenuGrouping
   history: Log[]
   settings: { lock?: string; [key: string]: Fields | string | undefined }
-  preferences: Record<string, { hidden: number[]; splitAmounts?: boolean }>
+  preferences: Record<string, { hidden: number[]; order?: number[]; splitAmounts?: boolean }>
   filters: Record<string, Fields>
   period?: Range
   saved: unknown[]

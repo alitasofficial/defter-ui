@@ -1,10 +1,22 @@
-import { Button, Card, Input, Modal, Select, Stack, Table } from '@defter/ui'
+import {
+  AutoGrowTextarea,
+  Button,
+  Card,
+  Combobox,
+  Modal,
+  MoneyInput,
+  PercentageInput,
+  QuantityInput,
+  Select,
+  Stack,
+  Table,
+} from '@defter/ui'
 import { useState } from 'react'
 import { useDemo } from '../../app/Demo'
 import { itemTable } from '../../domain/navigation'
-import { amountSum, calc, inputNumber, rnd, uid } from '../../domain/values'
+import { amountSum, calc, decimal, inputNumber, rnd, uid } from '../../domain/values'
 import type { Row } from '../../domain/types'
-import { documentType, draftLine, readLines, type DraftLine } from './lines'
+import { documentType, draftLine, lineLimits, readLines, type DraftLine } from './lines'
 import SimpleForm from '../records/SimpleForm'
 
 interface Props {
@@ -17,13 +29,19 @@ interface Props {
   qty: number
 }
 export default function LineEditor({ table, doc, lines, onChange, rate, discount, qty }: Props) {
-  const { books, fx, money, quantities, choices, get, pricing, remaining } = useDemo()
+  const { books, fx, money, num, quantities, choices, rows, get, pricing, remaining } = useDemo()
   const [quick, setQuick] = useState(-1),
     [priceRow, setPriceRow] = useState(-1)
   const { purchase, production, stock, logistics, journal } = documentType(table)
   const isReturn = !!doc.source && ['credit-notes', 'debit-notes'].includes(table)
   const orig = isReturn ? get(doc.sourceTable!, doc.source) : undefined
   const available = orig ? remaining(table, orig, doc.id) : []
+  const currency = doc.currency || 'TRY'
+  const rates = rows('tax-codes').map((row) => decimal(row.rate, lineLimits.tax.precision))
+  const taxOptions = [...new Set(rates)]
+    .filter((n) => n >= 0 && n <= lineLimits.tax.max)
+    .sort((a, b) => a - b)
+    .map((n) => [inputNumber(n), 'KDV %' + inputNumber(n)] as const)
   const items = choices(
     itemTable,
     stock || logistics ? 'Ürün seçin…' : 'Ürün / serbest satır',
@@ -55,14 +73,19 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
     if (index === -1) onChange([...lines, { ...draftLine(), ...value }])
     else change(index, value)
   }
+  function priceText(amount?: number, sourceRate = 1) {
+    const targetRate = rate || 1
+    if (amount == null || sourceRate === targetRate) return inputNumber(amount)
+    return inputNumber(rnd((amount * sourceRate) / targetRate))
+  }
   function pick(i: number, product?: Row) {
     const d = lines[i]
     const amount = stock || purchase ? product?.cost : product?.price
     change(i, {
       item: product?.id || '',
       unit: product?.unit || 'Adet',
-      tax: String(stock ? 0 : (product?.tax ?? 20)),
-      price: inputNumber(amount == null ? undefined : rnd(amount / (rate || 1))),
+      tax: inputNumber(stock ? 0 : (product?.tax ?? 20)),
+      price: priceText(amount),
       description:
         !d.description.trim() || d.description === get(itemTable, d.item)?.name
           ? product?.name || ''
@@ -80,17 +103,7 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
           <div className="line-grid editor-head" aria-hidden="true">
             {(journal
               ? ['Hesap', 'Açıklama', 'Borç', 'Alacak', '']
-              : [
-                  'Ürün',
-                  'Açıklama',
-                  'Miktar',
-                  'Birim',
-                  'Birim fiyat',
-                  'İsk. %',
-                  'KDV %',
-                  'Tutar (' + (doc.currency || 'TRY') + ')',
-                  '',
-                ]
+              : ['Ürün', 'Açıklama', 'Miktar', 'Birim fiyat', 'İskonto', 'KDV %', 'Satır toplamı', '']
             ).map((h, i) => (
               <span key={i}>{h}</span>
             ))}
@@ -98,25 +111,25 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
           {lines.map((d, i) => {
             const product = get(itemTable, d.item)
             const prefix = i + 1 + '. satır '
-            function numeric(
-              key: 'qty' | 'price' | 'discount' | 'tax' | 'debit' | 'credit',
-              label: string,
-            ) {
+            const tax = decimal(d.tax || '0', lineLimits.tax.precision)
+            function numeric(key: Exclude<keyof typeof lineLimits, 'tax'>, label: string) {
+              const props = {
+                ...lineLimits[key],
+                'aria-label': prefix + label,
+                label,
+                min: 0,
+                value: d[key],
+                readOnly: isReturn && key !== 'qty',
+                onChange: (text: string) => change(i, { [key]: text }),
+              }
+              if (key === 'qty') return <QuantityInput {...props} unit={d.unit} />
+              if (key === 'discount') return <PercentageInput {...props} />
               return (
-                <Input
-                  aria-label={prefix + label}
-                  label={label}
-                  inputMode="decimal"
-                  placeholder="0"
-                  value={d[key]}
-                  className="right"
-                  readOnly={isReturn && key !== 'qty'}
-                  onChange={(e) => change(i, { [key]: e.target.value })}
-                />
+                <MoneyInput {...props} currency={currency} currencyDisplay="code" showUnit={!journal} />
               )
             }
             const desc = (
-              <Input
+              <AutoGrowTextarea
                 label="Açıklama"
                 aria-label={prefix + 'Açıklama'}
                 placeholder="Açıklama"
@@ -169,24 +182,40 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
                     </div>
                     {desc}
                     {numeric('qty', 'Miktar')}
-                    <Input
-                      label="Birim"
-                      aria-label={prefix + 'Birim'}
-                      value={d.unit}
-                      readOnly={!!d.item || isReturn}
-                      onChange={(e) => change(i, { unit: e.target.value })}
-                    />
                     <div className="price-field">
                       {numeric('price', 'Birim fiyat')}
                       {product && !isReturn && (
-                        <Button variant="link" type="button" onClick={() => setPriceRow(i)}>
-                          Fiyatlar
-                        </Button>
+                        <div className="right">
+                          <Button variant="link" onClick={() => setPriceRow(i)}>
+                            Fiyatlar
+                          </Button>
+                        </div>
                       )}
                     </div>
                     {numeric('discount', 'İsk. %')}
-                    {numeric('tax', 'KDV %')}
-                    <span className="line-amount money">{shown(calc([data[i]], discount).amount)}</span>
+                    <Combobox
+                      label="KDV %"
+                      aria-label={prefix + 'KDV %'}
+                      inputMode="decimal"
+                      placeholder="KDV yok"
+                      allowCustomValue
+                      options={taxOptions}
+                      readOnly={isReturn}
+                      value={d.tax}
+                      onChange={(tax) => change(i, { tax })}
+                      error={tax >= 0 && tax <= lineLimits.tax.max ? undefined : 'Geçersiz KDV oranı.'}
+                    />
+                    <div className="line-amount">
+                      <MoneyInput
+                        label="Satır toplamı"
+                        aria-label={prefix + 'Satır toplamı'}
+                        currency={currency}
+                        currencyDisplay="code"
+                        value={num(calc([data[i]], discount).amount)}
+                        readOnly
+                        tabIndex={-1}
+                      />
+                    </div>
                   </>
                 )}
                 <div className="line-actions">
@@ -315,7 +344,7 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
             <Button
               size="small"
               onClick={() => {
-                change(priceRow, { price: inputNumber(rnd((choice.price * choice.rate) / (rate || 1))) })
+                change(priceRow, { price: priceText(choice.price, choice.rate) })
                 setPriceRow(-1)
               }}
             >

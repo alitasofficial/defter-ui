@@ -1,0 +1,80 @@
+:where([data-defter-ui]) {
+  .ui-editable-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .ui-editable-rows > .btn {
+    justify-self: start;
+  }
+  .ui-editable-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-2);
+  }
+  .ui-editable-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: var(--space-2);
+    align-items: start;
+  }
+  .ui-editable-fields > *,
+  .ui-filter-bar > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ui-filter-bar {
+    gap: var(--space-2);
+  }
+  .ui-filter-bar > :is(.field, .searchbox) {
+    flex: 1 1 9rem;
+  }
+  .ui-filter-bar > .searchbox input {
+    width: 100%;
+  }
+  .ui-split-button {
+    display: inline-flex;
+    max-width: 100%;
+  }
+  .ui-split-button > .btn:first-child {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ui-split-button > .btn:last-child {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-inline-start: 0;
+    flex: none;
+    width: var(--control-height);
+    padding: 0;
+  }
+  .ui-split-button > .btn:focus-visible {
+    z-index: 1;
+  }
+  .ui-skeleton {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .ui-skeleton > span {
+    height: var(--text-body);
+    border-radius: var(--radius-sm);
+    background: var(--line);
+  }
+  .ui-skeleton > span:last-child:not(:only-child) {
+    width: 65%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton > span {
+      animation: ui-skeleton-pulse 1.6s ease-in-out 3;
+    }
+  }
+}
+@keyframes ui-skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

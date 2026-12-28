@@ -28,6 +28,17 @@ import type { Fields, Row } from '../../domain/types'
 import Definition from './Definition'
 import Preview from './Preview'
 
+const configurationTitles: Fields = {
+  'business-details-form': 'Şirket ve iletişim bilgileri',
+  'lock-date-form': 'Dönem kilidi',
+  'date-and-number-format-form': 'Gösterim biçimleri',
+  'base-currency-form': 'Para birimi bilgileri',
+  'email-settings': 'Taslak bilgileri',
+  'default-inventory-location-form': 'Depo bilgileri',
+  'billable-expenses-form': 'Faturalandırma seçenekleri',
+  'withholding-tax-form': 'Stopaj hesapları',
+}
+
 function Configuration({ id }: { id: string }) {
   const { company, database, change, go, toast } = useDemo()
   const info = settingsOf(company, id)
@@ -40,15 +51,16 @@ function Configuration({ id }: { id: string }) {
   const fields = {
     'business-details-form': (
       <>
-        <Input label="Şirket adı" name="name" defaultValue={company.name} required />
-        <Input label="Ülke" name="country" defaultValue={info.country || 'Türkiye'} />
-        <Input label="E-posta" type="email" name="email" defaultValue={info.email} />
+        <Input label="Şirket adı" fieldWidth="medium" name="name" defaultValue={company.name} required />
+        <Input label="Ülke" fieldWidth="small" name="country" defaultValue={info.country || 'Türkiye'} />
+        <Input label="E-posta" fieldWidth="medium" type="email" name="email" defaultValue={info.email} />
         <Textarea label="Adres" name="address" defaultValue={info.address} />
       </>
     ),
     'lock-date-form': (
       <Input
         label="Bu tarih ve öncesini kilitle"
+        fieldWidth="small"
         name="lock"
         type="date"
         defaultValue={company.settings.lock}
@@ -58,12 +70,14 @@ function Configuration({ id }: { id: string }) {
       <>
         <Select
           label="Tarih formatı"
+          fieldWidth="small"
           name="style"
           defaultValue={info.style}
           options={['GG.AA.YYYY', 'GG/AA/YYYY', 'YYYY-AA-GG']}
         />
         <Select
           label="Sayı formatı"
+          fieldWidth="small"
           name="numbers"
           defaultValue={info.numbers}
           options={['1.234,56', '1,234.56']}
@@ -72,28 +86,55 @@ function Configuration({ id }: { id: string }) {
     ),
     'base-currency-form': (
       <>
-        <Select label="Para birimi" name="code" required options={['TRY']} />
-        <Input label="Ad" name="name" defaultValue={info.name || 'Türk lirası'} />
-        <Select label="Sembol" name="symbol" defaultValue={info.symbol} options={['₺', 'TL']} />
+        <Select label="Para birimi" fieldWidth="small" name="code" required options={['TRY']} />
+        <Input label="Ad" fieldWidth="medium" name="name" defaultValue={info.name || 'Türk lirası'} />
+        <Select
+          label="Sembol"
+          fieldWidth="small"
+          name="symbol"
+          defaultValue={info.symbol}
+          options={['₺', 'TL']}
+        />
       </>
     ),
     'email-settings': (
       <>
-        <Input label="Yerel taslaklar için adres" name="reply" type="email" defaultValue={info.reply} />
+        <Input
+          label="Yerel taslaklar için adres"
+          fieldWidth="medium"
+          name="reply"
+          type="email"
+          defaultValue={info.reply}
+        />
         <Textarea label="İmza" name="signature" defaultValue={info.signature} />
       </>
     ),
     'default-inventory-location-form': (
       <>
-        <Input label="Depo adı" name="name" defaultValue={info.name || 'Merkez Depo'} />
-        <Input label="Kod" name="code" defaultValue={info.code} />
+        <Input
+          label="Depo adı"
+          fieldWidth="medium"
+          name="name"
+          defaultValue={info.name || 'Merkez Depo'}
+        />
+        <Input label="Kod" fieldWidth="small" name="code" defaultValue={info.code} />
       </>
     ),
     'billable-expenses-form': <Checkbox label="Etkin" name="active" defaultChecked={!!info.active} />,
     'withholding-tax-form': (
       <>
-        <Input label="Stopaj vergisi alacağı" name="sales" defaultValue={info.sales} />
-        <Input label="Ödenecek stopaj vergisi" name="purchases" defaultValue={info.purchases} />
+        <Input
+          label="Stopaj vergisi alacağı"
+          fieldWidth="medium"
+          name="sales"
+          defaultValue={info.sales}
+        />
+        <Input
+          label="Ödenecek stopaj vergisi"
+          fieldWidth="medium"
+          name="purchases"
+          defaultValue={info.purchases}
+        />
       </>
     ),
   }
@@ -124,6 +165,7 @@ function Configuration({ id }: { id: string }) {
         }}
       >
         <Card
+          title={configurationTitles[id]}
           footer={
             <>
               <Button type="submit" variant="primary">
@@ -133,7 +175,7 @@ function Configuration({ id }: { id: string }) {
             </>
           }
         >
-          <Grid variant="fields">{fields[id as keyof typeof fields]}</Grid>
+          <Grid variant="wrap">{fields[id as keyof typeof fields]}</Grid>
         </Card>
       </Form>
     </>

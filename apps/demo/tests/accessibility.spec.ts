@@ -7,6 +7,7 @@ test('temel ekranlarda erişilebilirlik', async ({ page }) => {
   for (const path of [
     '/',
     '/components',
+    '/components/Foundations',
     '/components/Sidebar',
     '/components/Button/kod',
     '/components/Card/ozellikler?ornek=CardTable',

@@ -1,4 +1,4 @@
-import { Dropdown } from '@defter/ui'
+import { Dropdown, type MenuItem } from '@defter/ui'
 import { useState } from 'react'
 
 export default function Example() {
@@ -8,11 +8,14 @@ export default function Example() {
       label={filter}
       icon="list-filter"
       align="left"
-      items={['Tüm faturalar', 'Açık faturalar', 'Kapalı faturalar'].map((label) => ({
-        label,
-        icon: filter === label ? 'check' : 'file-text',
-        action: () => setFilter(label),
-      }))}
+      items={[
+        ...['Tüm faturalar', 'Açık faturalar', 'Kapalı faturalar'].map<MenuItem>((label) => ({
+          label,
+          icon: filter === label ? 'check' : 'file-text',
+          action: () => setFilter(label),
+        })),
+        { label: 'Arşiv', href: '/archive', disabled: true },
+      ]}
     />
   )
 }

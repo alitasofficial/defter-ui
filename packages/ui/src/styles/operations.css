@@ -1,19 +1,21 @@
-.contact-pair {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  gap: 12px;
-}
-.contact-pair .field {
-  min-width: 0;
-}
-@media (max-width: 650px) {
+:where([data-defter-ui]) {
   .contact-pair {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: var(--space-3);
   }
-  .contact-pair .btn {
-    align-self: center;
+  .contact-pair .field {
+    min-width: 0;
+  }
+  @media (max-width: 650px) {
+    .contact-pair {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .contact-pair .btn {
+      align-self: center;
+    }
   }
 }

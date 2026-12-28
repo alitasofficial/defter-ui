@@ -4,6 +4,10 @@ import { createPortal } from 'react-dom'
 import { Button } from './primitives'
 import { Icon, type IconName } from './Icon'
 
+export function portal(content: ReactNode, host: Element) {
+  return createPortal(<div data-defter-ui="portal">{content}</div>, host)
+}
+
 export function Modal({
   open,
   title,
@@ -33,7 +37,7 @@ export function Modal({
     return () => dialog.close()
   }, [open])
   if (!open || typeof document === 'undefined') return null
-  return createPortal(
+  return portal(
     <dialog
       className={wide ? 'wide-dialog' : ''}
       ref={ref}
@@ -94,7 +98,7 @@ export function Toast({
     return () => window.clearTimeout(timer)
   }, [children, duration])
   if (!host) return null
-  return createPortal(
+  return portal(
     <div role="status" className="toast">
       {children}
       <button aria-label="Bildirimi kapat" onClick={onClose}>
@@ -108,6 +112,7 @@ export function Toast({
 export type MenuItem = {
   label: string
   icon?: IconName
+  checked?: boolean
   href?: string
   action?: () => void
   divider?: boolean
@@ -160,6 +165,7 @@ export function Dropdown({
     }
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape') {
+        e.preventDefault()
         close()
         trigger.current?.focus()
       }
@@ -203,7 +209,7 @@ export function Dropdown({
         )}
       </button>
       {position &&
-        createPortal(
+        portal(
           <div
             id={id}
             className="popover"
@@ -225,11 +231,12 @@ export function Dropdown({
               buttons[next]?.focus()
             }}
           >
-            {items.map(({ label, icon, href, action, divider, disabled, danger }, i) => {
+            {items.map(({ label, icon, href, action, divider, disabled, danger, checked }, i) => {
               const content = (
                 <>
                   {icon && <Icon name={icon} />}
                   {label}
+                  {checked && <Icon className="menu-check" name="check" size="small" />}
                 </>
               )
               function select() {
@@ -240,13 +247,14 @@ export function Dropdown({
               return (
                 <div key={i}>
                   {divider && <hr />}
-                  {href ? (
+                  {href && !disabled ? (
                     <Link href={href} onClick={select}>
                       {content}
                     </Link>
                   ) : (
                     <button
                       type="button"
+                      aria-pressed={checked}
                       disabled={disabled}
                       className={danger ? 'red' : ''}
                       onClick={select}

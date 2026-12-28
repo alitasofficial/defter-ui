@@ -116,9 +116,9 @@ function List() {
       rowKey={(x) => x.id}
       rowHref={(x) => demoUrl(pathFor(t, x.id))}
       date={(x) => x.due}
+      dateLabel="Vade tarihi"
       dateLabels={['Vade başlangıcı', 'Vade bitişi']}
       label={title(t)}
-      exportTotals
       search={(x) =>
         [
           paper.dir(x),
@@ -157,18 +157,12 @@ function List() {
           match,
         },
       ]}
-      header={({ exportCsv }) => (
+      header={() => (
         <PageHeader
           title={title(t)}
           actions={
             <>
               <Dropdown label="Raporlar" icon="chart-column" items={reportItems} />
-              <Button icon="download" onClick={exportCsv}>
-                CSV
-              </Button>
-              <Button icon="printer" onClick={() => window.print()}>
-                Yazdır
-              </Button>
               <LinkButton href="/papers/out" icon="plus">
                 Yeni verilen
               </LinkButton>
@@ -265,8 +259,16 @@ function Edit({ x, close }: FormProps) {
         }}
       >
         <Grid variant="fields">
-          <Input name="ref" label="Belge no" defaultValue={x.ref} required />
-          <Input name="due" label="Vade tarihi" type="date" min={x.date} defaultValue={x.due} required />
+          <Input name="ref" label="Belge no" fieldWidth="small" defaultValue={x.ref} required />
+          <Input
+            name="due"
+            label="Vade tarihi"
+            fieldWidth="small"
+            type="date"
+            min={x.date}
+            defaultValue={x.due}
+            required
+          />
           <Input name="issuer" label="Keşideci" defaultValue={x.issuer} required />
           {check && (
             <>
@@ -275,6 +277,7 @@ function Edit({ x, close }: FormProps) {
               <Input
                 name="accountNumber"
                 label="Hesap numarası"
+                fieldWidth="small"
                 defaultValue={String(x.accountNumber || '')}
               />
             </>
@@ -390,6 +393,7 @@ function Transition({ x, next, close }: FormProps & { next: string }) {
       >
         <Input
           label="İşlem tarihi"
+          fieldWidth="small"
           type="date"
           name="date"
           required
@@ -471,9 +475,6 @@ function Detail({ x }: { x: Row }) {
               onClick={() => (locked(t, x) ? toast('Bu dönem kilitli.') : setDialog('edit'))}
             >
               Düzenle
-            </Button>
-            <Button icon="printer" onClick={() => window.print()}>
-              Yazdır
             </Button>
           </>
         }

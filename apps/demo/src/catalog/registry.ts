@@ -1,27 +1,45 @@
 import type { ComponentType } from 'react'
 import type { IconName } from '@defter/ui'
+import { financial } from './financial'
+import { workflows } from './workflows'
 
 type Prop = [name: string, type: string, usage: string]
 type PublicName = Extract<keyof typeof import('@defter/ui'), Capitalize<string>>
-type Definition = [name: PublicName, group: string, icon: IconName, summary: string, props: Prop[]]
+export type Definition = [
+  name: PublicName,
+  group: string,
+  icon: IconName,
+  summary: string,
+  props: Prop[],
+]
+const fieldWidth: Prop = [
+  'fieldWidth',
+  'FieldWidth',
+  'small: 200 px, medium: 416 px. Dar alanda küçülür. Belirtilmezse yerleşime uyar.',
+]
 const field: Prop[] = [
   ['label', 'ReactNode', 'Alan etiketi'],
+  fieldWidth,
   ['required', 'boolean', 'Zorunluluk işareti ve tarayıcı doğrulaması'],
   ['hint', 'ReactNode', 'Yardımcı metin'],
   ['error', 'string', 'Hata mesajı, ipucunun yerini alır'],
   ['full', 'boolean', 'Izgarada satırın tamamını kaplar'],
 ]
-const buttonDetails: Prop[] = [
-  ['size', 'small | default | large', 'Kontrol boyutu'],
-  ['icon', 'IconName', 'Metnin solundaki Lucide simgesi'],
+const sizeHelp = 'small: 24 px, default: 27 px (varsayılan), large: 36 px.'
+const controlSize: Prop = ['size', 'ControlSize', sizeHelp]
+const nativeSize: Prop = [
+  'size',
+  'ControlSize | number',
+  sizeHelp + ' Sayısal değer, HTML size niteliğine aktarılır.',
 ]
+const buttonDetails: Prop[] = [controlSize, ['icon', 'IconName', 'Metnin solundaki Lucide simgesi']]
 const basic = 'Temel',
   data = 'Veri gösterimi',
   forms = 'Formlar',
   nav = 'Gezinme',
   layout = 'Yerleşim',
   feedback = 'Geri bildirim'
-export const groups = [basic, data, forms, nav, layout, feedback]
+export const groups = [basic, data, forms, 'Finans', 'Operasyon', nav, layout, feedback]
 const definitions: Definition[] = [
   [
     'Button',
@@ -53,7 +71,7 @@ const definitions: Definition[] = [
     'DataTable',
     data,
     'table-2',
-    'Arama, filtreleme, sıralama, seçim, sayfalama ve CSV aktarımı sunar.',
+    'Arama, filtreleme, sıralama, seçim, sütun düzeni, sayfalama ve CSV aktarımı sunar.',
     [
       ['label', 'string', 'Erişilebilir başlık ve CSV dosya adı'],
       ['rows', 'T[]', 'Görüntülenecek kayıtlar'],
@@ -65,11 +83,20 @@ const definitions: Definition[] = [
       ['rowKey', '(row: T) => string', 'Tekil ve değişmeyen satır kimliği'],
       ['rowHref', '(row: T) => string', 'Detay bağlantısı. Ana sütunu link ile belirtin.'],
       ['filters', 'DataFilter<T>[]', 'key, label, options ve match ile tanımlanan seçimler'],
-      ['date', '(row: T) => string', 'Tarih aralığı için YYYY-AA-GG değeri'],
-      ['dateLabels', '[string, string]', 'Tarih aralığının alan adları'],
+      [
+        'date',
+        '(row: T) => string',
+        'Tarih menüsünü gösterir. YYYY-AA-GG biçiminde tarih döndürür. Tarihsiz satırlar yalnızca Tüm zamanlar seçiliyken görünür.',
+      ],
+      ['dateLabel', 'string', 'Tarih menüsünün adı. Varsayılan: Tarih.'],
+      ['dateLabels', '[string, string]', 'Özel aralık için başlangıç ve bitiş alanlarının adları'],
       ['search', '(row: T) => string', 'Aramaya eklenen metin'],
-      ['pageSize', 'number', 'Başlangıçtaki satır sayısı 25'],
-      ['selectable', 'boolean', 'Satır seçimini açar. Varsayılan değer true.'],
+      ['pageSize', 'PageSize', 'Varsayılan 25. Sayfalamanın yanında 25, 50, 100 veya Tümü seçilebilir.'],
+      [
+        'selectable',
+        "boolean | 'toggle'",
+        'Varsayılan kapalıdır. true kutuları, toggle ise Satır seç düğmesini gösterir.',
+      ],
       ['onRemove', '(rows: T[]) => void', 'Seçilen kayıtları silme isteği'],
       ['header', '(actions) => ReactNode', 'selected ve exportCsv ile özel başlık üretir'],
       ['above', '(rows: T[]) => ReactNode', 'Filtrelenmiş kayıtlar için özet alanı'],
@@ -79,10 +106,21 @@ const definitions: Definition[] = [
         'TableView / callback',
         'Arama, sıralama ve sayfa durumunu geri yükler veya bildirir',
       ],
+      ['initialHiddenColumns', 'number[]', 'Sadece ilk açılışta gizlenecek sütun indisleri.'],
       [
         'hiddenColumns / onHiddenChange',
         'number[] / callback',
-        'Gizli sütun indisleri ve değişiklik bildirimi',
+        'Gizli sütunları columns dizisindeki indisleriyle yönetir. Görüntüleme sırası bu indisleri değiştirmez.',
+      ],
+      [
+        'initialColumnOrder',
+        'number[]',
+        'İlk açılıştaki sütun sırası. Belirtilmeyen sütunlar sona eklenir.',
+      ],
+      [
+        'columnOrder / onColumnLayoutChange',
+        'number[] / (layout: ColumnLayout) => void',
+        'Sütun sırasını dışarıdan yönetir. Uygula, sırayı (order) ve gizli sütunları (hidden) birlikte bildirir.',
       ],
       ['openingLabel', '(from: string) => string', 'Devir satırı etiketi'],
       ['summaryLabel', 'string', 'Toplam satırı etiketi'],
@@ -137,10 +175,14 @@ const definitions: Definition[] = [
     'Icon',
     basic,
     'component',
-    'Projede kullanılan Lucide simgelerini tek ölçüde çizer.',
+    'Lucide simgelerini ortak boyutlar ve çizgi kalınlığıyla gösterir.',
     [
       ['name', 'IconName', 'Simge adı'],
-      ['size', 'number', 'Piksel cinsinden boyut. Varsayılan değer 15.'],
+      [
+        'size',
+        'ControlSize | number',
+        'Küçük 14, normal 16, büyük 20 px. Özel piksel değeri de verilebilir.',
+      ],
       ['className', 'string', 'Ek CSS sınıfı'],
     ],
   ],
@@ -172,8 +214,20 @@ const definitions: Definition[] = [
     'Metin, tarih, e-posta veya sayı girişi alır.',
     [
       ['type', 'string', 'HTML input türü'],
+      nativeSize,
       ['value / onChange', 'string / callback', 'Kontrollü giriş değeri ve olayı'],
       ...field,
+    ],
+  ],
+  [
+    'InputGroup',
+    forms,
+    'columns-3',
+    'Ön eki veya birimi giriş alanıyla aynı çerçevede gösterir.',
+    [
+      ['children', 'Input', 'Etiket, boyut, değer, hata ve salt okunur durumu giriş alanına verilir.'],
+      ['prefix / suffix', 'ReactNode', 'Alan başında veya sonunda sabit metin ya da ayrı bir kontrol.'],
+      ['stretch', 'boolean', 'Açıldığında grup içinde bulunduğu satırın yüksekliğine uyar.'],
     ],
   ],
   [
@@ -184,12 +238,26 @@ const definitions: Definition[] = [
     [['rows', 'number', 'Görünür satır sayısı'], ['maxLength', 'number', 'Karakter sınırı'], ...field],
   ],
   [
+    'AutoGrowTextarea',
+    forms,
+    'align-left',
+    'Tek satırdan başlar. Metin uzadıkça veya satıra sığmadığında büyür, kısalınca küçülür.',
+    [
+      ['size', 'ControlSize', 'Tek satır yüksekliği: ' + sizeHelp],
+      ['value / onChange', 'string / callback', 'Kontrollü metin ve değişiklik olayı'],
+      ['defaultValue', 'string', 'Kontrolsüz kullanım için başlangıç metni'],
+      ['maxLength', 'number', 'Karakter sınırı'],
+      ...field,
+    ],
+  ],
+  [
     'Select',
     forms,
     'chevrons-up-down',
     'Sabit bir listeden tek değer seçer.',
     [
       ['options', 'Option[]', 'Metin, sayı veya [değer, etiket] listesi'],
+      nativeSize,
       ['value / onChange', 'string / callback', 'Seçili değer ve olay'],
       ...field,
     ],
@@ -198,15 +266,26 @@ const definitions: Definition[] = [
     'Combobox',
     forms,
     'list-filter',
-    'Yazarak arama ve klavyeyle seçim sağlar.',
+    'Yazarak arayın, Enter ile seçin. Esc veya odaktan çıkış, aramayı iptal edip seçimi korur.',
     [
       ['options', '[string, string][]', 'Kimlik ve görünen ad'],
+      controlSize,
+      fieldWidth,
+      ['stretch', 'boolean', 'Alanı bulunduğu satırın yüksekliğine uydurur.'],
       ['value', 'string', 'Seçili kimlik'],
       ['onChange', '(id: string) => void', 'Seçilen kimliği bildirir'],
+      [
+        'allowCustomValue',
+        'boolean',
+        'Liste dışı değer girilebilir. Yazarken değişikliği iletir, Esc ile önceki değere döner.',
+      ],
+      ['inputMode', 'HTML inputMode', 'Örneğin oran girişlerinde decimal klavye açar.'],
       ['placeholder', 'string', 'Arama ipucu'],
       ['label', 'string', 'Alan etiketi'],
       ['name', 'string', 'Formda gönderilecek alanın adı'],
       ['disabled / required', 'boolean', 'Etkileşim ve zorunluluk durumu'],
+      ['readOnly', 'boolean', 'Seçim değiştirilemez, değer form ile gönderilir.'],
+      ['hint / error', 'ReactNode / string', 'Alanla ilişkilendirilen açıklama veya hata.'],
     ],
   ],
   [
@@ -228,6 +307,7 @@ const definitions: Definition[] = [
     'Arama simgesi ve temizleme kontrolü içeren alandır.',
     [
       ['label', 'string', 'Erişilebilir ad'],
+      nativeSize,
       ['placeholder', 'string', 'Varsayılan ipucu Ara…'],
       ['value / onChange', 'string / callback', 'Arama metni ve olay'],
     ],
@@ -239,9 +319,31 @@ const definitions: Definition[] = [
     'Başlangıç ve bitiş tarihlerini birlikte doğrular.',
     [
       ['value', '{ from, to }', 'ISO tarihleri veya boş metin'],
+      controlSize,
       ['onChange', '(range) => void', 'Her değişiklikte iki tarihi iletir'],
       ['labels', '[string, string]', 'Özel alan adları'],
       ['required', 'boolean', 'Bitiş tarihini zorunlu kılar'],
+    ],
+  ],
+  [
+    'DateRangePicker',
+    forms,
+    'calendar-days',
+    'Hazır dönemlerden veya özel bir tarih aralığından seçim yapar.',
+    [
+      ['label', 'string', 'Tetikleyici düğmenin adı. Varsayılan: Tarih.'],
+      [
+        'value',
+        'DateRangeSelection',
+        'ISO biçiminde from, to ve isteğe bağlı period. Boş sınırlar tüm zamanları gösterir.',
+      ],
+      [
+        'onChange',
+        '(range: DateRangeSelection) => void',
+        'Hazır dönem seçildiğinde veya özel aralık uygulandığında çalışır.',
+      ],
+      ['labels', '[string, string]', 'Özel aralığın başlangıç ve bitiş etiketleri'],
+      controlSize,
     ],
   ],
   [
@@ -314,7 +416,11 @@ const definitions: Definition[] = [
     'İlişkili eylemleri açılır menüde toplar.',
     [
       ['label', 'string', 'Menü düğmesinin adı'],
-      ['items', 'MenuItem[]', 'Her öğeye bir href veya action verilir.'],
+      [
+        'items',
+        'MenuItem[]',
+        'Her öğeye bir href veya action verilir. checked ile seçili eylem işaretlenir.',
+      ],
       ['icon', 'IconName', 'Düğme simgesi'],
       ['align', 'left | right', 'Menünün hizalandığı kenar'],
       ['children', 'ReactNode', 'Özel tetikleyici içeriği'],
@@ -327,9 +433,19 @@ const definitions: Definition[] = [
     'Bir kayıt listesinin görünür aralığını değiştirir.',
     [
       ['page', 'number', 'İlk sayfa 1'],
-      ['size', 'number', 'Sayfadaki kayıt sınırı'],
+      ['size', "number | 'all'", 'Sayfadaki kayıt sınırı. Varsayılan 25, all tüm kayıtları gösterir.'],
+      [
+        'sizes',
+        'readonly number[]',
+        'Sayısal seçenekler. Varsayılan 25, 50, 100; Tümü otomatik eklenir.',
+      ],
       ['total', 'number', 'Toplam kayıt sayısı'],
       ['onChange', '(page: number) => void', 'Yeni sayfa numarası'],
+      [
+        'onSizeChange',
+        '(size: PageSize) => void',
+        'Verildiğinde sayfa boyutu seçicisini gösterir. Değişince ilk sayfaya dönün.',
+      ],
     ],
   ],
   [
@@ -344,6 +460,28 @@ const definitions: Definition[] = [
       ['footer', 'ReactNode', 'Alt eylemler'],
       ['wide', 'boolean', 'Geniş form düzeni'],
       ['children', 'ReactNode', 'Pencere içeriği'],
+    ],
+  ],
+  [
+    'Drawer',
+    feedback,
+    'panel-bottom',
+    'Mobilde alttan, geniş ekranda sağdan veya soldan açılır. Başlığı açıldığı kenara doğru sürükleyerek kapatın.',
+    [
+      ['open', 'boolean', 'Panelin açık olup olmadığını belirler.'],
+      ['title', 'ReactNode', 'Panelin görünür ve erişilebilir başlığı.'],
+      [
+        'side',
+        'right | left | bottom',
+        'Varsayılan sağ kenardır. 820 px ve altında her zaman alttan açılır.',
+      ],
+      [
+        'onClose',
+        '() => void',
+        'Kapat düğmesi, Esc, dışarı tıklama veya sürükleme ile çağrılır. Kapatmak için open değerini false yapın.',
+      ],
+      ['children', 'ReactNode', 'Başlıktan bağımsız kaydırılabilen panel içeriği.'],
+      ['footer', 'ReactNode', 'İçerik kaydırıldığında görünür kalan alt eylemler.'],
     ],
   ],
   [
@@ -422,8 +560,8 @@ const definitions: Definition[] = [
     [
       [
         'variant',
-        'columns | fields | stats | details | summary | document | pair | entry | settings | reports',
-        'Sütun düzeni ve aralıklar',
+        'columns | wrap | fields | stats | details | summary | document | pair | entry | settings | reports',
+        'wrap, alanları kendi genişliklerinde yan yana dizer; sığmayanları alt satıra taşır.',
       ],
       ['children', 'ReactNode', 'Sütunlarda gösterilecek içerik'],
     ],
@@ -442,6 +580,8 @@ const definitions: Definition[] = [
       ['children', 'ReactNode', 'Sıralanacak içerik'],
     ],
   ],
+  ...financial,
+  ...workflows,
 ]
 
 // Load each variant from the same file as its copyable example.
@@ -453,14 +593,22 @@ const variants: Partial<Record<PublicName, [string, string][]>> = {
   Card: [['CardTable', 'Tablolu kart']],
   DataTable: [
     ['DataTableActions', 'Toplu işlemler'],
+    ['DataTableColumns', 'Sütun düzeni'],
     ['DataTableEmpty', 'Boş liste'],
   ],
-  Input: [['InputStates', 'Alan durumları']],
+  Input: [
+    ['InputStates', 'Alan durumları'],
+    ['InputSizes', 'Boyutlar'],
+    ['InputWidths', 'Alan genişlikleri'],
+  ],
+  InputGroup: [['InputGroupInvoice', 'Fatura satırı']],
   Modal: [['ModalConfirm', 'Silme onayı']],
+  Drawer: [['DrawerLeft', 'Soldan açılan panel']],
   Checkbox: [['CheckboxGroup', 'Grup seçimi']],
   Sidebar: [['SidebarFlat', 'Grupsuz menü']],
 }
-const previews = import.meta.glob<ComponentType>(['./examples/*.tsx', './variants/*.tsx'], {
+type Preview = ComponentType<{ narrow?: boolean }>
+const previews = import.meta.glob<Preview>(['./examples/*.tsx', './variants/*.tsx'], {
   eager: true,
   import: 'default',
 })

@@ -149,31 +149,6 @@ export default function PaperReports() {
     (x.status === 'bank' && label(accountTable, x.events?.at(-1)?.bank)) || x.bankName
   const amounts = (x: Row) =>
     both ? ['in', 'out'].map((d) => (d === x.direction ? x.amount : undefined)) : [x.amount]
-  const grid = [
-    [
-      'Belge no',
-      'Tür',
-      'İşlem tarihi',
-      'Vade',
-      'Cari',
-      'Düzenleyen',
-      'Banka',
-      'Durum',
-      ...cols.slice(4),
-    ],
-    ...list.map(({ x, events }) => [
-      x.ref,
-      x.kind,
-      fmt(x.date),
-      fmt(x.due),
-      name(x.party),
-      x.issuer,
-      bank(x),
-      status(x),
-      ...(history ? [events.map((e) => e.text).join(' / ')] : []),
-      ...amounts(x).map((n) => (n == null ? '' : num(n))),
-    ]),
-  ]
   function cells({ x, events }: RecordLine) {
     const days = (Date.parse(x.due || '') - Date.parse(day)) / 86400000
     const note = history
@@ -212,8 +187,8 @@ export default function PaperReports() {
   if (byParty) sections.sort(([a], [b]) => name(a).localeCompare(name(b), 'tr'))
   return (
     <>
-      <ReportHeader id={k} grid={grid} />
-      <Card className="no-print">
+      <ReportHeader id={k} />
+      <Card title="Rapor filtreleri" className="no-print">
         <Stack variant="filters">
           <DateRange
             labels={[period + ' başlangıcı', period + ' bitişi']}
@@ -228,6 +203,7 @@ export default function PaperReports() {
           />
           <Select
             label="Tür"
+            fieldWidth="small"
             options={[['', 'Tümü'], 'Çek', 'Senet']}
             value={f.kind}
             onChange={(e) => set({ ...f, kind: e.target.value })}
@@ -235,6 +211,7 @@ export default function PaperReports() {
           {both && (
             <Select
               label="Yön"
+              fieldWidth="small"
               options={[
                 ['', 'Tümü'],
                 ['in', 'Alınan'],
