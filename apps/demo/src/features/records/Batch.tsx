@@ -1,4 +1,4 @@
-import { Alert, Button, Form, Input, Modal, Select, Stack, Textarea } from '@defter/ui'
+import { Alert, AutoGrowTextarea, Button, Input, Modal, Stack } from '@defter/ui'
 import { useState } from 'react'
 import { useDemo } from '../../app/Demo'
 import { itemTable, title } from '../../domain/navigation'
@@ -65,7 +65,7 @@ export function ImportCards({ table, close }: { table: string; close: () => void
           r.kind = ['hizmet', 'service'].includes(norm(r.kind)) ? 'service' : 'product'
           r.active = 'yes'
           for (const k of ['price', 'cost', 'tax']) {
-            const n = decimal(fields[k] || (k === 'tax' ? '20' : '0'), 4)
+            const n = decimal(fields[k] || (k === 'tax' ? '20' : '0'), k === 'tax' ? 2 : 6)
             if (!Number.isFinite(n) || (k === 'tax' && n > 100)) throw Error('Fiyat veya KDV geçersiz.')
             r[k] = n
           }
@@ -103,7 +103,7 @@ export function ImportCards({ table, close }: { table: string; close: () => void
       title={'Toplu içe aktar · ' + title(table)}
       footer={
         <>
-          <Button onClick={close}>Vazgeç</Button>
+          <Button onClick={close}>İptal</Button>
           <Button variant="primary" onClick={submit}>
             İçe aktar
           </Button>
@@ -143,72 +143,18 @@ export function ImportCards({ table, close }: { table: string; close: () => void
             setError('')
           }}
         />
-        <Textarea
+        <AutoGrowTextarea
+          full
           label="Satırlar"
           value={data}
-          onChange={(e) => setData(e.target.value)}
+          onChange={(e) => {
+            setData(e.target.value)
+            setError('')
+          }}
           placeholder={example}
         />
         {error && <Alert tone="danger">{error}</Alert>}
       </Stack>
-    </Modal>
-  )
-}
-
-export function BulkEdit({ selected, close }: { selected: Row[]; close: () => void }) {
-  const { change, toast } = useDemo()
-  return (
-    <Modal
-      open
-      onClose={close}
-      title={'Toplu güncelle · ' + selected.length + ' ürün'}
-      footer={
-        <>
-          <Button onClick={close}>Vazgeç</Button>
-          <Button variant="primary" type="submit" form="bulk-edit">
-            Uygula
-          </Button>
-        </>
-      }
-    >
-      <p className="hint">Boş bıraktığınız alanlar korunur.</p>
-      <Form
-        layout="fields"
-        id="bulk-edit"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const patch: Partial<Row> = {}
-          for (const [k, v] of new FormData(e.currentTarget)) {
-            const text = String(v).trim()
-            if (text) patch[k] = ['price', 'cost', 'tax'].includes(k) ? Number(text) : text
-          }
-          if (!Object.keys(patch).length) return toast('Değiştirilecek alan seçin.')
-          const ids = new Set(selected.map((r) => r.id))
-          change(
-            (c) => {
-              for (const x of c.tables[itemTable]) if (ids.has(x.id)) Object.assign(x, patch)
-            },
-            ids.size + ' ürün güncellendi',
-            itemTable,
-          )
-          close()
-          toast(ids.size + ' ürün güncellendi.')
-        }}
-      >
-        <Input name="group" label="Grup" />
-        <Select
-          name="active"
-          label="Durum"
-          options={[
-            ['', 'Değiştirme'],
-            ['yes', 'Aktif'],
-            ['no', 'Pasif'],
-          ]}
-        />
-        <Input name="price" type="number" step="any" min="0" label="Satış fiyatı" />
-        <Input name="cost" type="number" step="any" min="0" label="Alış fiyatı" />
-        <Input name="tax" type="number" step="any" min="0" max="100" label="KDV %" />
-      </Form>
     </Modal>
   )
 }

@@ -1,6 +1,6 @@
 import type { Model } from '../../domain/model'
 import type { Row } from '../../domain/types'
-import { accountTable, single } from '../../domain/navigation'
+import { single } from '../../domain/navigation'
 import { today } from '../../domain/values'
 
 export function duplicate(table: string, row: Row, m: Model): Partial<Row> {
@@ -32,6 +32,5 @@ export function receiptForInvoice(r: Row, m: Model): Partial<Row> {
     rate: r.rate,
     invoice: r.id,
     amount: m.books.open(table, r),
-    bank: m.rows(accountTable)[0]?.id || '',
   }
 }

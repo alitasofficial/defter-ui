@@ -1,6 +1,10 @@
 import { demoUrl, pathFor } from '../../domain/navigation'
 import {
   Alert,
+  AutoGrowTextarea,
+  DateInput,
+  DecimalInput,
+  MoneyInput,
   Button,
   Card,
   Form,
@@ -14,6 +18,7 @@ import {
   Stack,
 } from '@defter/ui'
 import { useState } from 'react'
+import { useDateDraft } from '../../app/useDateDraft'
 import { useDemo } from '../../app/Demo'
 import { decimal, inputNumber, rnd, today } from '../../domain/values'
 import type { Row } from '../../domain/types'
@@ -99,22 +104,34 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
     moves,
     money,
     commit,
+    returnTo,
+    markDirty,
+    validate,
   } = useDemo()
   const source = x?.party || get('cariler', query.get('party') || '')?.id || ''
   const [party, setParty] = useState(source)
   const [toParty, setToParty] = useState(x?.toParty || '')
-  const [date, setDate] = useState(x?.date || today())
+  const { iso: date, input: dateInput } = useDateDraft(x?.date || today())
+  const [error, setError] = useState('')
   const [type, setType] = useState(
     x?.balanceType ||
       (action === 'virman' ? (books.party(source, date) < 0 ? 'credit' : 'debit') : 'offset'),
   )
   const [value, setValue] = useState(inputNumber(x?.foreignAmount ?? x?.amount))
-  const [first, setFirst] = useState(String(x?.rate ?? fx.rate(fx.code(party), date)))
-  const [second, setSecond] = useState(String(x?.targetRate ?? fx.rate(fx.code(toParty), date)))
   const currency = fx.code(party),
     targetCurrency = fx.code(toParty)
-  const rate = currency === 'TRY' ? 1 : Number(first)
-  const targetRate = currency === targetCurrency ? rate : targetCurrency === 'TRY' ? 1 : Number(second)
+  // Revisiting a currency must not replace an explicitly entered rate with the daily rate.
+  const [manualRates, setManualRates] = useState<Record<string, string>>(() => {
+    const rates: Record<string, string> = {}
+    if (x?.rate) rates[currency] = inputNumber(x.rate)
+    if (x?.targetRate) rates[targetCurrency] = inputNumber(x.targetRate)
+    return rates
+  })
+  const first = manualRates[currency] ?? inputNumber(fx.rate(currency, date))
+  const second = manualRates[targetCurrency] ?? inputNumber(fx.rate(targetCurrency, date))
+  const rate = currency === 'TRY' ? 1 : decimal(first, 6)
+  const targetRate =
+    currency === targetCurrency ? rate : targetCurrency === 'TRY' ? 1 : decimal(second, 6)
   const foreignAmount = decimal(value),
     amount = rnd(foreignAmount * rate)
   const targetAmount = targetRate ? rnd(amount / targetRate) : 0
@@ -134,18 +151,15 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
   }
   const offset = type === 'offset'
   const subject = offset ? 'Mahsup' : 'Virman'
-  const back = '/' + (x ? pathFor(t, x.id) : source ? pathFor('cariler', source) : t)
+  const back = returnTo || '/' + (x ? pathFor(t, x.id) : source ? pathFor('cariler', source) : t)
   const limit = moves.available(r)
   const [fromLabel, toLabel] = roles(offset)
-  function rates(a: string, b: string, d: string) {
-    setFirst(String(fx.rate(fx.code(a), d)))
-    setSecond(String(fx.rate(fx.code(b), d)))
-  }
   function select(a: string, b: string) {
+    markDirty()
+    setError('')
     if (!offset && a && a !== party) setType(moves.before(a, date, x?.id) < 0 ? 'credit' : 'debit')
     setParty(a)
     setToParty(b)
-    rates(a, b, date)
   }
   const hint = offset
     ? 'İlk cari ikinci cariye sizin adınıza ödeme yapar.'
@@ -155,17 +169,19 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
   const warning =
     party && party === toParty
       ? 'İki farklı cari seçin.'
-      : value && !amount
-        ? 'Pozitif bir tutar girin.'
-        : !offset && party && !limit
-          ? 'Bu yönde aktarılabilecek kaynak bakiyesi yok.'
-          : party && Math.round(amount * 100) > limit
-            ? offset
-              ? toParty
-                ? 'Tutar karşılıklı bakiyeyi aşıyor. Kaydetmeden önce yeni borç ve alacak yönlerini kontrol edin.'
-                : ''
-              : 'Tutar kaynak bakiyeyi aşıyor.'
-            : ''
+      : !(rate > 0 && targetRate > 0)
+        ? 'Geçerli bir kur girin.'
+        : value && !amount
+          ? 'Pozitif bir tutar girin.'
+          : !offset && party && !limit
+            ? 'Bu yönde aktarılabilecek kaynak bakiyesi yok.'
+            : party && Math.round(amount * 100) > limit
+              ? offset
+                ? toParty
+                  ? 'Tutar karşılıklı bakiyeyi aşıyor. Kaydetmeden önce yeni borç ve alacak yönlerini kontrol edin.'
+                  : ''
+                : 'Tutar kaynak bakiyeyi aşıyor.'
+              : ''
   return (
     <>
       <PageHeader
@@ -177,30 +193,27 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
         }
       />
       <Form
+        onChange={() => {
+          markDirty()
+          setError('')
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           const fields = new FormData(e.currentTarget)
-          commit(t, {
+          const record = {
             ...r,
             ref: String(fields.get('ref')).trim(),
             description: String(fields.get('description')).trim(),
             internalNote: String(fields.get('internalNote')).trim(),
-          })
+          }
+          const problem = validate(t, record)
+          if (problem) return setError(problem)
+          commit(t, record)
         }}
       >
         <Card title="İşlem bilgileri">
           <Grid variant="wrap">
-            <Input
-              label="Tarih"
-              fieldWidth="small"
-              type="date"
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value)
-                rates(party, toParty, e.target.value)
-              }}
-              required
-            />
+            <DateInput {...dateInput} label="Tarih" fieldWidth="small" name="date" required />
             <Input
               label="Referans"
               fieldWidth="small"
@@ -209,6 +222,8 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
               defaultValue={x?.ref || moves.next(type)}
               required
             />
+          </Grid>
+          <Grid variant="wrap" className="mt">
             {!offset && (
               <Select
                 label="Aktarılacak bakiye"
@@ -222,13 +237,14 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
                 required
               />
             )}
-            <Input
+            <MoneyInput
+              currency={currency}
+              min={0.01}
+              max={1e12}
               label={'Tutar (' + currency + ')'}
               fieldWidth="small"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
-              inputMode="decimal"
-              placeholder="0,00"
+              onChange={setValue}
               maxLength={21}
               required
             />
@@ -258,57 +274,81 @@ export default function ContactMoves({ record: x }: { record?: Row }) {
           {(currency !== 'TRY' || targetCurrency !== 'TRY') && (
             <Stack variant="filters" className="mt">
               {currency !== 'TRY' && (
-                <Input
+                <DecimalInput
                   label="Kaynak kuru"
                   fieldWidth="small"
-                  type="number"
-                  min="0.000001"
-                  step="any"
+                  precision={6}
+                  min={0.000001}
+                  max={1e12}
                   value={first}
-                  onChange={(e) => setFirst(e.target.value)}
+                  onChange={(text) => setManualRates({ ...manualRates, [currency]: text })}
                   required
                 />
               )}
               {targetCurrency !== 'TRY' && targetCurrency !== currency && (
-                <Input
+                <DecimalInput
                   label="Hedef kuru"
                   fieldWidth="small"
-                  type="number"
-                  min="0.000001"
-                  step="any"
+                  precision={6}
+                  min={0.000001}
+                  max={1e12}
                   value={second}
-                  onChange={(e) => setSecond(e.target.value)}
+                  onChange={(text) => setManualRates({ ...manualRates, [targetCurrency]: text })}
                   required
                 />
               )}
-              <strong>
-                {money(amount)} · Hedef {fx.show(targetAmount, targetCurrency)}
-              </strong>
+              {amount > 0 && targetRate > 0 && (
+                <strong>
+                  {money(amount)} · Hedef {fx.show(targetAmount, targetCurrency)}
+                </strong>
+              )}
             </Stack>
           )}
           <Stack variant="between" className="mt">
             <p className="hint">{hint}</p>
-            {limit > 0 && (
+            {limit > 0 && rate > 0 && (
               <Button
                 variant="ghost"
-                onClick={() => setValue(inputNumber(Math.floor(limit / rate + 0.000001) / 100))}
+                onClick={() => {
+                  markDirty()
+                  setError('')
+                  setValue(inputNumber(Math.floor(limit / rate + 0.000001) / 100))
+                }}
               >
                 {offset ? 'Karşılıklı tutarı kullan' : 'Tamamını aktar'} · {money(limit / 100)}
               </Button>
             )}
           </Stack>
-          <Grid variant="fields" className="mt">
-            <Input label="Açıklama" name="description" defaultValue={x?.description} maxLength={500} />
-            <Input label="İç not" name="internalNote" defaultValue={x?.internalNote} maxLength={500} />
+          <Grid variant="wrap" className="mt">
+            <AutoGrowTextarea
+              fieldWidth="medium"
+              label="Açıklama"
+              name="description"
+              defaultValue={x?.description}
+              maxLength={500}
+            />
+            <AutoGrowTextarea
+              fieldWidth="medium"
+              label="İç not"
+              name="internalNote"
+              defaultValue={x?.internalNote}
+              maxLength={500}
+            />
           </Grid>
         </Card>
         <BalancePreview row={r} />
-        {warning && <Alert tone="warning">{warning}</Alert>}
+        {error ? (
+          <Alert tone="danger">{error}</Alert>
+        ) : (
+          warning && <Alert tone="warning">{warning}</Alert>
+        )}
         <Stack variant="actions" className="mt">
           <Button variant="primary" type="submit" icon="check">
-            {x ? 'Güncelle' : subject + ' kaydet'}
+            {x ? 'Güncelle' : 'Oluştur'}
           </Button>
-          <LinkButton href={back}>Vazgeç</LinkButton>
+          <LinkButton href={back} variant="ghost">
+            İptal
+          </LinkButton>
           <span className="muted">Kasa, banka ve fatura bakiyeleri değişmez.</span>
         </Stack>
       </Form>

@@ -9,39 +9,28 @@ import {
   title,
   trade,
 } from '../../domain/navigation'
-import {
-  Button,
-  DataTable,
-  Grid,
-  Link,
-  LinkButton,
-  PageHeader,
-  StatCard,
-  Tabs,
-  type Column,
-} from '@defter/ui'
+import { Button, DataTable, Grid, LinkButton, PageHeader, StatCard, Tabs, type Column } from '@defter/ui'
 import { useState } from 'react'
-import { useDemo, useTableView } from '../../app/Demo'
+import { useDemo, useListTab, useTableView } from '../../app/Demo'
 import { amountSum, calc } from '../../domain/values'
 import type { Line, Row } from '../../domain/types'
 import { types } from '../../domain/moves'
 import { columnsFor, filtersFor } from './columns'
-import { BulkEdit, ImportCards } from './Batch'
+import { ImportCards } from './Batch'
 
 export default function Register({ table: t }: { table: string }) {
   const m = useDemo()
-  const { rows, remove, label, money, toast, fmt } = m
-  const [batch, setBatch] = useState<Row[]>([])
+  const { rows, remove, label, money, fmt } = m
   const [importing, setImporting] = useState(false)
-  const [tab, setTab] = useState('all')
-  const saved = useTableView(t, tab)
+  const moves = t === 'contact-moves'
+  const [tab, setTab] = useListTab(t)
+  const saved = useTableView(t, moves ? tab : undefined)
   const columns = columnsFor(t, m),
     filters = filtersFor(t, columns, m)
   const records = rows(t).filter(
-    (r) => t !== 'contact-moves' || tab === 'all' || (r.balanceType === 'offset') === (tab === 'offset'),
+    (r) => !moves || tab === 'all' || (r.balanceType === 'offset') === (tab === 'offset'),
   )
   if (!master.includes(t)) records.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-  const moves = t === 'contact-moves'
   const newButton = (
     <LinkButton variant="primary" icon="plus" href={demoUrl(t + '/new')}>
       {moves ? 'Yeni mahsup' : 'Yeni ' + single(t)}
@@ -88,7 +77,7 @@ export default function Register({ table: t }: { table: string }) {
             ...(r.lines || []).map((l) => label(itemTable, l.item) || l.description),
           ].join(' ')
         }
-        header={({ selected }) => (
+        header={() => (
           <PageHeader
             title={title(t)}
             actions={
@@ -98,18 +87,15 @@ export default function Register({ table: t }: { table: string }) {
                     İçe aktar
                   </Button>
                 )}
-                {t === itemTable && (
-                  <Button
-                    icon="pencil"
-                    onClick={() => (selected.length ? setBatch(selected) : toast('Önce ürün seçin.'))}
-                  >
-                    Toplu güncelle
-                  </Button>
-                )}
                 {moves && (
-                  <LinkButton icon="plus" href="/contact-moves/virman">
-                    Yeni virman
-                  </LinkButton>
+                  <>
+                    <LinkButton icon="book-open" href="/reports/contact-statement">
+                      Cari ekstresi
+                    </LinkButton>
+                    <LinkButton icon="plus" href="/contact-moves/virman">
+                      Yeni virman
+                    </LinkButton>
+                  </>
                 )}
                 {newButton}
               </>
@@ -156,16 +142,14 @@ export default function Register({ table: t }: { table: string }) {
           )
         }
       />
-      {moves && <Link href="/reports/contact-statement">Cari ekstresi</Link>}
       {importing && <ImportCards table={t} close={() => setImporting(false)} />}
-      {!!batch.length && <BulkEdit selected={batch} close={() => setBatch([])} />}
     </>
   )
 }
 
 type DocumentLine = { key: string; row: Row; line: Line; amount: number }
 export function LineList({ table: t }: { table: string }) {
-  const { rows, fx, label, num, money, quantities } = useDemo()
+  const { rows, fx, label, books, unitPrice, money, quantities } = useDemo()
   const saved = useTableView(t + '/lines')
   const journal = t === 'journal-entries'
   const data = rows(t).flatMap((row) =>
@@ -210,33 +194,33 @@ export function LineList({ table: t }: { table: string }) {
         label: 'Miktar',
         get: (x) => x.line.qty,
         numeric: true,
-        render: (x) => num(x.line.qty, 3) + ' ' + x.line.unit,
+        render: (x) => books.quantity(x.line.qty) + ' ' + x.line.unit,
         summary: (list) =>
           quantities(
             list,
             (x) => x.line.qty,
             (x) => x.line.unit,
           ),
-        exportValue: (x) => num(x.line.qty, 3) + ' ' + x.line.unit,
+        exportValue: (x) => books.quantity(x.line.qty) + ' ' + x.line.unit,
       },
       {
         label: 'Birim fiyat',
         get: (x) => x.line.price,
         numeric: true,
-        render: (x) => fx.show(x.line.price, x.row.currency),
-        exportValue: (x) => fx.show(x.line.price, x.row.currency),
+        render: (x) => unitPrice(x.line.price, x.row.currency),
+        exportValue: (x) => unitPrice(x.line.price, x.row.currency),
       },
       {
         label: 'İndirim',
         get: (x) => x.line.discount || 0,
         numeric: true,
-        render: (x) => '%' + num(x.line.discount, 1),
+        render: (x) => '%' + books.quantity(x.line.discount),
       },
       {
         label: 'KDV',
         get: (x) => x.line.tax || 0,
         numeric: true,
-        render: (x) => '%' + num(x.line.tax, 0),
+        render: (x) => '%' + books.quantity(x.line.tax),
       },
       {
         label: 'Tutar',

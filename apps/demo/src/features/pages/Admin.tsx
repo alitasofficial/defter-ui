@@ -33,7 +33,7 @@ function AddCompany({ importing, close }: { importing: boolean; close: () => voi
       onClose={close}
       footer={
         <>
-          <Button onClick={close}>Vazgeç</Button>
+          <Button onClick={close}>İptal</Button>
           <Button type="submit" form="company-form" variant="primary" disabled={importing && !incoming}>
             {importing ? 'Ekle' : 'Oluştur'}
           </Button>
@@ -223,7 +223,7 @@ function Users() {
           onClose={close}
           footer={
             <>
-              <Button onClick={close}>Vazgeç</Button>
+              <Button onClick={close}>İptal</Button>
               <Button variant="primary" form="user-form" type="submit">
                 Kaydet
               </Button>

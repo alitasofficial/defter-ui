@@ -1,4 +1,16 @@
-import { Button, Card, Checkbox, EmptyState, Grid, Input, Select, Stack } from '@defter/ui'
+import {
+  AutoGrowTextarea,
+  Button,
+  Card,
+  Checkbox,
+  DateInput,
+  EmptyState,
+  Grid,
+  Input,
+  MoneyInput,
+  Select,
+  Stack,
+} from '@defter/ui'
 import { useDemo } from '../../app/Demo'
 import * as papers from '../../domain/papers'
 import { amountSum, decimal, norm, uid, validDate } from '../../domain/values'
@@ -11,7 +23,9 @@ export function newPaper(kind: string, issuer: string, value = '') {
     kind,
     issuer,
     value,
+    valueEdited: false,
     due: '',
+    dueField: '',
     ref: '',
     bankName: '',
     branchName: '',
@@ -24,6 +38,7 @@ type Draft = ReturnType<typeof newPaper>
 export type PaperSelection = { items: Draft[]; selected: string[] }
 type Props = {
   receipt: boolean
+  attempted: boolean
   method: string
   selection: PaperSelection
   update: (value: PaperSelection) => void
@@ -35,7 +50,7 @@ export function chosenPapers(state: PaperSelection, method: string, portfolio: R
     ? portfolio.filter((x) => state.selected.includes(x.id))
     : state.items.map((d) => ({ ...d, amount: decimal(d.value) }))
 }
-export function PaperInputs({ receipt, method, selection, update, date, party }: Props) {
+export function PaperInputs({ receipt, attempted, method, selection, update, date, party }: Props) {
   const { rows, company, money, fmt, label } = useDemo()
   const { items, selected } = selection
   const eligible = rows('papers').filter(
@@ -92,25 +107,35 @@ export function PaperInputs({ receipt, method, selection, update, date, party }:
                   fieldWidth="small"
                   required
                   value={x.ref}
+                  error={attempted && !x.ref.trim() ? 'Belge numarası girin.' : undefined}
                   onChange={(e) => replace(i, { ref: e.target.value })}
                 />
-                <Input
+                <DateInput
                   label="Vade tarihi"
                   fieldWidth="small"
-                  type="date"
+                  showToday={false}
                   required
-                  min={date}
-                  value={x.due}
-                  onChange={(e) => replace(i, { due: e.target.value })}
+                  error={
+                    attempted && !x.dueField
+                      ? 'Vade tarihi girin.'
+                      : x.due && x.due < date
+                        ? 'Vade işlem tarihinden önce olamaz.'
+                        : undefined
+                  }
+                  value={x.dueField}
+                  onChange={(dueField, iso) => replace(i, { dueField, due: iso || '' })}
                 />
                 <Stack variant="fields">
-                  <Input
+                  <MoneyInput
                     label="Tutar (₺)"
                     fieldWidth="small"
                     required
-                    inputMode="decimal"
+                    showUnit={false}
+                    min={0.01}
+                    max={1e12}
                     value={x.value}
-                    onChange={(e) => replace(i, { value: e.target.value })}
+                    error={attempted && !x.value ? 'Tutar girin.' : undefined}
+                    onChange={(value) => replace(i, { value, valueEdited: !!value })}
                   />
                   <Button
                     variant="danger"
@@ -128,6 +153,7 @@ export function PaperInputs({ receipt, method, selection, update, date, party }:
                   placeholder={receipt ? 'Cari ile aynı' : ''}
                   required={!receipt}
                   value={x.issuer}
+                  error={!receipt && attempted && !x.issuer.trim() ? 'Keşideci girin.' : undefined}
                   onChange={(e) => replace(i, { issuer: e.target.value })}
                 />
                 {x.kind === 'Çek' && (
@@ -136,6 +162,7 @@ export function PaperInputs({ receipt, method, selection, update, date, party }:
                     fieldWidth="medium"
                     required
                     value={x.bankName}
+                    error={attempted && !x.bankName.trim() ? 'Banka girin.' : undefined}
                     onChange={(e) => replace(i, { bankName: e.target.value })}
                   />
                 )}
@@ -159,7 +186,7 @@ export function PaperInputs({ receipt, method, selection, update, date, party }:
                     value={x.issuePlace}
                     onChange={(e) => replace(i, { issuePlace: e.target.value })}
                   />
-                  <Input
+                  <AutoGrowTextarea
                     label="İç not"
                     value={x.internalNote}
                     onChange={(e) => replace(i, { internalNote: e.target.value })}
@@ -201,7 +228,7 @@ export function savePapers(
   const seen = new Set(m.rows('papers').map((x) => norm(x.ref)))
   const docs = endorse
     ? structuredClone(m.rows('papers').filter((x) => selection.selected.includes(x.id)))
-    : selection.items.map(({ value, ...draft }): Row => {
+    : selection.items.map(({ value, valueEdited: _edited, dueField: _due, ...draft }): Row => {
         const ref = draft.ref.trim(),
           amount = decimal(value)
         if (!ref || seen.has(norm(ref)))
@@ -250,6 +277,7 @@ export function savePapers(
     single(table) + ' · ' + tx.method + ' · ' + tx.ref,
     path,
   )
+  m.markSaved()
   if (more)
     m.go(m.route.key === 'papers' ? (receipt ? 'papers/new' : 'papers/out') : table + '/new', {
       paperMode: method,

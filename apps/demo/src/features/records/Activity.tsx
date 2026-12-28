@@ -1,20 +1,8 @@
-import { accountTable, demoTables, demoUrl, invoices, pathFor, single } from '../../domain/navigation'
-import {
-  Button,
-  Card,
-  DataTable,
-  Dropdown,
-  Grid,
-  InfoGrid,
-  LinkButton,
-  Stack,
-  StatCard,
-  Tabs,
-  type Column,
-} from '@defter/ui'
+import { accountTable, demoTables, demoUrl, invoices, pathFor } from '../../domain/navigation'
+import { Card, DataTable, Grid, InfoGrid, StatCard, Tabs, type Column } from '@defter/ui'
 import { ledgerColumns } from './ledgerColumns'
 import { useDemo, useTableView } from '../../app/Demo'
-import { amountSum, rowTotal } from '../../domain/values'
+import { amountSum, rowTotal, today } from '../../domain/values'
 import { movements, type Movement } from '../../domain/movements'
 import type { Row } from '../../domain/types'
 
@@ -73,23 +61,19 @@ export function Activity({ row: x, party = false }: { row: Row; party?: boolean 
 }
 
 export function Contact({ row: x }: { row: Row }) {
-  const { route, books, rows, fx, money, balance, num, go } = useDemo()
+  const { route, books, rows, fx, money, balance, go } = useDemo()
   const tab = route.query.get('tab') === 'details' ? 'details' : 'activity'
-  const invoiceTotal = (table: string) =>
-    money(
-      amountSum(
-        rows(table).filter((r) => r.party === x.id),
-        (r) => r.amount,
-      ),
-    )
+  const sales = rows(invoices[0]).filter((r) => r.party === x.id)
+  const date = today()
+  const overdue = amountSum(sales, (r) => (r.due && r.due < date ? books.open(invoices[0], r) : 0))
   const curr = fx.code(x.id)
   const note = x.internalNote || x.note
   return (
     <>
       <Grid variant="stats">
         <StatCard label="Cari bakiyesi" value={balance(books.party(x.id))} />
-        <StatCard label="Satış faturaları" value={invoiceTotal(invoices[0])} />
-        <StatCard label="Satın alma faturaları" value={invoiceTotal(invoices[1])} />
+        <StatCard label="Satış toplamı" value={money(amountSum(sales, (r) => r.amount))} />
+        <StatCard label="Vadesi geçen fatura bakiyesi" value={money(overdue)} />
         {curr !== 'TRY' && (
           <StatCard
             label="Döviz bakiyesi"
@@ -98,7 +82,7 @@ export function Contact({ row: x }: { row: Row }) {
           />
         )}
       </Grid>
-      <Stack variant="between" className="bordered-tabs detail-navigation">
+      <div className="bordered-tabs detail-navigation">
         <Tabs
           label="Cari görünümü"
           value={tab}
@@ -106,29 +90,11 @@ export function Contact({ row: x }: { row: Row }) {
             go(pathFor('cariler', x.id) + (next === 'details' ? '?tab=details' : ''), undefined, true)
           }
           items={[
-            { value: 'details', label: 'Cari Detayları' },
             { value: 'activity', label: 'Hesap Hareketleri' },
+            { value: 'details', label: 'Cari Detayları' },
           ]}
         />
-        <Stack variant="actions">
-          {[invoices[0], 'receipts'].map((k) => (
-            <Button key={k} icon="plus" onClick={() => go(k + '/new', { party: x.id })}>
-              {single(k)}
-            </Button>
-          ))}
-          <Dropdown
-            label="Diğer işlemler"
-            items={[
-              { label: 'Yeni mahsup', icon: 'plus', href: '/contact-moves/new?party=' + x.id },
-              { label: 'Yeni virman', icon: 'plus', href: '/contact-moves/virman?party=' + x.id },
-              { label: 'Döviz bakiyeleri', icon: 'coins', href: '/reports/fx-balances' },
-            ]}
-          />
-          <LinkButton icon="book-open" href={'/reports/contact-statement?party=' + x.id}>
-            Cari ekstresi
-          </LinkButton>
-        </Stack>
-      </Stack>
+      </div>
       <section hidden={tab !== 'details'}>
         <Grid variant="details">
           <Card title="Cari bilgileri">
@@ -159,7 +125,7 @@ export function Contact({ row: x }: { row: Row }) {
                 ['Açılış bakiyesi', balance(x.opening || 0)],
                 ['Kredi limiti', x.limit ? money(x.limit) : '—'],
                 ['Dövizli açılış', curr !== 'TRY' && fx.balanceText(x.foreignOpening || 0, curr)],
-                ['Açılış kuru', curr !== 'TRY' && num(x.openingRate, 4)],
+                ['Açılış kuru', curr !== 'TRY' && books.quantity(x.openingRate)],
                 ['IBAN', x.iban],
               ]}
             />

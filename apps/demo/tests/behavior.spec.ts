@@ -134,7 +134,7 @@ test('engellenen veya iptal edilen silmede seçim korunur, başarılı silmede t
   await available.check()
   await remove.click()
   const dialog = portal.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Vazgeç' }).click()
+  await dialog.getByRole('button', { name: 'İptal' }).click()
   await expect(available).toBeChecked()
   await remove.click()
   await dialog.getByRole('button', { name: 'Sil', exact: true }).click()

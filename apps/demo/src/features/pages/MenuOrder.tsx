@@ -46,7 +46,7 @@ function GroupEditor({
       onClose={close}
       footer={
         <>
-          <Button onClick={close}>Vazgeç</Button>
+          <Button onClick={close}>İptal</Button>
           <Button variant="primary" type="submit" form="menu-group-form" icon="check">
             {editing ? 'Kaydet' : 'Ekle'}
           </Button>

@@ -1,5 +1,7 @@
 # Defter UI
 
+**[Kaldığımız yer ve yol haritası](DEVIR.md)** · Tasarım kararları, tamamlanan işler, sıradaki iş akışı ve başka bir cihazda başlama adımları.
+
 Defter UI, ön muhasebe ve operasyon uygulamalarında kullanılmak üzere React 19 ve TypeScript ile geliştirilen bir arayüz kütüphanesidir. [TanStack Start uygulaması](apps/demo), [`@defter/ui`](packages/ui) bileşenlerini hem katalogda hem de örnek iş akışlarında gösterir. Örnek şirket, veriler ve iş kuralları paketin parçası değildir. Depoyu pnpm workspaces ve Turborepo yönetir.
 
 - `/` altında UI demosu açılır. Menüde 12 başlık vardır. Özet, Banka ve Nakit Hesapları, Tahsilatlar, Çek ve Senetler, Cariler, Mahsup ve Virman, Satış Faturaları, Envanter Ürünleri, Yevmiye Kayıtları, Raporlar, Ayarlar ve Modüller aynı şirketle çalışır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
@@ -40,7 +42,7 @@ Geliştirme sunucusu 3000 portunu kullanır. Üretim çıktısını denemek içi
 
 ## Ortak bileşenler
 
-Görsel referans Defter UI bileşenleridir. Demo ve katalog aynı bileşenleri, aynı ayarlarla aynı görünümü verecek şekilde kullanır. Sayfalar veriyi ve yerleşimi belirler; bileşenlerin iç boşluğunu, yazı tipini, rengini veya kontrol yüksekliğini sayfaya özel CSS ile değiştirmez. Yeni bir görünüm gerekiyorsa önce kütüphanede tanımlanır ve katalogda gösterilir.
+Görsel referans Defter UI bileşenleridir. Demo ve katalog aynı bileşenleri, aynı ayarlarla aynı görünümü verecek şekilde kullanır. Sayfalar veriyi ve yerleşimi belirler; bileşenlerin iç boşluğunu, yazı tipini, rengini veya kontrol yüksekliğini sayfaya özel CSS ile değiştirmez. **Kullanıcı açıkça istemedikçe yeni bileşen veya varyant oluşturmayın.** İstenen yeni görünümü önce kütüphanede tanımlayıp katalogda gösterin.
 
 | İçe aktarma yolu        | Kullanım                                                                   |
 | ----------------------- | -------------------------------------------------------------------------- |
@@ -125,6 +127,22 @@ Başlangıç için `initialHiddenColumns` ve `initialColumnOrder` kullanın. [S�
 Yazı tipi Inter’dir. Yazı boyutu/satır yüksekliği çiftleri **11/16**, **12/18**, **14/20**, **16/22** ve **18/24** px’tir. Kullanılan yazı ağırlıkları 400, 500, 600 ve 700’dür.
 
 Boşluklar 4, 8, 12, 16, 24 ve 32 px; köşeler 4 ve 8 px; simgeler 14, 16 ve 20 px’tir. Renk, kenar ve gölgeler için sabit değerleri tekrarlamak yerine örneğin `var(--color-danger)`, `var(--border)` ve `var(--shadow-menu)` kullanın. Uygulamanın görünüm kancasını kullanmadan tek bir alanı Ferah yapmak için kapsayıcıya `data-defter-ui="wide"` verin.
+
+### Demo ekranlarının tasarım ilkeleri
+
+Aynı işi yapan ekranlar aynı sırayla okunur ve aynı şekilde kaydedilir. Aşağıdaki düzenler yeni bileşenler değil, katalogdaki parçaların birlikte kullanım kurallarıdır.
+
+| Ekran                                                                 | Yerleşim ve davranış                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Liste](apps/demo/src/features/records/Register.tsx)                  | Sayfa başlığında birincil **Yeni …** eylemi, tabloda arama, filtreler ve sütun tercihleri bulunur. Toplamlar filtrelenmiş sonuçları kapsar. Seçime bağlı işlem ancak seçim varsa görünür. Detaydan dönüşte arama, sıralama, sayfa ve sekme korunur.          |
+| [Tanım formu](apps/demo/src/features/records/SimpleForm.tsx)          | Alanları işlevlerine göre kartlara ayırın. Kart içindeki akış yukarıdan aşağıdır. Yalnız ilişkili iki kısa alanı yan yana yerleştirin. İki küçük alan ve aralarındaki boşluk bir orta alana eşittir. Dar ekranda önce kartlar, sonra alanlar alt alta geçer. |
+| [Finansal işlem](apps/demo/src/features/documents/DocumentEditor.tsx) | Belge bilgileri → taraflar ve kalemler → toplam veya bakiye etkisi → kayıt. Tutarın birimini gösterin. Kullanıcının yazdığı kısmi tutarı fatura seçimiyle ezmeyin. Hesap bilinmiyorsa ilk hesabı seçmeyin.                                                   |
+| [Detay](apps/demo/src/features/records/RecordDetail.tsx)              | Başlıkta kaydı tanımlayın. En olası sonraki işi öne alın: örneğin açık faturada **Tahsil et**. Sık kullanılmayan veya yıkıcı eylemleri **Diğer işlemler** altında toplayın. Özetin ardından bilgileri ve bağlı hareketleri gösterin.                         |
+| [Ayar](apps/demo/src/features/settings/Settings.tsx)                  | Değişikliğin kapsamını belirtin. Kalıcı ayar için **Kaydet**, menü taslağı için **Uygula** kullanın. Aynı taslağın sekmeleri arasında geçmek kayıt yapmaz.                                                                                                   |
+
+**Eylemlerin yeri.** Tam sayfa formda **Geri** başlığın sağındadır. Tüm formu etkileyen eylemler son kartın dışında, sol altta `Stack variant="actions"` içinde yer alır: **Oluştur** → gerekiyorsa **Oluştur ve yeni** → **İptal**. Düzenlemede **Güncelle** → **İptal** kullanın. Kartın alt bölümünü yalnız kartın içeriğine ait bilgiler ve işlemler için ayırın. Modalda **İptal** solda, onay sağdadır.
+
+**Güvenli veri girişi.** Adres, açıklama ve not için `AutoGrowTextarea` kullanın. Alan hatasını ilgili kontrolün altında, kaydı engelleyen iş kuralını kalıcı `Alert` ile, başarıyı `Toast` ile bildirin. Tüm formu temizlemeden önce kaydı doğrulayın. Geri ve İptal aynı kaynağa döner; örneğin faturadan başlatılan tahsilatta hedef o faturadır. Kaydedilmemiş değişikliklerle ayrılırken güvenli seçenek düzenlemeye dönmektir.
 
 ### Formlar ve işlemler
 

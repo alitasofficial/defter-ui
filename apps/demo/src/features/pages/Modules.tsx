@@ -1,5 +1,5 @@
 import { demoUrl } from '../../domain/navigation'
-import { Badge, Button, Card, Checkbox, LinkButton, PageHeader, Tabs } from '@defter/ui'
+import { Badge, Button, Card, Checkbox, LinkButton, PageHeader, Stack, Tabs } from '@defter/ui'
 import { useState, type ReactNode } from 'react'
 import { useDemo } from '../../app/Demo'
 import {
@@ -26,7 +26,7 @@ export default function Modules({
   tab: 'choose' | 'order'
   onTabChange: (value: string) => void
 }) {
-  const { company, change, go, toast } = useDemo()
+  const { company, change, go, toast, markDirty, markSaved } = useDemo()
   const [enabled, setEnabled] = useState(() => new Set(company.visible.filter((k) => ids.includes(k))))
   const [order, setOrder] = useState(() => orderedModules(company))
   const [grouping, setGrouping] = useState(() => menuGrouping(company))
@@ -37,10 +37,12 @@ export default function Modules({
       c.menuOrder = order
       c.menuGrouping = grouping
     }, 'Menü düzenlendi')
+    markSaved()
     go('summary-view')
     toast('Menü güncellendi.')
   }
   function reset() {
+    markDirty()
     setOrder(ids)
     setGrouping({ enabled: true, groups: defaultGroups })
     setEnabled(new Set(ids))
@@ -65,6 +67,7 @@ export default function Modules({
                     const next = new Set(enabled)
                     if (next.has(k)) next.delete(k)
                     else next.add(k)
+                    markDirty()
                     setEnabled(next)
                   }}
                 />
@@ -86,6 +89,7 @@ export default function Modules({
     if (a < 0 || b < 0) return
     next[a] = order[b]
     next[b] = order[a]
+    markDirty()
     setOrder(next)
     requestAnimationFrame(() => {
       const row = document.getElementById('order-' + k)
@@ -96,21 +100,17 @@ export default function Modules({
   }
   return (
     <>
-      <div className="module-head">
-        <PageHeader
-          title="Modüller"
-          actions={
-            <>
-              <Button onClick={reset} icon="rotate-ccw">
-                Varsayılanlara dön
-              </Button>
-              <Button onClick={apply} icon="check" variant="primary">
-                Uygula
-              </Button>
-            </>
-          }
-        />
-      </div>
+      <PageHeader
+        title="Modüller"
+        actions={
+          <LinkButton href="/" icon="arrow-left">
+            Geri
+          </LinkButton>
+        }
+      />
+      <p className="hint">
+        Değişiklikler yalnızca bu şirketin menüsüne uygulanır. Modül gizlendiğinde kayıtlar silinmez.
+      </p>
       <Card
         padded={false}
         title={
@@ -129,7 +129,10 @@ export default function Modules({
             <Button
               variant="link"
               disabled={enabled.size === ids.length}
-              onClick={() => setEnabled(new Set(ids))}
+              onClick={() => {
+                markDirty()
+                setEnabled(new Set(ids))
+              }}
             >
               Tümünü seç
             </Button>
@@ -139,9 +142,28 @@ export default function Modules({
         {tab === 'choose' ? (
           <div id="nav-list">{tree(roots)}</div>
         ) : (
-          <MenuOrder visible={visible} grouping={grouping} onChange={setGrouping} reorder={reorder} />
+          <MenuOrder
+            visible={visible}
+            grouping={grouping}
+            onChange={(next) => {
+              markDirty()
+              setGrouping(next)
+            }}
+            reorder={reorder}
+          />
         )}
       </Card>
+      <Stack variant="actions">
+        <Button onClick={apply} icon="check" variant="primary">
+          Uygula
+        </Button>
+        <Button onClick={reset} icon="rotate-ccw">
+          Varsayılanlara dön
+        </Button>
+        <LinkButton href="/" variant="ghost">
+          İptal
+        </LinkButton>
+      </Stack>
     </>
   )
 }

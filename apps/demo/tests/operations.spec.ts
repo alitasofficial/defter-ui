@@ -64,6 +64,7 @@ test('ciro geri alma ve iptal ilgili carilere ayrı ters kayıtlar yazar', async
     ['Ciroyu geri al', 'Portföyde'],
     ['İptal et', 'İptal edildi'],
   ]) {
+    await page.getByRole('button', { name: 'Diğer işlemler' }).click()
     await page.getByRole('button', { name, exact: true }).click()
     await modal.getByRole('button', { name, exact: true }).click()
     await expect(page.locator('main .badge')).toHaveText(status)
@@ -136,15 +137,16 @@ test('virman kaynak bakiyeyi aşamaz, iki taraf toplamını korur', async ({ pag
   await page.getByLabel('Hedef cari').selectOption('cr002')
   await page.getByLabel(/Tutar/).fill('100000000')
   await expect(page.getByText('Tutar kaynak bakiyeyi aşıyor.')).toBeVisible()
-  await page.getByRole('button', { name: 'Virman kaydet' }).click()
-  await expect(page.getByRole('status').filter({ hasText: /Kaynak bakiyeyi aşamazsınız/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Oluştur', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: /Kaynak bakiyeyi aşamazsınız/ })).toBeVisible()
   await page.getByLabel(/Tutar/).fill('32,15')
-  await page.getByRole('button', { name: 'Virman kaydet' }).click()
+  await page.getByRole('button', { name: 'Oluştur', exact: true }).click()
   await expect(page.locator('main h1')).toHaveText(/^VR-/)
   await expect(page.locator('.grid-two')).toContainText('32,15 ₺ borç')
   await expect(page.locator('.grid-two')).toContainText('32,15 ₺ alacak')
   const a = await balance(page, 'cr001'),
     b = await balance(page, 'cr002')
+  await page.getByRole('button', { name: 'Diğer işlemler' }).click()
   await page.getByRole('button', { name: 'Sil', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Sil' }).click()
   await expect(page.locator('main h1')).toHaveText('Mahsup ve Virman')

@@ -27,12 +27,23 @@ interface Props {
   rate: number
   discount: number
   qty: number
+  attempted: boolean
 }
-export default function LineEditor({ table, doc, lines, onChange, rate, discount, qty }: Props) {
-  const { books, fx, money, num, quantities, choices, rows, get, pricing, remaining } = useDemo()
+export default function LineEditor({
+  table,
+  doc,
+  lines,
+  onChange,
+  rate,
+  discount,
+  qty,
+  attempted,
+}: Props) {
+  const { books, fx, money, unitPrice, num, quantities, choices, rows, get, pricing, remaining } =
+    useDemo()
   const [quick, setQuick] = useState(-1),
     [priceRow, setPriceRow] = useState(-1)
-  const { purchase, production, stock, logistics, journal } = documentType(table)
+  const { purchase, production, stock, logistics, journal, amountBased } = documentType(table)
   const isReturn = !!doc.source && ['credit-notes', 'debit-notes'].includes(table)
   const orig = isReturn ? get(doc.sourceTable!, doc.source) : undefined
   const available = orig ? remaining(table, orig, doc.id) : []
@@ -55,6 +66,7 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
   const debit = amountSum(data, (l) => l.debit),
     credit = amountSum(data, (l) => l.credit),
     diff = rnd(debit - credit)
+  const conflicting = journal && data.some((l) => l.debit && l.credit)
   const shown = (n: number) => fx.show(n, doc.currency)
   const priceChoices = priceRow >= 0 ? pricing(table, doc.party, lines[priceRow]?.item, doc.id) : []
   function change(i: number, patch: Partial<DraftLine>) {
@@ -113,11 +125,20 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
             const prefix = i + 1 + '. satır '
             const tax = decimal(d.tax || '0', lineLimits.tax.precision)
             function numeric(key: Exclude<keyof typeof lineLimits, 'tax'>, label: string) {
+              const required = key === 'qty' || (key === 'price' && amountBased)
+              const line = data[i]
               const props = {
                 ...lineLimits[key],
                 'aria-label': prefix + label,
                 label,
-                min: 0,
+                required,
+                min: key === 'qty' ? 0.000001 : 0,
+                error:
+                  required && attempted && !d[key]
+                    ? label + ' girin.'
+                    : key === 'credit' && line.debit && line.credit
+                      ? 'Aynı satıra hem borç hem alacak girilemez.'
+                      : undefined,
                 value: d[key],
                 readOnly: isReturn && key !== 'qty',
                 onChange: (text: string) => change(i, { [key]: text }),
@@ -145,6 +166,8 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
                       id={'line-' + d.key}
                       label="Hesap"
                       aria-label={prefix + 'Hesap'}
+                      required
+                      error={attempted && !d.account ? 'Hesap seçin.' : undefined}
                       value={d.account}
                       options={['', ...books.accounts()]}
                       onChange={(e) => change(i, { account: e.target.value })}
@@ -162,6 +185,10 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
                           id={'line-' + d.key}
                           disabled={isReturn}
                           aria-label={prefix + 'Ürün'}
+                          required={stock || logistics}
+                          error={
+                            attempted && !d.item && (stock || logistics) ? 'Ürün seçin.' : undefined
+                          }
                           value={d.item}
                           options={items}
                           onChange={(e) => pick(i, get(itemTable, e.target.value))}
@@ -284,12 +311,14 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
                 <div>
                   Alacak <b>{money(credit)}</b>
                 </div>
-                <strong className={diff ? 'red' : 'green'}>
-                  {diff
-                    ? (diff > 0 ? 'Alacak eksik · ' : 'Borç eksik · ') + money(Math.abs(diff))
-                    : debit
-                      ? 'Dengede'
-                      : money()}
+                <strong className={diff || conflicting ? 'red' : 'green'}>
+                  {conflicting
+                    ? 'Borç ve alacağı ayrı satırlara girin.'
+                    : diff
+                      ? (diff > 0 ? 'Alacak eksik · ' : 'Borç eksik · ') + money(Math.abs(diff))
+                      : debit
+                        ? 'Dengede'
+                        : money()}
                 </strong>
               </>
             ) : (
@@ -340,7 +369,7 @@ export default function LineEditor({ table, doc, lines, onChange, rate, discount
           numeric={[1, 2]}
           rows={priceChoices.map((choice) => [
             choice.title,
-            fx.show(choice.price, choice.currency),
+            unitPrice(choice.price, choice.currency),
             <Button
               size="small"
               onClick={() => {

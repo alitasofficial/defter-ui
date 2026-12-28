@@ -6,7 +6,7 @@ import { invoices } from '../../domain/navigation'
 import type { Row } from '../../domain/types'
 
 export function PriceDialog({ row: x, close }: { row: Row; close: () => void }) {
-  const { rows, choices, pricing, fx } = useDemo()
+  const { rows, choices, pricing, unitPrice } = useDemo()
   const [party, setParty] = useState(rows('cariler')[0]?.id || '')
   return (
     <Modal open title="Son fiyatlar" onClose={close}>
@@ -24,7 +24,7 @@ export function PriceDialog({ row: x, close }: { row: Row; close: () => void }) 
               <span>
                 {p.title} {'url' in p && <DemoLink path={p.url}>{p.ref}</DemoLink>}
               </span>
-              <b>{fx.show(p.price, p.currency)}</b>
+              <b>{unitPrice(p.price, p.currency)}</b>
             </div>
           ))}
         </div>

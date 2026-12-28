@@ -45,12 +45,15 @@ export function columnsFor(t: string, m: Model): Col[] {
     get: (x) => label('cariler', x.party) || x.other || x.contact || x.otherName || 'Diğer',
   }
   const bank: Col = { label: 'Hesap', get: (x) => label(accountTable, x.bank) }
-  const amount = (label: string, fn: (r: Row) => number | undefined, total = true): Col => ({
+  const amount = (label: string, fn: (r: Row) => number | undefined, price = false): Col => ({
     label,
     get: fn,
     numeric: true,
-    render: (r) => (fn(r) != null ? money(fn(r)) : '—'),
-    summary: total ? (list) => money(amountSum(list, fn)) : undefined,
+    render: (r) => {
+      const value = fn(r)
+      return value == null ? '—' : price ? m.unitPrice(value) : money(value)
+    },
+    summary: price ? undefined : (list) => money(amountSum(list, fn)),
   })
   const amt = amount('Tutar', rowTotal)
   const status = (fn: (r: Row) => string): Col => ({
@@ -90,8 +93,8 @@ export function columnsFor(t: string, m: Model): Col[] {
       code,
       { ...name, label: 'Ürün' },
       { label: 'Birim', get: (x) => x.unit },
-      amount('Alış fiyatı', (x) => x.cost, false),
-      amount('Satış fiyatı', (x) => x.price, false),
+      amount('Alış fiyatı', (x) => x.cost, true),
+      amount('Satış fiyatı', (x) => x.price, true),
       {
         label: 'Stok',
         numeric: true,

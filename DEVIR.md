@@ -1,0 +1,56 @@
+# Defter UI · Proje devir notu
+
+**28 Aralık 2026 · `main` · Faz 1 tamamlandı. Faz 2 henüz başlamadı.**
+
+Defter UI, ön muhasebe ve operasyon ekranlarında kullanılan bir React bileşen kütüphanesi. [Demo](apps/demo), [katalogdaki bileşenlerin](apps/demo/src/catalog) gerçekçi iş akışlarında nasıl birlikte kullanıldığını gösteriyor. Örnek şirket ve muhasebe kuralları [UI paketinden](packages/ui) ayrı.
+
+## Mutabık kaldığımız kararlar
+
+- **Yeniden kullanılabilir:** Kullanıcı açıkça istemedikçe yeni bileşen veya varyant oluşturma. Önce `/components` kataloğuna bak. Ekranları mevcut parçaları bir araya getirerek kur; sayfaya özel CSS ile kontrolleri değiştirme.
+- **Öngörülebilir:** Aynı iş aynı yerde, aynı adla ve aynı sonuçla yapılmalı. Yedi ekran tipimiz var: Özet, Liste, Tanım Formu, Finansal İşlem, Detay, Rapor ve Ayar. Bunlar yerleşim kuralları, yedi yeni bileşen değil.
+- **Güvenilir:** Kullanıcının girdiği değeri sessizce değiştirme. İşlemin parasal etkisini ve birimini göster. Hatalı kayıtta girişi koru; kullanıcıyı hatayı düzeltebileceği yere yönlendir.
+- **Hızlı ve tutarlı:** Sık yapılan işleri az adımda tamamlat. Carbon gibi kurumsal sistemlerin ilkelerini referans al; Defter UI'ın mevcut görsel dilini, Klasik/Ferah yoğunluklarını, tipografisini, ölçülerini ve menü yapısını koru.
+
+Alan ve düğme yerleşimleri için [README'deki ekran kuralları](README.md#demo-ekranlarının-tasarım-ilkeleri) esas alınır.
+
+## Faz 1 · Uygulananlar
+
+- **Liste:** Ürünlerde eski “Toplu güncelle” kaldırıldı; içe aktarma ve satır seçimi korundu. Listeye dönüşte arama, filtreler, sıralama, sayfa ve ilgili sekme aynı oturumda korunuyor. Çek/senet ve mahsup/virman özetleri filtrelenmiş sonuçları kullanıyor.
+- **Tanım formu:** Cari, envanter ve banka/kasa bilgileri işlevlerine göre dikey kartlarda. İlişkili kısa alanlar yan yana, dar ekranda alt alta. Demo metin alanlarında adres, not ve açıklama için `AutoGrowTextarea` kullanılıyor.
+- **Eylemler:** Tam sayfa formda **Geri** sağ üstte; **Oluştur → Oluştur ve yeni → İptal** son kartın dışında sol altta. Tekrarlı giriş gerekmiyorsa ikinci seçenek yok. Düzenlemede **Güncelle**, ayarlarda **Kaydet**, menü düzeninde **Uygula**. Modalda **İptal** solda, onay sağda.
+- **Finansal işlem:** Tarih, para, miktar, kur ve yüzde için katalog kontrolleri kullanılıyor. Türkçe girişte nokta binlik, virgül ondalık ayracı. Faturadan tahsilatta kullanıcı hesabı seçiyor; kısmi tutar korunuyor. Tahsilat ve virman ekranlarında kayıt öncesi etki görülebiliyor.
+- **Detay:** Sonraki iş başlıkta öne çıkıyor; örneğin açık faturada **Tahsil et**. Silme gibi işlemler **Diğer işlemler** altında. Vadesi geçen fatura bakiyesinde yalnızca kalan tutar dikkate alınıyor.
+- **Geri dönüş ve hata yönetimi:** Tam sayfa formda değişiklikle çıkışta uyarı, hatalı girişte alan mesajı veya kalıcı uyarı, başarıda kısa bildirim var. Faturadan başlatılan tahsilatta **Geri** ve **İptal** kaynak faturaya dönüyor.
+
+**Dokunulmadı:** Özet ve Raporlar. Özet için açılıp kapatılabilen widget fikri var; tasarım henüz kararlaştırılmadı. Raporlar da o aşamada ele alınacak.
+
+## Faz 2 ve sonrası · Önerilen yol haritası
+
+Aşağıdaki fazlar henüz başlamadı. Faz 2 sonrasındaki başlıklar öneridir; denetim bulgularına göre önceliklendirilir.
+
+- **Faz 2 · Gerçek iş akışı denetimi:** Cari oluştur → satış faturası oluştur → kısmi tahsilat kaydet → faturanın kalanını ve cari hareketlerini karşılaştır. Gereksiz tıklamaları, tekrarlanan girişleri ve bağlam kayıplarını adım, beklenen sonuç ve gözlenen sonuçla not et.
+- **Faz 3 · Etkileşim standardı:** İlk odak, Tab sırası, Enter/Escape davranışı, kaydetme kısayolları ve hata sonrası odak. Klavye, fare ve dar ekranı ayrı ayrı kontrol et.
+- **Faz 4 · Finansal güvenilirlik:** Biçim ve hassasiyet, işlem öncesi/sonrası bakiyeler, bağlı kayıtların düzenlenmesi ve silinmesi, dönem kilidi, çift gönderim ve mükerrer kayıtları incele.
+- **Faz 5 · Katalog uyumu:** Denetimde bulunan farklılıkları katalog örnekleriyle karşılaştır. Mevcut bileşenlerle giderilebilenleri ayır; eksik bileşenleri otomatik olarak üretme.
+- **Faz 6 · Özet ve Raporlar:** Bu iki ekranı birlikte yeniden değerlendir. O zamana kadar mevcut ekranları koru.
+
+**İlk kontrol örneği:** Açılışı sıfır olan yeni bir cariye KDV dahil 12.000 TL tutarında fatura oluştur. Faturadan 5.000 TL tahsil et. Başka hareket yoksa faturada 7.000 TL kalmalı, cariden alacak 7.000 TL olmalı ve seçilen hesap 5.000 TL artmalı. Aynı hareket ikinci kez yazılmamalı. Bu örnek, sıradaki denetim için öneridir.
+
+## Diğer cihazda devam
+
+Node.js 24 ve `pnpm@11.25.0` kullan. İlk kurulumda [depoyu](https://github.com/alitasofficial/defter-ui) klonla; mevcut temiz kopyada `main` dalına geçip `git pull --ff-only` çalıştır. Ardından depo kökünde:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+[Demo](http://localhost:3000/) · [Katalog](http://localhost:3000/components) · [Yeni cari](http://localhost:3000/cariler/new) · [Satış faturaları](http://localhost:3000/sales-invoices)
+
+**GitHub tarayıcı verisini taşımaz.** Demo kayıtları her tarayıcıda ayrı tutulur. Aynı örnek şirket gerekirse eski cihazda profil menüsünden **Yedek indir**, yeni cihazda **Yedekten şirket ekle** kullan. Yedeği repoya ekleme. Oturumdaki filtre ve sekme seçimleri yedekle taşınmaz.
+
+**Doğrulama:** Faz 1'de derleme, tip kontrolü, lint ve 63 birim testi geçti. 90 senaryolu Playwright turu tamamlandı; son düzenlemelerden sonra 32 hedefli senaryo tekrar geçti. Bunlar birbirine eklenen test sayıları değil. [Komutlar](README.md#doğrulama) · [Tanım formları](apps/demo/tests/definition-forms.spec.ts) · [Liste ve detay](apps/demo/tests/list-detail.spec.ts) · [Geri dönüş](apps/demo/tests/navigation-guard.spec.ts) · [Finansal işlemler](apps/demo/tests/transaction-flow.spec.ts)
+
+**Yeni oturum için başlangıç mesajı:**
+
+> DEVIR.md ve README'deki tasarım ilkelerini oku. Faz 1 tamamlandı. Yeni bileşen oluşturma; yalnız katalogdakileri kullan. Özet ve Raporlar'ı şimdilik değiştirme. Faz 2 için önce cari → satış faturası → kısmi tahsilat → bakiye ve hesap hareketleri akışını kullanıcı gözüyle incele, bulguları önceliklendir.

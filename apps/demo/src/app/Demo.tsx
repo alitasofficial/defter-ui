@@ -2,7 +2,8 @@ import { type ColumnLayout, ConfirmDialog, Toast, type TableView, useDisplayMode
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { model } from '../domain/model'
 import { fresh, readDatabase, storageKey, backupText } from '../domain/storage'
-import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useBlocker, useLocation, useNavigate } from '@tanstack/react-router'
+import { NavigationContext } from '@defter/ui/shell'
 import { demoUrl, parseRoute, pathFor, single, title } from '../domain/navigation'
 import { today, uid } from '../domain/values'
 import { moveKind } from '../domain/moves'
@@ -15,10 +16,12 @@ interface Confirmation {
   body: ReactNode
   accept: string
   run: () => void
+  cancel?: () => void
 }
 declare module '@tanstack/react-router' {
   interface HistoryState {
     formKey?: string
+    returnTo?: string
   }
 }
 
@@ -36,6 +39,47 @@ function useDemoState() {
   const [pending, setPending] = useState<{ token: string; record: Partial<Row> }>()
   const draft = pending && location.state.formKey === pending.token ? pending.record : undefined
   const revision = location.pathname + (location.state.formKey ?? '')
+  const origin = location.state.returnTo
+  const returnTo = typeof origin === 'string' && /^\/(?![\\/])/.test(origin) ? origin : undefined
+  const dirty = useRef(false)
+  const submitted = useRef(false)
+  function markDirty() {
+    dirty.current = true
+  }
+  function markSaved() {
+    dirty.current = false
+  }
+  function leaveForm(run: () => void, cancel?: () => void) {
+    if (!dirty.current) return run()
+    ask({
+      title: 'Kaydedilmemiş değişiklikler var',
+      body: 'Bu sayfadan çıkarsanız forma girdiğiniz değişiklikler kaybolacak.',
+      accept: 'Kaydetmeden çık',
+      run: () => {
+        markSaved()
+        run()
+      },
+      cancel,
+    })
+  }
+  useBlocker({
+    enableBeforeUnload: () => dirty.current,
+    shouldBlockFn: ({ current, next, action }) => {
+      // Module tabs share one draft. Switching tabs does not leave the editor.
+      if (
+        !dirty.current ||
+        (current.pathname === '/modules' && next.pathname === '/modules' && action === 'REPLACE')
+      )
+        return false
+      return new Promise<boolean>((resolve) =>
+        leaveForm(
+          () => resolve(false),
+          () => resolve(true),
+        ),
+      )
+    },
+  })
+  const listTabs = useRef(new Map<string, string>())
   const tableViews = useRef(new Map<string, TableView>())
   const company = database.companies.find((c) => c.id === database.active)!
   const data = useMemo(() => model(company), [company])
@@ -51,6 +95,7 @@ function useDemoState() {
   }, [database, initial.temporary])
   useEffect(() => {
     ask(null)
+    submitted.current = false
   }, [revision])
 
   useEffect(() => {
@@ -60,26 +105,42 @@ function useDemoState() {
       delete document.body.dataset.print
     }
   }, [company.name, data, route.key])
+  function formOrigin(href: string) {
+    const target = parseRoute(href)
+    if (!['new', 'edit', 'virman', 'out'].includes(target.action)) return
+    if (target.key === route.key && target.action === route.action) return returnTo
+    if (route.action === 'view' || (!route.action && target.key === route.key)) return location.href
+  }
+  function openLink(href: string) {
+    void navigate({ href, state: { returnTo: formOrigin(href) } })
+  }
   function go(path: string, draft?: Partial<Row>, replace = false) {
     const href = componentsUrl(path) ?? demoUrl(path)
     // Keep financial drafts in memory, even for “create and repeat” on the same route.
     const formKey = replace && !draft ? location.state.formKey : uid()
-    setPending(draft && formKey ? { token: formKey, record: draft } : undefined)
+    if (draft && formKey) setPending({ token: formKey, record: draft })
+    else if (!dirty.current) setPending(undefined)
     ask(null)
-    void navigate({ href, replace: replace || location.href === href, state: { formKey } })
+    void navigate({
+      href,
+      replace: replace || location.href === href,
+      state: { formKey, returnTo: formOrigin(href) },
+    })
   }
 
   function toast(text: string) {
     setMessage((m) => ({ text, id: m.id + 1 }))
   }
   function switchCompany(id: string, added?: Company) {
-    setDatabase((db) => ({
-      ...db,
-      active: id,
-      companies: added ? [...db.companies, added] : db.companies,
-    }))
-    setPrevious(null)
-    go('summary-view')
+    leaveForm(() => {
+      setDatabase((db) => ({
+        ...db,
+        active: id,
+        companies: added ? [...db.companies, added] : db.companies,
+      }))
+      setPrevious(null)
+      go('summary-view')
+    })
   }
   function replaceCompany(next: Company) {
     setDatabase((db) => ({ ...db, companies: db.companies.map((c) => (c.id === next.id ? next : c)) }))
@@ -101,10 +162,12 @@ function useDemoState() {
   }
   function undo() {
     if (!previous || previous.id !== company.id) return toast('Geri alınabilecek işlem yok.')
-    replaceCompany(previous)
-    setPrevious(null)
-    go('summary-view')
-    toast('Son değişiklik geri alındı.')
+    leaveForm(() => {
+      replaceCompany(previous)
+      setPrevious(null)
+      go('summary-view')
+      toast('Son değişiklik geri alındı.')
+    })
   }
   function reset() {
     ask({
@@ -114,8 +177,10 @@ function useDemoState() {
         ' için yaptığınız değişikliklerin yerini başlangıçtaki örnek kayıtlar alacak. Diğer şirketler etkilenmez.',
       accept: 'Sıfırla',
       run: () => {
+        markSaved()
         setPrevious(company)
         tableViews.current.clear()
+        listTabs.current.clear()
         replaceCompany({ ...fresh(company.name), id: company.id })
         go('summary-view')
         toast('Örnek veriler geri yüklendi.')
@@ -147,9 +212,13 @@ function useDemoState() {
     return saved
   }
   function commit(table: string, record: Row, more = false) {
+    if (submitted.current) return
     const saved = put(table, record)
     if (!saved) return
-    go(more ? table + '/new' : pathFor(table, saved.id))
+    submitted.current = true
+    markSaved()
+    const backToDetail = route.action === 'edit' && returnTo && parseRoute(returnTo).id === saved.id
+    go(more ? table + '/new' : backToDetail ? returnTo : pathFor(table, saved.id))
     toast(temporary ? 'Yalnız bu sekmede saklanıyor.' : 'Demo kaydı kaydedildi.')
   }
   function remove(table: string, records: Row[], back = false) {
@@ -190,6 +259,10 @@ function useDemoState() {
     route,
     draft,
     revision,
+    returnTo,
+    markDirty,
+    markSaved,
+    openLink,
     go,
     switchCompany,
     mode,
@@ -207,6 +280,7 @@ function useDemoState() {
     ask,
     confirm,
     tableViews,
+    listTabs,
   }
 }
 
@@ -223,13 +297,17 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const { message, confirm, ask, toast } = state
   return (
     <Context.Provider value={state}>
-      {children}
+      <NavigationContext value={state.openLink}>{children}</NavigationContext>
       {confirm && (
         <ConfirmDialog
           open
           danger
           title={confirm.title}
-          onClose={() => ask(null)}
+          onClose={() => {
+            ask(null)
+            confirm.cancel?.()
+          }}
+          cancelLabel={confirm.cancel ? 'Düzenlemeye dön' : 'İptal'}
           confirmLabel={confirm.accept}
           onConfirm={() => {
             ask(null)
@@ -252,7 +330,6 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 export function useTableView(id: string, scope = '') {
   const { company, change, tableViews } = useDemo()
   const key = [company.id, id, scope].join('/')
-  const [initialView] = useState(() => tableViews.current.get(key))
   return {
     hiddenColumns: company.preferences[id]?.hidden ?? [],
     columnOrder: company.preferences[id]?.order ?? [],
@@ -260,9 +337,22 @@ export function useTableView(id: string, scope = '') {
       change((c) => {
         c.preferences[id] = { ...layout, splitAmounts: true }
       }),
-    initialView,
+    initialView: tableViews.current.get(key),
     onViewChange: (view: TableView) => {
       tableViews.current.set(key, view)
     },
   }
+}
+
+export function useListTab(id: string) {
+  const { company, listTabs } = useDemo()
+  const key = company.id + '/' + id
+  const [tab, setTab] = useState(() => listTabs.current.get(key) ?? 'all')
+  return [
+    tab,
+    (value: string) => {
+      listTabs.current.set(key, value)
+      setTab(value)
+    },
+  ] as const
 }

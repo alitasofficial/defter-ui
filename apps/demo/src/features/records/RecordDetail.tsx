@@ -13,6 +13,7 @@ import {
   Badge,
   Button,
   Card,
+  Dropdown,
   Grid,
   InfoGrid,
   LinkButton,
@@ -20,6 +21,7 @@ import {
   Stack,
   StatCard,
   Table,
+  type MenuItem,
 } from '@defter/ui'
 import { BalancePreview } from '../operations/ContactMoves'
 import { useState, type ReactNode } from 'react'
@@ -35,13 +37,13 @@ import { PriceDialog } from './DetailDialogs'
 
 type Props = { table: string; row: Row }
 function Stats({ table: t, row: x }: Props) {
-  const { books, num, money } = useDemo()
+  const { books, unitPrice, money } = useDemo()
   let pairs: [string, string][] = []
   if (t === itemTable)
     pairs = [
-      ['Stok', x.kind === 'service' ? 'Hizmet' : num(books.stock(x.id), 3) + ' ' + x.unit],
-      ['Satış fiyatı', money(x.price)],
-      ['KDV', '%' + num(x.tax, 0)],
+      ['Stok', x.kind === 'service' ? 'Hizmet' : books.quantity(books.stock(x.id)) + ' ' + x.unit],
+      ['Satış fiyatı', unitPrice(x.price)],
+      ['KDV', '%' + books.quantity(x.tax)],
     ]
   else if (t === accountTable)
     pairs = [
@@ -67,7 +69,7 @@ function Stats({ table: t, row: x }: Props) {
 }
 
 function Details({ table: t, row: x }: Props) {
-  const { company, label, get, fx, state, num, money, fmt } = useDemo()
+  const { company, label, get, fx, state, books, unitPrice, money, fmt } = useDemo()
   const document = x.documentTitle || (t === 'contact-moves' ? moveKind(x) : single(t))
   const status = state(t, x)
   function linked(k: string, id?: string) {
@@ -92,11 +94,11 @@ function Details({ table: t, row: x }: Props) {
         x.foreignAmount != null &&
         fx.show(x.foreignAmount, x.currency),
     ],
-    ['Kur', !!x.rate && x.currency !== 'TRY' && num(x.rate, 4)],
+    ['Kur', !!x.rate && x.currency !== 'TRY' && books.quantity(x.rate)],
     ['Hedef tutarı', x.targetCurrency && fx.show(x.targetAmount, x.targetCurrency)],
     ['Tür', x.kind ? (x.kind === 'service' ? 'Hizmet' : 'Ürün') : x.type],
     ['Durum', t === itemTable && (x.active === 'no' ? 'Pasif' : 'Aktif')],
-    ['Genel iskonto', !!x.globalDiscount && '%' + num(x.globalDiscount)],
+    ['Genel iskonto', !!x.globalDiscount && '%' + books.quantity(x.globalDiscount)],
     ['Ödeme koşulları', x.paymentTerms],
     ['Teslim koşulları', x.deliveryTerms],
     ['Genel şartlar', x.generalTerms],
@@ -115,9 +117,9 @@ function Details({ table: t, row: x }: Props) {
     ['Birim', x.unit],
     ['Ürün', linked(itemTable, x.item)],
     ['Miktar', x.qty],
-    ['Birim maliyeti', x.cost != null && money(x.cost)],
-    ['Fiyat', x.price != null && money(x.price)],
-    ['Açılış', x.opening != null && (t === itemTable ? num(x.opening, 3) : money(x.opening))],
+    ['Birim maliyeti', x.cost != null && unitPrice(x.cost)],
+    ['Fiyat', x.price != null && unitPrice(x.price)],
+    ['Açılış', x.opening != null && (t === itemTable ? books.quantity(x.opening) : money(x.opening))],
     ['Açıklama', x.description],
   ]
   return (
@@ -131,7 +133,7 @@ function Details({ table: t, row: x }: Props) {
 }
 
 function Lines({ table: t, row: x }: Props) {
-  const { label, fx, money, num, quantities } = useDemo()
+  const { label, fx, money, books, unitPrice, quantities } = useDemo()
   const lines = x.lines || [],
     journal = t === 'journal-entries'
   if (!lines.length) return null
@@ -144,10 +146,10 @@ function Lines({ table: t, row: x }: Props) {
       : [
           label(itemTable, l.item),
           <span className="text-block">{l.description}</span>,
-          num(l.qty, 3) + ' ' + l.unit,
-          fx.show(l.price, x.currency),
-          '%' + num(l.discount, 1),
-          '%' + num(l.tax, 0),
+          books.quantity(l.qty) + ' ' + l.unit,
+          unitPrice(l.price, x.currency),
+          '%' + books.quantity(l.discount),
+          '%' + books.quantity(l.tax),
           fx.show(calc([l], x.globalDiscount).amount, x.currency),
         ],
   )
@@ -234,11 +236,73 @@ export default function RecordDetail({ table: t, row: x }: Props) {
   const { go, remove, books, rows, label } = m
   const [showPrices, setShowPrices] = useState(false)
   const immutable = !!x.paperIds
-  const account = t === accountTable,
+  const contact = t === 'cariler',
+    account = t === accountTable,
     item = t === itemTable
   const expense = rows('expenses').find((r) => r.sourceTable === t && r.source === x.id)
+  const editHref = !immutable && !expense ? demoUrl(t + '/edit/' + x.id) : undefined
+  const other: MenuItem[] = []
+  if (contact && editHref) other.push({ label: 'Düzenle', icon: 'pencil', href: editHref })
+  if (!immutable && t !== 'contact-moves')
+    other.push({ label: 'Çoğalt', icon: 'copy', action: () => go(t + '/new', duplicate(t, x, m)) })
+  if (contact)
+    other.push(
+      { label: 'Yeni mahsup', icon: 'plus', href: '/contact-moves/new?party=' + x.id, divider: true },
+      { label: 'Yeni virman', icon: 'plus', href: '/contact-moves/virman?party=' + x.id },
+    )
+  if (contact || x.party)
+    other.push({
+      label: 'Cari ekstresi',
+      icon: 'book-open',
+      href: '/reports/contact-statement?party=' + (contact ? x.id : x.party),
+    })
+  if (contact) other.push({ label: 'Döviz bakiyeleri', icon: 'coins', href: '/reports/fx-balances' })
+  if (item) other.push({ label: 'Son fiyatlar', icon: 'history', action: () => setShowPrices(true) })
+  if (!immutable)
+    other.push({
+      label: 'Sil',
+      icon: 'trash-2',
+      danger: true,
+      divider: other.length > 0,
+      action: () => remove(t, [x], true),
+    })
+  function createInvoice() {
+    if (contact) return go('sales-invoices/new', { party: x.id })
+    go('sales-invoices/new', {
+      lines: [
+        {
+          item: x.id,
+          description: x.name,
+          qty: 1,
+          unit: x.unit,
+          price: x.price,
+          tax: x.tax,
+          discount: 0,
+        },
+      ],
+    })
+  }
   const tools = (
     <>
+      {(contact || account) && (
+        <Button
+          variant="primary"
+          icon="plus"
+          onClick={() => go('receipts/new', contact ? { party: x.id } : { bank: x.id })}
+        >
+          {single('receipts')}
+        </Button>
+      )}
+      {(contact || item) && (
+        <Button variant={item ? 'primary' : 'default'} icon="plus" onClick={createInvoice}>
+          {single('sales-invoices')}
+        </Button>
+      )}
+      {item && x.kind !== 'service' && (
+        <LinkButton icon="list" href={'/reports/stock-ledger?item=' + x.id}>
+          Stok hareketleri
+        </LinkButton>
+      )}
       {t === 'sales-invoices' && books.open(t, x) > 0 && (
         <Button
           variant="primary"
@@ -248,21 +312,12 @@ export default function RecordDetail({ table: t, row: x }: Props) {
           Tahsil et
         </Button>
       )}
-      {!immutable && !expense && (
-        <LinkButton icon="pencil" href={demoUrl(t + '/edit/' + x.id)}>
+      {!contact && editHref && (
+        <LinkButton icon="pencil" href={editHref}>
           Düzenle
         </LinkButton>
       )}
-      {!immutable && t !== 'contact-moves' && (
-        <Button icon="copy" onClick={() => go(t + '/new', duplicate(t, x, m))}>
-          Çoğalt
-        </Button>
-      )}
-      {!immutable && (
-        <Button icon="trash-2" variant="danger" onClick={() => remove(t, [x], true)}>
-          Sil
-        </Button>
-      )}
+      {!!other.length && <Dropdown label="Diğer işlemler" items={other} />}
     </>
   )
   const footer = rows(t.replace(/s$/, '') + '-footers')
@@ -270,7 +325,7 @@ export default function RecordDetail({ table: t, row: x }: Props) {
     <>
       <PageHeader title={x.name || x.ref || single(t)} actions={tools} />
       {showPrices && <PriceDialog row={x} close={() => setShowPrices(false)} />}
-      {t === 'cariler' ? (
+      {contact ? (
         <Contact row={x} />
       ) : (
         <>
@@ -292,55 +347,15 @@ export default function RecordDetail({ table: t, row: x }: Props) {
                 ))}
             </Card>
           )}
-          <Stack variant="actions" className="mb">
-            {item && x.kind !== 'service' && (
-              <LinkButton icon="list" href={'/reports/stock-ledger?item=' + x.id}>
-                Stok hareketleri
-              </LinkButton>
-            )}
-            {item && (
-              <Button icon="history" onClick={() => setShowPrices(true)}>
-                Son fiyatlar
-              </Button>
-            )}
-            {x.paperIds?.map((k) => (
-              <LinkButton key={k} href={demoUrl(pathFor('papers', k))} icon="receipt-text">
-                {label('papers', k)}
-              </LinkButton>
-            ))}
-            {x.party && (
-              <LinkButton href={'/reports/contact-statement?party=' + x.party} icon="book-open">
-                Cari ekstresi
-              </LinkButton>
-            )}
-            {account && (
-              <Button icon="plus" onClick={() => go('receipts/new', { bank: x.id })}>
-                {single('receipts')}
-              </Button>
-            )}
-            {item && (
-              <Button
-                icon="plus"
-                onClick={() =>
-                  go('sales-invoices/new', {
-                    lines: [
-                      {
-                        item: x.id,
-                        description: x.name,
-                        qty: 1,
-                        unit: x.unit,
-                        price: x.price,
-                        tax: x.tax,
-                        discount: 0,
-                      },
-                    ],
-                  })
-                }
-              >
-                {single('sales-invoices')}
-              </Button>
-            )}
-          </Stack>
+          {!!x.paperIds?.length && (
+            <Stack variant="actions" className="mb">
+              {x.paperIds.map((k) => (
+                <LinkButton key={k} href={demoUrl(pathFor('papers', k))} icon="receipt-text">
+                  {label('papers', k)}
+                </LinkButton>
+              ))}
+            </Stack>
+          )}
           <Lines table={t} row={x} />
           {account ? <Activity row={x} /> : <Links table={t} row={x} />}
           {footer.length > 0 && (

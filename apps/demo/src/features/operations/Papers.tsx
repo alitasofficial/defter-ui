@@ -17,12 +17,15 @@ import {
   StatCard,
   Table,
   Tabs,
-  Textarea,
+  Alert,
+  DateInput,
+  AutoGrowTextarea,
   type Column,
 } from '@defter/ui'
 import { useState } from 'react'
 import DemoLink from '../../app/DemoLink'
-import { useDemo, useTableView } from '../../app/Demo'
+import { useDateDraft } from '../../app/useDateDraft'
+import { useDemo, useListTab, useTableView } from '../../app/Demo'
 import { paperReports } from '../../domain/modules.json'
 import * as paper from '../../domain/papers'
 import { amountSum, norm, today, uid, validDate } from '../../domain/values'
@@ -31,10 +34,10 @@ import type { Fields, PaperEvent, Row } from '../../domain/types'
 const t = 'papers'
 const reportItems = Object.entries(paperReports).map(([k, label]) => ({ label, href: demoUrl(k) }))
 const summary = [
-  ['Portföyde', 'held', 'paper-portfolio'],
-  ['Bankada tahsilde', 'bank', 'paper-portfolio'],
-  ['Ödeme bekliyor', 'sent', 'paper-calendar'],
-  ['Vadesi geçen', 'late', 'paper-overdue'],
+  ['Portföyde', 'held'],
+  ['Bankada tahsilde', 'bank'],
+  ['Ödeme bekliyor', 'sent'],
+  ['Vadesi geçen', 'late'],
 ]
 const steps = (x: Row) => (paper.actions as Record<string, string[]>)[x.status || ''] || []
 function Status({ x }: { x: Row }) {
@@ -52,7 +55,7 @@ function Status({ x }: { x: Row }) {
 }
 function List() {
   const { rows, label, money, fmt } = useDemo()
-  const [tab, setTab] = useState('all')
+  const [tab, setTab] = useListTab(t)
   const saved = useTableView(t, tab)
   const all = rows(t)
   const data = all
@@ -173,17 +176,16 @@ function List() {
           }
         />
       )}
-      above={() => (
+      above={(filtered) => (
         <>
           <Grid variant="stats">
-            {summary.map(([text, state, report]) => (
+            {summary.map(([text, state]) => (
               <StatCard
                 key={state}
                 label={text}
-                href={demoUrl(report)}
                 value={money(
                   amountSum(
-                    all.filter((x) => match(x, state)),
+                    filtered.filter((x) => match(x, state)),
                     (x) => x.amount,
                   ),
                 )}
@@ -212,6 +214,8 @@ function List() {
 type FormProps = { x: Row; close: () => void }
 function Edit({ x, close }: FormProps) {
   const { rows, locked, change, toast } = useDemo()
+  const [error, setError] = useState('')
+  const due = useDateDraft(x.due)
   const check = x.kind === 'Çek'
   return (
     <Modal
@@ -220,7 +224,7 @@ function Edit({ x, close }: FormProps) {
       onClose={close}
       footer={
         <>
-          <Button onClick={close}>Vazgeç</Button>
+          <Button onClick={close}>İptal</Button>
           <Button type="submit" form="edit-paper" variant="primary">
             Güncelle
           </Button>
@@ -229,12 +233,14 @@ function Edit({ x, close }: FormProps) {
     >
       <Form
         id="edit-paper"
+        onChange={() => setError('')}
         onSubmit={(e) => {
           e.preventDefault()
-          if (locked(t, x)) return toast('Bu dönem kilitli.')
+          if (locked(t, x)) return setError('Bu dönem kilitli.')
           const fields = Object.fromEntries(
             Array.from(new FormData(e.currentTarget), ([k, v]) => [k, String(v).trim()]),
           ) as Fields
+          fields.due = due.iso
           if (
             !fields.ref ||
             !fields.issuer ||
@@ -243,7 +249,7 @@ function Edit({ x, close }: FormProps) {
             fields.due < x.date! ||
             rows(t).some((r) => r.id !== x.id && norm(r.ref) === norm(fields.ref))
           )
-            return toast('Belge no, vade ve zorunlu alanları kontrol edin.')
+            return setError('Belge no, vade ve zorunlu alanları kontrol edin.')
           change(
             (c) => {
               Object.assign(
@@ -260,13 +266,12 @@ function Edit({ x, close }: FormProps) {
       >
         <Grid variant="fields">
           <Input name="ref" label="Belge no" fieldWidth="small" defaultValue={x.ref} required />
-          <Input
+          <DateInput
             name="due"
             label="Vade tarihi"
             fieldWidth="small"
-            type="date"
+            {...due.input}
             min={x.date}
-            defaultValue={x.due}
             required
           />
           <Input name="issuer" label="Keşideci" defaultValue={x.issuer} required />
@@ -283,9 +288,10 @@ function Edit({ x, close }: FormProps) {
             </>
           )}
           <Input name="issuePlace" label="Keşide yeri" defaultValue={String(x.issuePlace || '')} />
-          <Input name="description" label="Açıklama" defaultValue={x.description} />
-          <Textarea label="İç not" name="internalNote" defaultValue={x.internalNote} />
+          <AutoGrowTextarea full name="description" label="Açıklama" defaultValue={x.description} />
+          <AutoGrowTextarea full label="İç not" name="internalNote" defaultValue={x.internalNote} />
         </Grid>
+        {error && <Alert tone="danger">{error}</Alert>}
       </Form>
       <p className="hint">Tutarı veya cariyi değiştirmek için belgeyi iptal edip yenisini oluşturun.</p>
     </Modal>
@@ -295,6 +301,8 @@ function Edit({ x, close }: FormProps) {
 function Transition({ x, next, close }: FormProps & { next: string }) {
   const { change, get, company, money, choices, label, toast, nextRef } = useDemo()
   const prev: PaperEvent = paper.last(x)
+  const dateDraft = useDateDraft(prev.date > today() ? prev.date : today())
+  const [error, setError] = useState('')
   const endorsed = prev.status === 'endorsed'
   const cash = next === 'paid' && !endorsed
   const needsAccount = cash || next === 'bank'
@@ -307,11 +315,13 @@ function Transition({ x, next, close }: FormProps & { next: string }) {
   }
   const options = choices(accountTable, 'Hesap seçin…', (b) => next !== 'bank' || b.type === 'Banka')
   function save(fields: Fields) {
-    const { date, bank, note } = fields
-    if (!validDate(date) || date < prev.date) return toast('İşlem tarihi son hareketten önce olamaz.')
-    if (company.settings.lock && date <= company.settings.lock) return toast('Bu dönem kilitli.')
-    if (needsAccount && !options.some(([k]) => k && k === bank)) return toast('Geçerli bir hesap seçin.')
-    if (!steps(x).includes(next)) return toast('Belgenin durumu değişmiş.')
+    const { bank, note } = fields
+    const date = dateDraft.iso
+    if (!validDate(date) || date < prev.date) return setError('İşlem tarihi son hareketten önce olamaz.')
+    if (company.settings.lock && date <= company.settings.lock) return setError('Bu dönem kilitli.')
+    if (needsAccount && !options.some(([k]) => k && k === bank))
+      return setError('Geçerli bir hesap seçin.')
+    if (!steps(x).includes(next)) return setError('Belgenin durumu değişmiş.')
     change(
       (c) => {
         const info: Partial<PaperEvent> = { note: note.trim(), reversals: [] }
@@ -356,13 +366,19 @@ function Transition({ x, next, close }: FormProps & { next: string }) {
       onClose={close}
       footer={
         <>
-          <Button onClick={close}>Vazgeç</Button>
+          <Button onClick={close}>İptal</Button>
           <Button type="submit" form="paper-step" variant={reversals.length ? 'danger' : 'primary'}>
             {text}
           </Button>
         </>
       }
     >
+      <p>
+        <strong>
+          {paper.status(x)} → {paper.status(x, next)}
+        </strong>{' '}
+        · {money(x.amount)}
+      </p>
       {reversals.length ? (
         reversals.map(([key, tx]) => (
           <p key={key}>
@@ -386,19 +402,19 @@ function Transition({ x, next, close }: FormProps & { next: string }) {
       <Form
         layout="fields"
         id="paper-step"
+        onChange={() => setError('')}
         onSubmit={(e) => {
           e.preventDefault()
           save(Object.fromEntries(new FormData(e.currentTarget)) as Fields)
         }}
       >
-        <Input
+        <DateInput
           label="İşlem tarihi"
           fieldWidth="small"
-          type="date"
+          {...dateDraft.input}
           name="date"
           required
           min={prev.date}
-          defaultValue={prev.date > today() ? prev.date : today()}
         />
         {needsAccount && (
           <Select
@@ -409,8 +425,9 @@ function Transition({ x, next, close }: FormProps & { next: string }) {
             defaultValue={prev.bank}
           />
         )}
-        <Textarea name="note" label="Not" />
+        <AutoGrowTextarea full name="note" label="Not" />
       </Form>
+      {error && <Alert tone="danger">{error}</Alert>}
     </Modal>
   )
 }
@@ -451,31 +468,40 @@ function Detail({ x }: { x: Row }) {
     ]
   })
   const close = () => setDialog('')
+  const [primary, ...others] = steps(x)
+  const secondary = others.filter((step) => step !== 'endorsed')
   return (
     <>
       <PageHeader
         title={x.ref}
         actions={
           <>
-            {steps(x).map((s, i) => (
-              <Button
-                key={s}
-                variant={!i ? 'primary' : s === 'bounced' ? 'danger' : 'default'}
-                onClick={() =>
-                  s === 'endorsed'
-                    ? go('papers/out', { paperMode: 'endorse', ciroId: x.id })
-                    : setDialog(s)
-                }
-              >
-                {paper.caption(x, s)}
+            {primary && (
+              <Button variant="primary" onClick={() => setDialog(primary)}>
+                {paper.caption(x, primary)}
               </Button>
-            ))}
+            )}
+            {others.includes('endorsed') && (
+              <Button onClick={() => go('papers/out', { paperMode: 'endorse', ciroId: x.id })}>
+                {paper.caption(x, 'endorsed')}
+              </Button>
+            )}
             <Button
               icon="pencil"
               onClick={() => (locked(t, x) ? toast('Bu dönem kilitli.') : setDialog('edit'))}
             >
               Düzenle
             </Button>
+            {!!secondary.length && (
+              <Dropdown
+                label="Diğer işlemler"
+                items={secondary.map((step) => ({
+                  label: paper.caption(x, step),
+                  action: () => setDialog(step),
+                  danger: ['bounced', 'returned', 'cancelled'].includes(step),
+                }))}
+              />
+            )}
           </>
         }
       />

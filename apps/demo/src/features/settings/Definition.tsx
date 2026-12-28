@@ -13,16 +13,24 @@ import {
   Checkbox,
   Form,
   Grid,
+  Alert,
+  AutoGrowTextarea,
+  DateInput,
+  DecimalInput,
+  MoneyInput,
+  PercentageInput,
+  QuantityInput,
+  Stack,
   Input,
   LinkButton,
   PageHeader,
   Select,
-  Textarea,
 } from '@defter/ui'
-import { type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useDateDraft } from '../../app/useDateDraft'
 import { useDemo } from '../../app/Demo'
 import { settingsRecords, formKeys } from '../../domain/modules.json'
-import { norm, today, uid } from '../../domain/values'
+import { decimal, inputNumber, norm, today, uid } from '../../domain/values'
 import type { Fields, Row } from '../../domain/types'
 
 const compactFields = new Set([
@@ -103,7 +111,8 @@ function Extras({ t, x }: { t: string; x: Partial<Row> }) {
       )
     else if (/Otomatik|Gizle|Göster|Etkin|Yazdır/.test(label))
       nodes.push(<Checkbox key={i} label={label} name={name} defaultChecked={!!x[name]} />)
-    else if (['Açıklama', 'Seçenekler'].includes(label)) nodes.push(<Textarea key={i} {...props} />)
+    else if (['Açıklama', 'Seçenekler'].includes(label))
+      nodes.push(<AutoGrowTextarea fieldWidth="medium" key={i} {...props} />)
     else
       nodes.push(<Input key={i} {...props} fieldWidth={compactFields.has(label) ? 'small' : 'medium'} />)
   }
@@ -114,6 +123,8 @@ export default function Definition() {
   const {
     route: { key: t, id },
     change,
+    markDirty,
+    markSaved,
     go,
     toast,
     choices,
@@ -133,10 +144,16 @@ export default function Definition() {
   const initial = t.includes('starting-balance')
   const target = initial || t === 'inventory-unit-cost-form' || t === 'investment-market-price-form'
   const dest = target ? targetTable(t) : ''
+  const date = useDateDraft(x.date || (t === 'forecast-form' ? '' : today()))
+  const [amount, setAmount] = useState(inputNumber(x.amount))
+  const [rate, setRate] = useState(inputNumber(x.rate))
+  const [problem, setProblem] = useState('')
+  const quantity = initial && dest === itemTable
+  const precision = quantity || (target && !initial) ? 6 : 2
   function copy() {
     if (!recurring) return
     const source = get(recurring, x.source)
-    if (!source) return toast('Kaynak belge bulunamadı.')
+    if (!source) return setProblem('Kaynak belge bulunamadı.')
     const copy: Partial<Row> = { ...source, date: x.date, ref: nextRef(recurring) }
     delete copy.id
     delete copy.invoice
@@ -145,12 +162,15 @@ export default function Definition() {
   }
   function save(fields: Fields) {
     const r: Row = { ...fields, id: x.id || '', form: t }
-    if (fields.amount != null) r.amount = Number(fields.amount)
-    if (fields.rate != null) r.rate = Number(fields.rate)
+    if (fields.date != null) r.date = date.iso
+    if (fields.amount != null) r.amount = decimal(amount, precision, initial || !target)
+    if (fields.rate != null) r.rate = decimal(rate, t === 'tax-code-form' ? 4 : 6)
+    if ((r.amount != null && !Number.isFinite(r.amount)) || (r.rate != null && !Number.isFinite(r.rate)))
+      return setProblem('Tutarı ve oranı kontrol edin.')
     if (fields.target) {
       r.name = label(dest, fields.target)
       if (initial && rows(parent).some((a) => a.target === r.target && a.id !== r.id))
-        return toast('Bu kartın bir açılış tanımı var. Mevcut satırı düzenleyin.')
+        return setProblem('Bu kartın bir açılış tanımı var. Mevcut satırı düzenleyin.')
     }
     if (
       !r.name?.trim() ||
@@ -158,9 +178,9 @@ export default function Definition() {
         (a) => a.id !== r.id && norm(a.name) === norm(r.name) && a.date === r.date && a.form === t,
       )
     )
-      return toast('Geçerli ve benzersiz bir tanım girin.')
+      return setProblem('Geçerli ve benzersiz bir tanım girin.')
     const error = validate(parent, r)
-    if (error) return toast(error)
+    if (error) return setProblem(error)
     change(
       (c) => {
         const list = (c.tables[parent] ??= [])
@@ -174,185 +194,205 @@ export default function Definition() {
       title(t) + ' kaydedildi',
       parent,
     )
+    markSaved()
     go(parent)
     toast('Tanım kaydedildi.')
   }
   return (
     <>
-      <PageHeader title={title(t)} />
+      <PageHeader
+        title={title(t)}
+        actions={
+          <LinkButton href={demoUrl(parent)} icon="arrow-left">
+            Geri
+          </LinkButton>
+        }
+      />
       <Form
+        onChange={() => {
+          markDirty()
+          setProblem('')
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           save(Object.fromEntries(new FormData(e.currentTarget)) as Fields)
         }}
       >
-        <Card
-          title={recurring ? 'Şablon bilgileri' : initial ? 'Açılış bilgileri' : 'Tanım bilgileri'}
-          footer={
-            <>
-              <Button variant="primary" type="submit">
-                Kaydet
-              </Button>
-              <LinkButton href={demoUrl(parent)}>Vazgeç</LinkButton>
-              {x.id && recurring && (
-                <Button icon="copy" onClick={copy}>
-                  Belgeye aktar
-                </Button>
-              )}
-            </>
-          }
-        >
-          <Grid variant="wrap">
-            {recurring ? (
-              <>
-                <Input
-                  label="Şablon adı"
-                  fieldWidth="medium"
-                  name="name"
-                  required
-                  defaultValue={x.name}
-                />
-                <Select
-                  label="Örnek belge"
-                  fieldWidth="medium"
-                  name="source"
-                  options={choices(recurring, 'Seçin…', (r) => !r.paperIds)}
-                  required
-                  defaultValue={x.source}
-                />
-                <Input
-                  label="Sonraki tarih"
-                  fieldWidth="small"
-                  type="date"
-                  name="date"
-                  required
-                  defaultValue={x.date || today()}
-                />
-                <Select
-                  label="Sıklık"
-                  fieldWidth="small"
-                  name="cycle"
-                  options={['Aylık', 'Haftalık', 'Yıllık']}
-                  defaultValue={String(x.cycle || 'Aylık')}
-                />
-              </>
-            ) : target ? (
-              <>
-                {dest ? (
-                  <Select
-                    label={single(dest)}
-                    fieldWidth="medium"
-                    name="target"
-                    required
-                    defaultValue={String(x.target || '')}
-                    options={choices(dest)}
-                  />
-                ) : (
-                  <Input name="name" label="Hesap" fieldWidth="medium" required defaultValue={x.name} />
-                )}
-                <Input
-                  name="amount"
-                  fieldWidth="small"
-                  label={initial ? (dest === itemTable ? 'Miktar' : 'Açılış tutarı') : 'Birim fiyatı'}
-                  type="number"
-                  required
-                  step="any"
-                  defaultValue={x.amount}
-                />
-                {!initial && (
+        <Grid variant="wrap">
+          <Card
+            title={recurring ? 'Şablon bilgileri' : initial ? 'Açılış bilgileri' : 'Tanım bilgileri'}
+          >
+            <Stack>
+              {recurring ? (
+                <>
                   <Input
-                    label="Tarih"
+                    label="Şablon adı"
+                    fieldWidth="medium"
+                    name="name"
+                    required
+                    defaultValue={x.name}
+                  />
+                  <Select
+                    label="Örnek belge"
+                    fieldWidth="medium"
+                    name="source"
+                    options={choices(recurring, 'Seçin…', (r) => !r.paperIds)}
+                    required
+                    defaultValue={x.source}
+                  />
+                  <DateInput
+                    label="Sonraki tarih"
                     fieldWidth="small"
-                    type="date"
                     name="date"
                     required
-                    defaultValue={x.date || today()}
+                    {...date.input}
                   />
-                )}
-              </>
-            ) : (
-              <>
-                <Input
-                  label={t === 'forecast-form' ? 'Hedef adı' : 'Ad'}
-                  fieldWidth={t === 'exchange-rate-form' ? 'small' : 'medium'}
-                  name="name"
-                  required
-                  defaultValue={x.name}
-                />
-                {t === 'tax-code-form' && (
-                  <Input
-                    label="Vergi oranı (%)"
-                    fieldWidth="small"
-                    name="rate"
-                    type="number"
-                    min={0}
-                    max={100}
-                    step="any"
-                    required
-                    defaultValue={x.rate}
-                  />
-                )}
-                {t === 'forecast-form' && (
-                  <>
-                    <Input
-                      label="Dönem"
-                      fieldWidth="small"
-                      type="date"
-                      name="date"
-                      required
-                      defaultValue={x.date}
-                    />
-                    <Input
-                      label="Hedef kâr"
-                      fieldWidth="small"
-                      type="number"
-                      name="amount"
-                      step="any"
-                      required
-                      defaultValue={x.amount}
-                    />
-                  </>
-                )}
-                {t.endsWith('-footer-form') && (
-                  <Textarea label="Altbilgi" name="description" required defaultValue={x.description} />
-                )}
-                {t === 'exchange-rate-form' && (
-                  <>
-                    <Input
-                      label="Kur"
-                      fieldWidth="small"
-                      name="rate"
-                      type="number"
-                      required
-                      step="any"
-                      min="0.000001"
-                      defaultValue={x.rate}
-                    />
-                    <Input
-                      label="Tarih"
-                      fieldWidth="small"
-                      type="date"
-                      name="date"
-                      required
-                      defaultValue={x.date || today()}
-                    />
-                  </>
-                )}
-                {['payment-rule-form', 'receipt-rule-form'].includes(t) && (
                   <Select
-                    label="Cari"
-                    fieldWidth="medium"
-                    name="party"
-                    options={choices('cariler')}
-                    required
-                    defaultValue={x.party}
+                    label="Sıklık"
+                    fieldWidth="small"
+                    name="cycle"
+                    options={['Aylık', 'Haftalık', 'Yıllık']}
+                    defaultValue={String(x.cycle || 'Aylık')}
                   />
-                )}
-                <Extras t={t} x={x} />
-              </>
-            )}
-          </Grid>
-        </Card>
+                </>
+              ) : target ? (
+                <>
+                  {dest ? (
+                    <Select
+                      label={single(dest)}
+                      fieldWidth="medium"
+                      name="target"
+                      required
+                      defaultValue={String(x.target || '')}
+                      options={choices(dest)}
+                    />
+                  ) : (
+                    <Input
+                      name="name"
+                      label="Hesap"
+                      fieldWidth="medium"
+                      required
+                      defaultValue={x.name}
+                    />
+                  )}
+                  {quantity ? (
+                    <QuantityInput
+                      label="Miktar"
+                      name="amount"
+                      fieldWidth="small"
+                      value={amount}
+                      onChange={setAmount}
+                      required
+                    />
+                  ) : (
+                    <MoneyInput
+                      label={initial ? 'Açılış tutarı' : 'Birim fiyatı'}
+                      name="amount"
+                      fieldWidth="small"
+                      value={amount}
+                      onChange={setAmount}
+                      precision={precision}
+                      min={initial ? -1e12 : 0}
+                      max={1e12}
+                      required
+                    />
+                  )}
+                  {!initial && (
+                    <DateInput label="Tarih" fieldWidth="small" name="date" required {...date.input} />
+                  )}
+                </>
+              ) : (
+                <>
+                  <Input
+                    label={t === 'forecast-form' ? 'Hedef adı' : 'Ad'}
+                    fieldWidth={t === 'exchange-rate-form' ? 'small' : 'medium'}
+                    name="name"
+                    required
+                    defaultValue={x.name}
+                  />
+                  {t === 'tax-code-form' && (
+                    <PercentageInput
+                      label="Vergi oranı (%)"
+                      name="rate"
+                      fieldWidth="small"
+                      required
+                      min={0}
+                      max={100}
+                      precision={4}
+                      value={rate}
+                      onChange={setRate}
+                    />
+                  )}
+                  {t === 'forecast-form' && (
+                    <>
+                      <DateInput label="Dönem" fieldWidth="small" name="date" required {...date.input} />
+                      <MoneyInput
+                        label="Hedef kâr"
+                        name="amount"
+                        fieldWidth="small"
+                        required
+                        min={-1e12}
+                        max={1e12}
+                        value={amount}
+                        onChange={setAmount}
+                      />
+                    </>
+                  )}
+                  {t.endsWith('-footer-form') && (
+                    <AutoGrowTextarea
+                      fieldWidth="medium"
+                      label="Altbilgi"
+                      name="description"
+                      required
+                      defaultValue={x.description}
+                    />
+                  )}
+                  {t === 'exchange-rate-form' && (
+                    <>
+                      <DecimalInput
+                        label="Kur"
+                        name="rate"
+                        fieldWidth="small"
+                        required
+                        precision={6}
+                        min={0.000001}
+                        max={1e12}
+                        value={rate}
+                        onChange={setRate}
+                      />
+                      <DateInput label="Tarih" fieldWidth="small" name="date" required {...date.input} />
+                    </>
+                  )}
+                  {['payment-rule-form', 'receipt-rule-form'].includes(t) && (
+                    <Select
+                      label="Cari"
+                      fieldWidth="medium"
+                      name="party"
+                      options={choices('cariler')}
+                      required
+                      defaultValue={x.party}
+                    />
+                  )}
+                  <Extras t={t} x={x} />
+                </>
+              )}
+            </Stack>
+          </Card>
+        </Grid>
+        {problem && <Alert tone="danger">{problem}</Alert>}
+        <Stack variant="actions">
+          <Button variant="primary" icon="check" type="submit">
+            Kaydet
+          </Button>
+          {x.id && recurring && (
+            <Button icon="copy" onClick={copy}>
+              Belgeye aktar
+            </Button>
+          )}
+          <LinkButton href={demoUrl(parent)} variant="ghost">
+            İptal
+          </LinkButton>
+        </Stack>
       </Form>
       <p className="hint">
         {recurring

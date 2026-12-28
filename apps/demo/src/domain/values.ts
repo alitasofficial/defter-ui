@@ -79,6 +79,11 @@ export function formatters(c: Company) {
     return numbers === '1,234.56' ? a.replace(/[,.]/g, (c) => (c === ',' ? '.' : ',')) : a
   }
   const money = (n = 0) => num(n) + ' ' + symbol
+  // Unit prices may have sub-kuruş precision even when the posted line total does not.
+  const unitPrice = (n = 0, currency = 'TRY') => {
+    const digits = Math.min(6, Math.max(2, String(n).split('.')[1]?.length ?? 0))
+    return num(n, digits) + ' ' + (currency === 'TRY' ? symbol : currency)
+  }
   const balance = (n: number) => money(Math.abs(n)) + (n > 0 ? ' alacak' : n < 0 ? ' borç' : '')
   const quantities = <T>(
     data: T[],
@@ -98,5 +103,5 @@ export function formatters(c: Company) {
       })
       .join('\n')
   }
-  return { fmt, num, money, balance, quantities }
+  return { fmt, num, money, unitPrice, balance, quantities }
 }

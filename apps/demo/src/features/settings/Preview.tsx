@@ -1,6 +1,11 @@
 import { accountTable, demoUrl, pathFor, reportGroups, standard, title } from '../../domain/navigation'
 import {
+  Alert,
   Badge,
+  AmountText,
+  DecimalInput,
+  DateInput,
+  MoneyInput,
   Button,
   Card,
   Checkbox,
@@ -18,15 +23,16 @@ import {
 } from '@defter/ui'
 import { useState } from 'react'
 import DemoLink from '../../app/DemoLink'
+import { useDateDraft } from '../../app/useDateDraft'
 import { useDemo } from '../../app/Demo'
-import { amountSum, norm, today, uid } from '../../domain/values'
+import { amountSum, decimal, norm, today, uid } from '../../domain/values'
 import type { Fields } from '../../domain/types'
 import { receiptForInvoice } from '../records/actions'
 
 function Bank() {
   const m = useDemo()
   const { rows, choices, label, books, go, fmt, money } = m
-  const [bank, setBank] = useState(rows(accountTable)[0]?.id || '')
+  const [bank, setBank] = useState('')
   const invoice = 'sales-invoices'
   const moves = rows(invoice)
     .filter((r) => books.open(invoice, r) > 0)
@@ -68,9 +74,9 @@ function Bank() {
             empty={<EmptyState title="Eşleşen açık fatura yok" />}
           />
         </Card>
-      ) : (
+      ) : rows(accountTable).length ? null : (
         <EmptyState
-          title="Önce bir hesap seçin"
+          title="Henüz bir hesap yok"
           action={<LinkButton href={demoUrl(accountTable + '/new')}>Yeni hesap</LinkButton>}
         />
       )}
@@ -140,7 +146,9 @@ function Portal() {
 }
 const rates: Record<string, number> = { USD: 40, EUR: 45, GBP: 50 }
 function Fx() {
-  const { rows, go, money, put, toast } = useDemo()
+  const { rows, go, money, put, toast, markDirty, markSaved } = useDemo()
+  const date = useDateDraft(today())
+  const [error, setError] = useState('')
   const [symbol, setSymbol] = useState('USD')
   const [rate, setRate] = useState('40')
   const [qty, setQty] = useState('100')
@@ -149,76 +157,93 @@ function Fx() {
     <>
       <p className="hint">Kurlar örnektir. Canlı fiyat alınmaz.</p>
       <Form
+        onChange={() => {
+          markDirty()
+          setError('')
+        }}
         onSubmit={(e) => {
           e.preventDefault()
-          const date = String(new FormData(e.currentTarget).get('date'))
-          if (rows(t).some((x) => x.name === symbol && x.date === date))
-            return toast('Bu tarih ve para birimi için kur zaten var.')
-          if (put(t, { id: '', name: symbol, date, rate: Number(rate), form: 'exchange-rate-form' }))
+          if (rows(t).some((x) => x.name === symbol && x.date === date.iso))
+            return setError('Bu tarih ve para birimi için kur zaten var.')
+          if (
+            put(t, {
+              id: '',
+              name: symbol,
+              date: date.iso,
+              rate: decimal(rate, 6),
+              form: 'exchange-rate-form',
+            })
+          ) {
+            markSaved()
             go(t)
+            toast('Kur kaydedildi.')
+          }
         }}
       >
-        <Card
-          title="Kur bilgileri"
-          footer={
-            <>
-              <Button variant="primary" type="submit">
-                Kuru kaydet
-              </Button>
-              <LinkButton href={demoUrl(t)}>Kayıtlı kurlar</LinkButton>
-            </>
-          }
-        >
-          <Grid variant="wrap">
-            <Select
-              label="Döviz"
-              fieldWidth="small"
-              value={symbol}
-              options={Object.keys(rates)}
-              onChange={(e) => {
-                setSymbol(e.target.value)
-                setRate(String(rates[e.target.value]))
-              }}
-            />
-            <Input
-              label="Tarih"
-              fieldWidth="small"
-              type="date"
-              name="date"
-              defaultValue={today()}
-              required
-            />
-            <Input
-              label="Örnek TL kuru"
-              fieldWidth="small"
-              type="number"
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-              required
-              min="0.000001"
-              step="any"
-            />
-            <Input
-              label="Döviz tutarı"
-              fieldWidth="small"
-              type="number"
-              value={qty}
-              onChange={(e) => setQty(e.target.value)}
-              required
-              min={0}
-              step="0.01"
-            />
-          </Grid>
-        </Card>
+        <Grid variant="wrap">
+          <Card title="Kur bilgileri">
+            <Stack>
+              <Grid variant="wrap">
+                <Select
+                  label="Döviz"
+                  fieldWidth="small"
+                  value={symbol}
+                  options={Object.keys(rates)}
+                  onChange={(e) => {
+                    setSymbol(e.target.value)
+                    setRate(String(rates[e.target.value]))
+                  }}
+                />
+                <DateInput label="Tarih" fieldWidth="small" name="date" {...date.input} required />
+              </Grid>
+              <Grid variant="wrap">
+                <DecimalInput
+                  label="Örnek TL kuru"
+                  fieldWidth="small"
+                  precision={6}
+                  value={rate}
+                  onChange={setRate}
+                  required
+                  min={0.000001}
+                  max={1e12}
+                />
+                <MoneyInput
+                  label="Döviz tutarı"
+                  fieldWidth="small"
+                  value={qty}
+                  currency={symbol}
+                  onChange={setQty}
+                  required
+                  min={0}
+                  max={1e12}
+                />
+              </Grid>
+              <output>
+                TL karşılığı:{' '}
+                <strong>
+                  <AmountText value={decimal(rate, 6) * decimal(qty)} format={money} />
+                </strong>
+              </output>
+            </Stack>
+          </Card>
+        </Grid>
+        {error && <Alert tone="danger">{error}</Alert>}
+        <Stack variant="actions">
+          <Button variant="primary" icon="check" type="submit">
+            Kuru kaydet
+          </Button>
+          <LinkButton href={demoUrl(t)}>Kayıtlı kurlar</LinkButton>
+          <LinkButton variant="ghost" href="/settings">
+            İptal
+          </LinkButton>
+        </Stack>
       </Form>
-      <Card title="TL karşılığı">
-        <output>{money(Number(rate) * Number(qty))}</output>
-      </Card>
     </>
   )
 }
 function Shortcuts({ pass }: { pass: boolean }) {
-  const { rows, change, toast, remove } = useDemo()
+  const { rows, change, toast, remove, markDirty, markSaved } = useDemo()
+  const [error, setError] = useState('')
   const t = pass ? 'sample-passes' : 'shortcuts'
   const list = rows(t)
   const links = [...standard, ...Object.values(reportGroups).flat()]
@@ -230,39 +255,48 @@ function Shortcuts({ pass }: { pass: boolean }) {
           : 'Kısayollarınızı üstteki aramadan açabilirsiniz. Harici betik çalıştırılmaz.'}
       </p>
       <Form
+        onChange={() => {
+          markDirty()
+          setError('')
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           const fields = Object.fromEntries(new FormData(e.currentTarget)) as Fields
           const name = fields.name.trim()
           if (!name || list.some((x) => norm(x.name) === norm(name)))
-            return toast('Geçerli ve benzersiz bir ad girin.')
+            return setError('Geçerli ve benzersiz bir ad girin.')
           change((c) => {
             ;(c.tables[t] ??= []).unshift({ ...fields, name, id: uid() })
           }, name + ' eklendi')
           e.currentTarget.reset()
+          markSaved()
+          toast(name + ' eklendi.')
         }}
       >
-        <Card
-          title={pass ? 'Yeni deneme etiketi' : 'Yeni kısayol'}
-          footer={
-            <Button type="submit" variant="primary">
-              {pass ? 'Deneme etiketi oluştur' : 'Kısayol ekle'}
-            </Button>
-          }
-        >
-          <Grid variant="wrap">
-            <Input label="Ad" fieldWidth="medium" name="name" required />
-            {!pass && (
-              <Select
-                label="Hedef sayfa"
-                fieldWidth="medium"
-                name="path"
-                defaultValue="sales-invoices"
-                options={links.map((k) => [k, title(k)])}
-              />
-            )}
-          </Grid>
-        </Card>
+        <Grid variant="wrap">
+          <Card title={pass ? 'Yeni deneme etiketi' : 'Yeni kısayol'}>
+            <Stack>
+              <Input label="Ad" fieldWidth="medium" name="name" required error={error} />
+              {!pass && (
+                <Select
+                  label="Hedef sayfa"
+                  fieldWidth="medium"
+                  name="path"
+                  defaultValue="sales-invoices"
+                  options={links.map((k) => [k, title(k)])}
+                />
+              )}
+            </Stack>
+          </Card>
+        </Grid>
+        <Stack variant="actions" className="mb">
+          <Button type="submit" variant="primary" icon="check">
+            {pass ? 'Deneme etiketi oluştur' : 'Kısayol ekle'}
+          </Button>
+          <LinkButton variant="ghost" href="/settings">
+            İptal
+          </LinkButton>
+        </Stack>
       </Form>
       <Card title={pass ? 'Deneme etiketleri' : 'Kısayollar'} padded={false}>
         <Table
@@ -294,7 +328,7 @@ export default function Preview({ kind }: { kind: string }) {
         title={names[kind]}
         actions={
           <LinkButton href="/settings" icon="arrow-left">
-            Ayarlar
+            Geri
           </LinkButton>
         }
       />

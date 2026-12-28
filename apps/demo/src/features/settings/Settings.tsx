@@ -15,11 +15,14 @@ import {
   Select,
   Stack,
   Table,
-  Textarea,
+  AutoGrowTextarea,
+  DateInput,
+  Dropdown,
   modes,
   type Mode,
 } from '@defter/ui'
 import { useState } from 'react'
+import { useDateDraft } from '../../app/useDateDraft'
 import { useDemo } from '../../app/Demo'
 import { norm, settingsOf } from '../../domain/values'
 import { previewRoutes } from '../../domain/modules.json'
@@ -40,7 +43,9 @@ const configurationTitles: Fields = {
 }
 
 function Configuration({ id }: { id: string }) {
-  const { company, database, change, go, toast } = useDemo()
+  const { company, database, change, go, toast, markDirty, markSaved } = useDemo()
+  const lock = useDateDraft(company.settings.lock)
+  const [error, setError] = useState('')
   const info = settingsOf(company, id)
   const back =
     id === 'base-currency-form'
@@ -51,19 +56,26 @@ function Configuration({ id }: { id: string }) {
   const fields = {
     'business-details-form': (
       <>
-        <Input label="Şirket adı" fieldWidth="medium" name="name" defaultValue={company.name} required />
+        <Input
+          label="Şirket adı"
+          fieldWidth="medium"
+          name="name"
+          defaultValue={company.name}
+          required
+          error={error}
+        />
         <Input label="Ülke" fieldWidth="small" name="country" defaultValue={info.country || 'Türkiye'} />
         <Input label="E-posta" fieldWidth="medium" type="email" name="email" defaultValue={info.email} />
-        <Textarea label="Adres" name="address" defaultValue={info.address} />
+        <AutoGrowTextarea fieldWidth="medium" label="Adres" name="address" defaultValue={info.address} />
       </>
     ),
     'lock-date-form': (
-      <Input
+      <DateInput
         label="Bu tarih ve öncesini kilitle"
         fieldWidth="small"
         name="lock"
-        type="date"
-        defaultValue={company.settings.lock}
+        {...lock.input}
+        hint="Kilidi kaldırmak için alanı boş bırakın."
       />
     ),
     'date-and-number-format-form': (
@@ -106,7 +118,12 @@ function Configuration({ id }: { id: string }) {
           type="email"
           defaultValue={info.reply}
         />
-        <Textarea label="İmza" name="signature" defaultValue={info.signature} />
+        <AutoGrowTextarea
+          fieldWidth="medium"
+          label="İmza"
+          name="signature"
+          defaultValue={info.signature}
+        />
       </>
     ),
     'default-inventory-location-form': (
@@ -140,8 +157,19 @@ function Configuration({ id }: { id: string }) {
   }
   return (
     <>
-      <PageHeader title={title(id)} />
+      <PageHeader
+        title={title(id)}
+        actions={
+          <LinkButton href={demoUrl(back)} icon="arrow-left">
+            Geri
+          </LinkButton>
+        }
+      />
       <Form
+        onChange={() => {
+          markDirty()
+          setError('')
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           const values = Object.fromEntries(new FormData(e.currentTarget)) as Fields
@@ -149,8 +177,12 @@ function Configuration({ id }: { id: string }) {
             id === 'business-details-form' &&
             (!values.name.trim() ||
               database.companies.some((c) => c !== company && norm(c.name) === norm(values.name)))
-          )
-            return toast('Geçerli ve benzersiz bir ad girin.')
+          ) {
+            setError('Geçerli ve benzersiz bir şirket adı girin.')
+            e.currentTarget.querySelector<HTMLInputElement>('[name=name]')?.focus()
+            return
+          }
+          if (id === 'lock-date-form') values.lock = lock.iso
           change(
             (c) => {
               if (id === 'business-details-form') c.name = values.name.trim()
@@ -160,23 +192,24 @@ function Configuration({ id }: { id: string }) {
             title(id) + ' güncellendi',
             id,
           )
+          markSaved()
           go(back)
           toast('Ayar kaydedildi.')
         }}
       >
-        <Card
-          title={configurationTitles[id]}
-          footer={
-            <>
-              <Button type="submit" variant="primary">
-                Kaydet
-              </Button>
-              <LinkButton href={demoUrl(back)}>Vazgeç</LinkButton>
-            </>
-          }
-        >
-          <Grid variant="wrap">{fields[id as keyof typeof fields]}</Grid>
-        </Card>
+        <Grid variant="wrap">
+          <Card title={configurationTitles[id]}>
+            <Stack>{fields[id as keyof typeof fields]}</Stack>
+          </Card>
+        </Grid>
+        <Stack variant="actions">
+          <Button type="submit" variant="primary" icon="check">
+            Kaydet
+          </Button>
+          <LinkButton href={demoUrl(back)} variant="ghost">
+            İptal
+          </LinkButton>
+        </Stack>
       </Form>
     </>
   )
@@ -218,7 +251,7 @@ function Home() {
   )
 }
 function List({ id: t }: { id: string }) {
-  const { books, mode, rows, fmt, num, money, setMode, remove } = useDemo()
+  const { books, mode, rows, fmt, unitPrice, money, setMode, remove } = useDemo()
   const links = Object.entries(catalog[t]?.links || {}).filter(
     ([k]) =>
       isDemoPath(k) &&
@@ -232,24 +265,40 @@ function List({ id: t }: { id: string }) {
   const forms = links.filter(([k]) => k.endsWith('-form') && !directConfig.includes(k))
   const children = links.filter(([k]) => !forms.some(([f]) => f === k))
   const list = rows(t)
-  const create = forms.map(([k, n]) => (
-    <LinkButton icon="plus" variant="primary" key={k} href={demoUrl(k)}>
-      {n.startsWith('Yeni') ? n : 'Yeni ' + title(k)}
-    </LinkButton>
-  ))
+  const create = forms.map(([key, name]) => ({
+    label: name.startsWith('Yeni') ? name : 'Yeni ' + title(key),
+    href: demoUrl(key),
+  }))
   const value = (x: Row) =>
     t === 'exchange-rates'
-      ? fmt(x.date) + ' · ' + num(x.rate, 4) + ' ₺'
-      : x.rate != null
-        ? '%' + x.rate
-        : x.amount != null
-          ? money(x.amount)
-          : x.price != null
-            ? money(x.price)
-            : x.code || x.date || String(x.text || '')
+      ? fmt(x.date) + ' · ' + unitPrice(x.rate)
+      : x.form === 'inventory-item-starting-balance-form'
+        ? books.quantity(x.amount)
+        : x.form === 'inventory-unit-cost-form' || x.form === 'investment-market-price-form'
+          ? unitPrice(x.amount)
+          : x.rate != null
+            ? '%' + books.quantity(x.rate)
+            : x.amount != null
+              ? money(x.amount)
+              : x.price != null
+                ? unitPrice(x.price)
+                : x.code || x.date || String(x.text || '')
   return (
     <>
-      <PageHeader title={title(t)} actions={create} />
+      <PageHeader
+        title={title(t)}
+        actions={
+          create.length > 1 ? (
+            <Dropdown label="Yeni tanım" icon="plus" className="btn primary" items={create} />
+          ) : (
+            create[0] && (
+              <LinkButton variant="primary" icon="plus" href={create[0].href}>
+                {create[0].label}
+              </LinkButton>
+            )
+          )
+        }
+      />
       {!!children.length && (
         <Grid variant="settings" className="mb">
           {children.map(([k, n]) => (
