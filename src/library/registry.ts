@@ -261,6 +261,30 @@ const definitions: Definition[] = [
     ],
   ],
   [
+    'Sidebar',
+    nav,
+    'panel-left-open',
+    'Yan menüde sabit bağlantıları, grup başlıklarını ve kayıt sayılarını gösterir.',
+    [
+      ['label', 'string', 'Menüyü tanımlayan erişilebilir ad'],
+      ['activeHref', 'string', 'Eşleşen bağlantıyı vurgular ve geçerli sayfa olarak işaretler.'],
+      ['items', 'SidebarItem[]', 'Başlıksız bağlantılar grupların üstünde, verilen sırada yer alır.'],
+      [
+        'groups',
+        'SidebarGroup[]',
+        'Her grup bir başlık ve bağlantı listesi içerir. Boş gruplar gizlenir.',
+      ],
+      ['tools', 'SidebarGroup', 'Alt kısımda sabit kalan araç bağlantıları'],
+      ['footer', '{ label, action? }', 'Durum metni ve isteğe bağlı eylem'],
+      [
+        'SidebarItem',
+        '{ href, icon, label, count? }',
+        'Benzersiz hedef, simge, etiket ve isteğe bağlı sayaç. Sıfır değeri gösterilir.',
+      ],
+      ['SidebarGroup', '{ title, items }', 'Benzersiz başlık ve sıralı SidebarItem listesi'],
+    ],
+  ],
+  [
     'Breadcrumbs',
     nav,
     'chevron-right',
@@ -367,6 +391,7 @@ const variants: Partial<Record<PublicName, [string, string][]>> = {
   Input: [['InputStates', 'Alan durumları']],
   Modal: [['ModalConfirm', 'Silme onayı']],
   Checkbox: [['CheckboxGroup', 'Grup seçimi']],
+  Sidebar: [['SidebarFlat', 'Grupsuz menü']],
 }
 const previews = import.meta.glob<ComponentType>(['./examples/*.tsx', './variants/*.tsx'], {
   eager: true,

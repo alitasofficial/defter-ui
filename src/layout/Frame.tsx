@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Icon } from '../components'
+import { Icon, Sidebar, type SidebarProps } from '../components'
 
 type FrameProps = {
   header: ReactNode
-  sidebar: ReactNode
+  sidebar: SidebarProps
   navigationKey: string | number
   children: ReactNode
 }
@@ -69,7 +69,7 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
           if ((event.target as Element).closest('a')) setMobile(false)
         }}
       >
-        {sidebar}
+        <Sidebar {...sidebar} />
       </aside>
       <main id="main" inert={mobile}>
         {children}

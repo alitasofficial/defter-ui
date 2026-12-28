@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react'
 import Frame from '../layout/Frame'
-import { Breadcrumbs, Dropdown, Icon, type MenuItem } from '../components'
+import {
+  Breadcrumbs,
+  Dropdown,
+  Icon,
+  type MenuItem,
+  type SidebarItem,
+  type SidebarProps,
+} from '../components'
+import { menuGrouping, menuItems, menuSections } from '../domain/menu'
 import { catalog, navItems, tableKeys, single, title } from '../domain/navigation'
-import { Brand, DisplayModeMenu, RailLink } from '../layout/Navigation'
+import { Brand, DisplayModeMenu } from '../layout/Navigation'
 import { useDemo } from './Demo'
 import Search from './Search'
 
@@ -83,7 +91,7 @@ function TopBar() {
   )
 }
 
-function Sidebar() {
+function useDemoSidebar(): SidebarProps {
   const {
     company,
     route: { key },
@@ -92,45 +100,38 @@ function Sidebar() {
     temporary,
     reset,
   } = useDemo()
-  const selected = navItems[catalog[key]?.tab]?.[0] || key
+  const selected = menuItems.has(key) ? key : navItems[catalog[key]?.tab]?.[0] || key
   const list = company.visible.filter((k) => k !== 'tabs-form')
   if (!list.includes(selected) && tableKeys.includes(selected))
     list.splice(Math.max(1, list.length - 2), 0, selected)
-  function link(k: string, label: string, icon: string) {
-    return (
-      <RailLink
-        key={k}
-        href={'#' + k}
-        active={selected === k || key === k}
-        icon={icon}
-        label={label}
-        count={tableKeys.includes(k) ? num(rows(k).length, 0) : undefined}
-      />
-    )
+  const { loose, groups } = menuSections(list, menuGrouping(company))
+  function link(k: string): SidebarItem {
+    const { name, icon } = menuItems.get(k)!
+    return {
+      href: '#' + k,
+      label: name,
+      icon: icon as SidebarItem['icon'],
+      count: tableKeys.includes(k) ? num(rows(k).length, 0) : undefined,
+    }
   }
-  return (
-    <>
-      <nav aria-label="Ana menü">
-        {list.map((k) => {
-          const item = navItems.find((n) => n[0] === k)
-          return item && link(k, item[1], item[2])
-        })}
-      </nav>
-      <div className="rail-tools">
-        <nav aria-label="Araçlar">{link('tabs-form', 'Modüller', 'sliders-horizontal')}</nav>
-        <div className="rail-end">
-          <span>{temporary ? 'Geçici demo' : 'Yerel demo'}</span>
-          <button onClick={reset}>Sıfırla</button>
-        </div>
-      </div>
-    </>
-  )
+  return {
+    label: 'Ana menü',
+    activeHref: '#' + selected,
+    items: loose.map(link),
+    groups: groups.map(({ title, modules }) => ({ title, items: modules.map(link) })),
+    tools: { title: 'Araçlar', items: [link('tabs-form')] },
+    footer: {
+      label: temporary ? 'Geçici demo' : 'Yerel demo',
+      action: <button onClick={reset}>Sıfırla</button>,
+    },
+  }
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
   const { revision, temporary } = useDemo()
+  const sidebar = useDemoSidebar()
   return (
-    <Frame navigationKey={revision} header={<TopBar />} sidebar={<Sidebar />}>
+    <Frame navigationKey={revision} header={<TopBar />} sidebar={sidebar}>
       {temporary && (
         <p role="alert" className="storage-warning">
           Tarayıcıya kayıt yapılamıyor. Bu sekmeyi kapatmadan önce profil menüsünden yedek indirin.

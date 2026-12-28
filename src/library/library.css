@@ -1,11 +1,4 @@
 /* Layout for the catalog only. The frame and the examples use the demo theme. */
-.library-index h2 {
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 11px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--line);
-}
 .library {
   container: library / inline-size;
 }

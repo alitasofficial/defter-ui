@@ -41,21 +41,3 @@ export function DisplayModeMenu({ mode, setMode }: { mode: Mode; setMode: (value
     </Dropdown>
   )
 }
-
-type RailLinkProps = {
-  href: string
-  icon: string
-  label: string
-  active: boolean
-  count?: string | number
-}
-
-export function RailLink({ href, icon, label, active, count }: RailLinkProps) {
-  return (
-    <a href={href} aria-current={active ? 'page' : undefined} className={active ? 'active' : ''}>
-      <Icon name={icon} size={14} />
-      <span>{label}</span>
-      {count != null && <span className="count">{count}</span>}
-    </a>
-  )
-}

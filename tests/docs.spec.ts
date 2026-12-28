@@ -97,6 +97,8 @@ function appearance(page: Page) {
     const style = (selector: string) => getComputedStyle(document.querySelector(selector)!)
     const top = style('#top')
     const menu = style('#rail a[aria-current="page"]')
+    const group = style('#rail .sidebar h2')
+    const count = style('#rail .sidebar .count')
     const search = style('#top .header-search')
     const title = document.querySelector('main h1')!
     const panel = style('.list-panel > .panel-head')
@@ -107,6 +109,8 @@ function appearance(page: Page) {
       header: [top.height, top.background, top.borderBottom],
       search: [search.width, search.height, search.border, search.borderRadius],
       sidebar: [style('#rail').width, menu.fontSize, menu.padding, menu.color, menu.boxShadow],
+      group: [group.color, group.fontSize, group.fontWeight, group.padding, group.borderBottom],
+      count: [count.fontSize, count.padding, count.color, count.border],
       content: [
         style('#main').padding,
         getComputedStyle(title).fontSize,

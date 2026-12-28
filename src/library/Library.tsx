@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Frame from '../layout/Frame'
-import { Brand, DisplayModeMenu, HeaderSearch, RailLink } from '../layout/Navigation'
+import { Brand, DisplayModeMenu, HeaderSearch } from '../layout/Navigation'
 import { useDisplayMode } from '../layout/useDisplayMode'
 import { useSearchShortcut } from '../layout/useSearchShortcut'
 import { componentsRoot } from '../routes'
@@ -17,6 +17,7 @@ import {
   LinkButton,
   PageHeader,
   SearchInput,
+  type SidebarProps,
   Table,
   Toast,
 } from '../components'
@@ -257,41 +258,21 @@ function Tile({ entry }: { entry: LibraryEntry }) {
   )
 }
 
-function LibraryIndex({ visible, current }: { visible: LibraryEntry[]; current?: LibraryEntry }) {
-  return (
-    <>
-      <nav className="library-index" aria-label="Komponent dizini">
-        <RailLink
-          href={componentsRoot}
-          active={!current}
-          icon="layout-grid"
-          label="Tüm komponentler"
-          count={entries.length}
-        />
-        {groups.map((group) => {
-          const items = visible.filter((e) => e.group === group)
-          if (!items.length) return null
-          return (
-            <div key={group}>
-              <h2>{group}</h2>
-              {items.map((item) => (
-                <RailLink
-                  key={item.name}
-                  href={entryUrl(item.name)}
-                  active={current === item}
-                  icon={item.icon}
-                  label={item.name}
-                />
-              ))}
-            </div>
-          )
-        })}
-      </nav>
-      <div className="rail-end">
-        <span>Tasarım sistemi</span>
-      </div>
-    </>
-  )
+function librarySidebar(visible: LibraryEntry[], current?: LibraryEntry): SidebarProps {
+  return {
+    label: 'Komponent dizini',
+    activeHref: current ? entryUrl(current.name) : componentsRoot,
+    items: [
+      { href: componentsRoot, icon: 'layout-grid', label: 'Tüm komponentler', count: entries.length },
+    ],
+    groups: groups.map((title) => ({
+      title,
+      items: visible
+        .filter((entry) => entry.group === title)
+        .map(({ name, icon }) => ({ href: entryUrl(name), icon, label: name })),
+    })),
+    footer: { label: 'Tasarım sistemi' },
+  }
 }
 
 function LibraryHeader({
@@ -376,7 +357,7 @@ export default function Library() {
             onSubmit={openMatch}
           />
         }
-        sidebar={<LibraryIndex current={current} visible={visible} />}
+        sidebar={librarySidebar(visible, current)}
       >
         <div className="library">
           {current ? (

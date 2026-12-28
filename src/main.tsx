@@ -4,6 +4,7 @@ import { componentsUrl } from './routes'
 import './styles/fonts.css'
 import './styles/theme.css'
 import './styles/controls.css'
+import './styles/sidebar.css'
 
 // Old bookmarks may carry the component, tab and example entirely in the hash.
 const docs = componentsUrl(location.hash) || componentsUrl(location.pathname + location.search)

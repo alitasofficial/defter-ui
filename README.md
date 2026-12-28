@@ -9,6 +9,8 @@ Yalçınlar ön muhasebe demosu ve bileşen dokümantasyonu React 19, TypeScript
 | ------------ | --------------------------------------------------------------------------------------------------------------- |
 | Özet         | [Demoyu aç](https://defter-ui-codex.numerus360.com/)                                                            |
 | Komponentler | [Tüm örnekler](https://defter-ui-codex.numerus360.com/components)                                               |
+| Sidebar      | [Gruplu yan menü](https://defter-ui-codex.numerus360.com/components/Sidebar)                                    |
+| Modüller     | [Menü ayarları](https://defter-ui-codex.numerus360.com/#tabs-form)                                              |
 | Button       | [Boyutlar](https://defter-ui-codex.numerus360.com/components/Button?ornek=ButtonSizes)                          |
 | DataTable    | [Toplu işlemler](https://defter-ui-codex.numerus360.com/components/DataTable?ornek=DataTableActions)            |
 | Card         | [Tablolu kartın özellikleri](https://defter-ui-codex.numerus360.com/components/Card/ozellikler?ornek=CardTable) |
@@ -26,11 +28,11 @@ Yerelde [demoyu](http://localhost:3000/) veya [dokümantasyonu](http://localhost
 
 ## Ortak bileşenler
 
-Görsel referans demodur. Her iki giriş de `src/layout` altındaki çerçeveyi, arama alanını, menü bağlantılarını ve görünüm seçiciyi kullanır. Ortak kontrolleri `src/components` içinde, stillerini `src/styles` içinde düzenleyin. Kataloğa özgü örnek yerleşimi ve kod gösterimi `src/library/library.css` içindedir.
+Görsel referans demodur. Her iki giriş de `src/layout` altındaki çerçeveyi, arama alanını ve görünüm seçiciyi kullanır. Ortak kontrolleri `src/components` içinde, stillerini `src/styles` içinde düzenleyin. Kataloğa özgü örnek yerleşimi ve kod gösterimi `src/library/library.css` içindedir.
 
 Üst çubuktaki **Klasik**, **Kompakt** ve **Ferah** seçenekleri aynı tarayıcıda ve aynı alan adında demo ile katalog arasında paylaşılır. Tercih `localStorage` içinde `defter-ui-mode` anahtarında tutulur. Önceki sürümde kaydedilen görünüm, demo ilk açıldığında ve henüz ortak bir seçim yoksa aktarılır.
 
-[Ortak arayüz](src/components/index.ts) 27 bileşen sunar. [Katalog](src/library/Library.tsx) 35 örnek içerir. Örneklerdeki kontrolleri deneyin, dar görünümü açın veya sıfırlayın. **Kod** sekmesinden seçili örneğin TSX kodunu kopyalayın. **Özellikler** sekmesi prop adlarını, tipleri ve kullanımını gösterir.
+[Ortak arayüz](src/components/index.ts) 28 bileşen sunar. [Katalog](src/library/Library.tsx) 37 örnek içerir. Örneklerdeki kontrolleri deneyin, dar görünümü açın veya sıfırlayın. **Kod** sekmesinden seçili örneğin TSX kodunu kopyalayın. **Özellikler** sekmesi prop adlarını, tipleri ve kullanımını gösterir.
 
 ```tsx
 import { Button, Card } from './components'
@@ -59,6 +61,16 @@ export default function Example() {
 4. `npm test` ile her ortak bileşenin örneğini ve belgelerini doğrulayın. Vite, canlı önizlemeyi ve kod sekmesini aynı dosyadan üretir. Kopyalanan örneklerin import yolu `src/Example.tsx` için uyarlanır.
 
 `DataTable<T>` kayıtları, sütun tanımlarını ve `rowKey` fonksiyonunu parametre olarak alır. Arama, filtreler, sıralama, seçim, sayfalama, verilen kayıtları kopyalama ve CSV indirme bileşenin içindedir. Uygulamanın sütun tercihleri ve kayıt silme işlemi üst katmandan bağlanır. `Table` sabit satırlı raporlarda kullanılır.
+
+### Sidebar
+
+Demo ve katalog, [Frame](src/layout/Frame.tsx) üzerinden aynı [Sidebar](src/components/Sidebar.tsx) bileşenini kullanır. Sayfa `SidebarProps` ile menü verilerini sağlar. Bileşen şirket verisi okumaz. Mobil açma, kapatma ve odak yönetimini çerçeve üstlenir.
+
+- Önce `items` bağlantıları, sonra `groups` içindeki dolu gruplar görünür. Başlıklar tıklanmaz. `tools` ve `footer` kaydırılan listenin altında sabit kalır.
+- Her bağlantının benzersiz bir `href` değeri, etiketi ve simgesi vardır. `activeHref` seçili bağlantıyı vurgular ve `aria-current="page"` ekler. Sayaç verilmemişse alan ayrılmaz, sıfır verilmişse gösterilir.
+- [Ortak stiller](src/styles/sidebar.css) Klasik görünümde bağlantı metinlerini 12 px, grup başlıklarını 11 px, simgeleri 14 px ve sayaçları 10 px tutar. Aynı bileşenin grup başlığı, satır ve sayaç ölçüleri demo ve katalogda test edilir.
+
+**Modüller → Menü sırası** ekranında **Menüyü gruplandır** seçeneğiyle grup başlıklarını açıp kapatabilirsiniz. **Grup ekle** ile ad verip modülleri seçin. Her satırdaki listeden modülün grubunu, oklarla grup veya modül sırasını değiştirebilirsiniz. Grup silmek modülleri grupsuz bırakır. **Uygula** düzeni yalnızca etkin şirkete kaydeder. Önceki sürümde kaydedilmiş özel sıralar gruplandırma açılana kadar korunur.
 
 ## Dizinler
 

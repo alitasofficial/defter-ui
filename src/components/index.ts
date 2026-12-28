@@ -1,4 +1,5 @@
 export { Icon, iconNames, type IconName } from './Icon'
+export { Sidebar, type SidebarItem, type SidebarGroup, type SidebarProps } from './Sidebar'
 export {
   Button,
   LinkButton,

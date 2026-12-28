@@ -127,6 +127,8 @@ export interface Row {
 }
 
 export type Tables = Record<string, Row[]>
+export type MenuGroup = { id: string; title: string; modules: string[] }
+export type MenuGrouping = { enabled: boolean; groups: MenuGroup[] }
 export interface Company {
   id: string
   name: string
@@ -134,6 +136,7 @@ export interface Company {
   users: User[]
   visible: string[]
   menuOrder?: string[]
+  menuGrouping?: MenuGrouping
   history: Log[]
   settings: { lock?: string; [key: string]: Fields | string | undefined }
   preferences: Record<string, { hidden: number[]; splitAmounts?: boolean }>

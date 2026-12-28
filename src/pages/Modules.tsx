@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { useDemo } from '../app/Demo'
-import { Button, Checkbox, Icon, PageHeader, Tabs } from '../components'
-import { navItems, standard } from '../domain/navigation'
+import { Button, Checkbox, PageHeader, Tabs } from '../components'
+import { standard } from '../domain/navigation'
+import { defaultGroups, menuGrouping, menuItems, moduleIds as ids } from '../domain/menu'
+import MenuOrder from './MenuOrder'
 
 const children: Record<string, string[]> = {
   'bank-and-cash-accounts': [
@@ -50,13 +52,6 @@ const popular = new Set([
   'employees',
   'payslips',
 ])
-const items = new Map(navItems.map(([key, name, icon]) => [key, { name, icon }]))
-const ids = Array.from(items.keys()).filter(
-  (k) => !['summary-view', 'tabs-form', 'reports', 'settings', 'papers', 'contact-moves'].includes(k),
-)
-ids.splice(ids.indexOf('inter-account-transfers') + 1, 0, 'papers')
-ids.splice(ids.indexOf('cariler') + 1, 0, 'contact-moves')
-ids.push('reports', 'settings')
 const nested = new Set(Object.values(children).flat())
 const roots = ids.filter((k) => !nested.has(k))
 function initialOrder(visible: string[], saved: string[] = []) {
@@ -75,24 +70,27 @@ export default function Modules() {
   const [tab, setTab] = useState('choose')
   const [enabled, setEnabled] = useState(() => new Set(company.visible.filter((k) => ids.includes(k))))
   const [order, setOrder] = useState(() => initialOrder(company.visible, company.menuOrder))
+  const [grouping, setGrouping] = useState(() => menuGrouping(company))
   const visible = order.filter((k) => enabled.has(k))
   function apply() {
     change((c) => {
       c.visible = ['summary-view', ...visible, 'tabs-form']
       c.menuOrder = order
+      c.menuGrouping = grouping
     }, 'Menü düzenlendi')
     go('summary-view')
     toast('Menü güncellendi.')
   }
   function reset() {
     setOrder(ids)
+    setGrouping({ enabled: true, groups: defaultGroups })
     setEnabled(new Set(ids.filter((k) => standard.includes(k))))
   }
   function tree(keys: string[]): ReactNode {
     return (
       <ul>
         {keys.map((k) => {
-          const { name } = items.get(k)!
+          const { name } = menuItems.get(k)!
           return (
             <li key={k}>
               <div className="module-row">
@@ -123,10 +121,10 @@ export default function Modules() {
       </ul>
     )
   }
-  function reorder(k: string, delta: number) {
+  function reorder(k: string, neighbor: string) {
     const next = [...order]
     const a = next.indexOf(k),
-      b = next.indexOf(visible[visible.indexOf(k) + delta])
+      b = next.indexOf(neighbor)
     if (a < 0 || b < 0) return
     next[a] = order[b]
     next[b] = order[a]
@@ -179,40 +177,7 @@ export default function Modules() {
         {tab === 'choose' ? (
           <div id="nav-list">{tree(roots)}</div>
         ) : (
-          <div id="nav-order">
-            <p className="muted">
-              Oklarla sol menüdeki sırayı değiştirin. Özet her zaman en üstte kalır.
-            </p>
-            {['summary-view', ...visible].map((k, i) => {
-              const { icon, name } = items.get(k)!
-              return (
-                <div key={k} id={'order-' + k} className="module-sort">
-                  <Icon name={icon} />
-                  <span>{name}</span>
-                  {i === 0 ? (
-                    <small className="muted">Sabit</small>
-                  ) : (
-                    <>
-                      <Button
-                        size="small"
-                        icon="chevron-up"
-                        aria-label={name + ' yukarı'}
-                        disabled={i === 1}
-                        onClick={() => reorder(k, -1)}
-                      />
-                      <Button
-                        size="small"
-                        icon="chevron-down"
-                        aria-label={name + ' aşağı'}
-                        disabled={i === visible.length}
-                        onClick={() => reorder(k, 1)}
-                      />
-                    </>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+          <MenuOrder visible={visible} grouping={grouping} onChange={setGrouping} reorder={reorder} />
         )}
       </section>
     </>

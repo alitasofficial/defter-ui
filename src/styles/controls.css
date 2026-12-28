@@ -1,6 +1,5 @@
 /* Shared controls */
 :root {
-  --side: 216px;
   --muted: #58666d;
   --top: 40px;
   --blue: #115694;
@@ -11,31 +10,6 @@ html {
 }
 body:has(dialog[open]) {
   overflow: hidden;
-}
-#rail > nav {
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-#rail .rail-tools {
-  border-top: 1px solid var(--line);
-  margin-top: -1px;
-}
-#rail .rail-tools a {
-  font-weight: 600;
-}
-#rail nav a {
-  height: auto;
-  min-height: 29.25px;
-}
-#rail .count {
-  font-weight: 500;
-}
-#rail .rail-end {
-  padding-block: 9px;
-}
-#rail .rail-end span,
-#rail .rail-end button {
-  color: #475c65;
 }
 .crumb .crumb-item {
   display: flex;
@@ -472,12 +446,6 @@ textarea {
   }
   #top .brand-name {
     min-width: 0;
-  }
-  #rail {
-    width: min(280px, 86vw);
-  }
-  #rail nav a {
-    min-height: 38px;
   }
   body.show-menu #rail {
     box-shadow: 4px 8px 22px #0f27331c;

@@ -1,5 +1,6 @@
 import { seedTables } from './seed'
 import { standard, navItems, tableKeys } from './navigation'
+import { validGrouping } from './menu'
 import { uid, validDate } from './values'
 import * as trade from './trade'
 import * as timber from './timber'
@@ -53,6 +54,7 @@ function verify(c: Company) {
     ![c.users, c.history, c.outbox, c.visible].every(Array.isArray) ||
     !c.users.every((u) => u && typeof u.name === 'string') ||
     !c.visible.every((k) => navItems.some((n) => n[0] === k)) ||
+    (c.menuGrouping !== undefined && !validGrouping(c.menuGrouping)) ||
     ![c.filters, c.settings, c.preferences].every(object)
   )
     throw Error(invalid)
