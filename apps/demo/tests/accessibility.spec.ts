@@ -8,6 +8,7 @@ test('temel ekranlarda erişilebilirlik', async ({ page }) => {
     '/',
     '/components',
     '/components/Foundations',
+    '/components/Patterns',
     '/components/Sidebar',
     '/components/Button/kod',
     '/components/Card/ozellikler?ornek=CardTable',

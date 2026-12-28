@@ -23,15 +23,11 @@ import {
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { componentsRoot } from '../urls'
-import { entryUrl } from './navigation'
+import { entryUrl, findGuide, guides } from './navigation'
+import { patterns } from './patterns'
 import { norm } from '@defter/ui/utils'
 import { entries, groups, type LibraryEntry } from './registry'
 import Foundations from './Foundations'
-
-const foundations = 'Foundations'
-const foundationTerms = norm(
-  'Temeller Foundations tasarım değerleri boyut tipografi renk boşluk kenar gölge simge',
-)
 
 function Code({ text }: { text: string }) {
   // Highlight tokens as text nodes. No source is executed by this viewer.
@@ -274,7 +270,7 @@ function librarySidebar(visible: LibraryEntry[], current?: string): SidebarProps
     activeHref: current ? entryUrl(current) : componentsRoot,
     items: [
       { href: componentsRoot, icon: 'layout-grid', label: 'Tüm komponentler', count: entries.length },
-      { href: entryUrl(foundations), icon: 'ruler', label: 'Temeller' },
+      ...guides.map(({ name, icon, label }) => ({ href: entryUrl(name), icon, label })),
     ],
     groups: groups.map((title) => ({
       title,
@@ -350,8 +346,24 @@ export default function Library({
   const navigate = useNavigate()
   const term = norm(query)
   const listTitle = term ? 'Arama sonuçları' : 'Komponentler'
-  const isFoundations = !term && norm(name) === norm(foundations)
-  const matchesFoundations = !!term && foundationTerms.includes(term)
+  const guide = !term ? findGuide(name) : undefined
+  const pattern =
+    guide?.name === 'Patterns'
+      ? (patterns.find((item) => item.key === example) ?? patterns[0])
+      : undefined
+  const preview =
+    pattern &&
+    entries
+      .find((entry) => entry.name === pattern.preview.component)
+      ?.samples.find((sample) => sample.key === (pattern.preview.example ?? ''))
+  const matchingPattern = term ? patterns.find((item) => norm(item.label).includes(term)) : undefined
+  const matchingGuides = term
+    ? guides.filter(
+        (item) =>
+          norm([item.name, item.label, item.keywords].join(' ')).includes(term) ||
+          (item.name === 'Patterns' && matchingPattern),
+      )
+    : []
   const current = !term ? entries.find((entry) => norm(entry.name) === norm(name)) : undefined
   const visible = term
     ? entries.filter((entry) =>
@@ -361,12 +373,16 @@ export default function Library({
       )
     : entries
 
+  function matchUrl(name: string) {
+    return entryUrl(name, '', name === 'Patterns' ? matchingPattern?.key : '')
+  }
+
   function openMatch() {
     const exact = visible.find((entry) => norm(entry.name) === term)
-    const match = exact?.name ?? (matchesFoundations ? foundations : visible[0]?.name)
+    const match = exact?.name ?? matchingGuides[0]?.name ?? visible[0]?.name
     if (!match) return false
     setQuery('')
-    void navigate({ to: '/components/$component', params: { component: match } })
+    void navigate({ href: matchUrl(match) })
     return true
   }
 
@@ -376,7 +392,7 @@ export default function Library({
       header={
         <LibraryHeader
           listTitle={listTitle}
-          current={isFoundations ? 'Temeller' : current?.name}
+          current={guide?.label ?? current?.name}
           query={query}
           onChange={(value) => {
             setQuery(value)
@@ -385,11 +401,76 @@ export default function Library({
           onSubmit={openMatch}
         />
       }
-      sidebar={librarySidebar(visible, isFoundations ? foundations : current?.name)}
+      sidebar={librarySidebar(visible, guide?.name ?? current?.name)}
     >
       <div className="library">
-        {isFoundations ? (
+        {guide?.name === 'Foundations' ? (
           <Foundations />
+        ) : pattern ? (
+          <>
+            <PageHeader title={guide?.label} />
+            <nav className="module-tabs bordered-tabs" aria-label="Ekran türü">
+              {patterns.map((item) => (
+                <Link
+                  key={item.key}
+                  href={entryUrl('Patterns', '', item.key)}
+                  aria-current={item === pattern ? 'page' : undefined}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <p className="muted mb">{pattern.purpose}</p>
+            <Grid className="library-grid" key={pattern.key}>
+              <Stack>
+                <Card title={<h2>Yerleşim ve davranış</h2>}>
+                  <Stack>
+                    {pattern.steps.map(([title, rule, parts], index) => (
+                      <div key={title}>
+                        <h3>
+                          {index + 1}. {title}
+                        </h3>
+                        <p>{rule}</p>
+                        <Stack variant="actions" className="mt">
+                          {parts.map((part) => (
+                            <Link key={part} href={entryUrl(part)}>
+                              {part}
+                            </Link>
+                          ))}
+                        </Stack>
+                      </div>
+                    ))}
+                  </Stack>
+                </Card>
+              </Stack>
+              <Stack>
+                {preview && (
+                  <Card
+                    title={<h2>{pattern.preview.title}</h2>}
+                    extra={
+                      <LinkButton
+                        size="small"
+                        icon="code-2"
+                        href={entryUrl(pattern.preview.component, 'kod', preview.key)}
+                      >
+                        Örneğin kodu
+                      </LinkButton>
+                    }
+                  >
+                    <div className="example-body" data-demo={pattern.preview.component}>
+                      <preview.Example />
+                    </div>
+                  </Card>
+                )}
+                <Card title={<h2>Demoda deneyin</h2>}>
+                  <p className="mb">{pattern.demo.task}</p>
+                  <LinkButton href={pattern.demo.href} icon="arrow-up-right">
+                    {pattern.demo.label}
+                  </LinkButton>
+                </Card>
+              </Stack>
+            </Grid>
+          </>
         ) : current ? (
           <Details key={current.name} entry={current} tab={tab} example={example} />
         ) : (
@@ -402,12 +483,15 @@ export default function Library({
                 </span>
               }
             />
-            {matchesFoundations && (
-              <div className="mb">
-                <LinkButton href={entryUrl(foundations)} icon="ruler">
-                  Temeller
-                </LinkButton>
-              </div>
+            {matchingGuides.length > 0 && (
+              <Stack variant="actions" className="mb">
+                {matchingGuides.map(({ name, label, icon }) => (
+                  <LinkButton key={name} href={matchUrl(name)} onClick={() => setQuery('')} icon={icon}>
+                    {label}
+                    {name === 'Patterns' && matchingPattern ? ' · ' + matchingPattern.label : ''}
+                  </LinkButton>
+                ))}
+              </Stack>
             )}
             {visible.length ? (
               <Grid variant="columns" className="library-grid">
@@ -415,7 +499,7 @@ export default function Library({
                   <Tile key={entry.name} entry={entry} />
                 ))}
               </Grid>
-            ) : matchesFoundations ? null : (
+            ) : matchingGuides.length ? null : (
               <EmptyState
                 icon="search"
                 title="Eşleşen komponent yok"

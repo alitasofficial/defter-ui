@@ -4,7 +4,11 @@
 
 Bu not proje durumunu anlatır. Kalıcı [AI çalışma kuralları](AGENTS.md) ve [ekran tasarımı becerisi](.agents/skills/defter-ui-design/SKILL.md) sohbet geçmişi olmadan da kullanılabilir.
 
-Defter UI, ön muhasebe ve operasyon ekranlarında kullanılan bir React bileşen kütüphanesi. [Demo](apps/demo), [katalogdaki bileşenlerin](apps/demo/src/catalog) gerçekçi iş akışlarında nasıl birlikte kullanıldığını gösteriyor. Örnek şirket ve muhasebe kuralları [UI paketinden](packages/ui) ayrı.
+**[Tasarım sistemi vizyonu](VISION.md):** Ön muhasebe deneyimi, sade ve veri yoğun kullanım senaryolarını seçmemize yardımcı olur. Bir uygulamanın ürün ve mimari kararları bu kütüphanenin kapsamını belirlemez.
+
+**Katalog kapsamı:** Temeller, bileşenler ve ekran düzenleri. [Ekran düzenlerinde](http://localhost:3000/components/Patterns) Liste, Tanım formu, Finansal işlem, Detay ve Ayar mevcut örneklerle belgelendi. Yeni bileşen veya varyant eklenmedi. Özet ve Raporlar beklemede.
+
+**Tasarım sistemi görüşmesi:** [Yedi ilke](DESIGN-PRINCIPLES.md) ve [mimari sınırlar](ARCHITECTURE.md) belgelendi. Tüm uygulamalarda şimdilik aynı görsel kimlik korunacak. Uygulamaya özel temalar ertelendi. Başarı ölçütleri henüz kararlaştırılmadı.
 
 ## Mutabık kaldığımız kararlar
 
@@ -12,6 +16,7 @@ Defter UI, ön muhasebe ve operasyon ekranlarında kullanılan bir React bileşe
 - **Öngörülebilir:** Aynı iş aynı yerde, aynı adla ve aynı sonuçla yapılmalı. Yedi ekran tipimiz var: Özet, Liste, Tanım Formu, Finansal İşlem, Detay, Rapor ve Ayar. Bunlar yerleşim kuralları, yedi yeni bileşen değil.
 - **Güvenilir:** Kullanıcının girdiği değeri sessizce değiştirme. İşlemin parasal etkisini ve birimini göster. Hatalı kayıtta girişi koru; kullanıcıyı hatayı düzeltebileceği yere yönlendir.
 - **Hızlı ve tutarlı:** Sık yapılan işleri az adımda tamamlat. Carbon gibi kurumsal sistemlerin ilkelerini referans al; Defter UI'ın mevcut görsel dilini, Klasik/Ferah yoğunluklarını, tipografisini, ölçülerini ve menü yapısını koru.
+- **Esneklik ve kademeli gösterim:** Sade ve veri yoğun kullanımı birlikte destekle. Belge notları gibi isteğe bağlı ayrıntılar kapalı başlayabilir; zorunlu alanlar, finansal etki ve kayıt hataları görünür kalmalı.
 
 Alan ve düğme yerleşimleri için [README'deki ekran kuralları](README.md#demo-ekranlarının-tasarım-ilkeleri) esas alınır.
 

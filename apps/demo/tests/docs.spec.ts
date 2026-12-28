@@ -5,6 +5,48 @@ function expectHydrated(page: Page) {
   return expect(page.locator('body')).toHaveClass(/\b(classic|wide)\b/)
 }
 
+test('ekran düzenlerinde arama, canlı örnek, kod ve demo birbirinden bağımsızdır', async ({ page }) => {
+  await page.goto('/components')
+  await expectHydrated(page)
+  const rail = page.getByRole('navigation', { name: 'Komponent dizini' })
+  await rail.getByRole('link', { name: 'Ekran düzenleri' }).click()
+  await expect(page).toHaveTitle('Ekran düzenleri · Defter UI')
+  await expect(rail.locator('[aria-current=page]')).toHaveText('Ekran düzenleri')
+  const main = page.getByRole('main')
+  await main.getByRole('button', { name: 'Kodu gizle' }).click()
+  await expect(main.getByRole('columnheader', { name: 'Kod', exact: true })).toHaveCount(0)
+  const search = page.getByLabel('Komponent ara')
+  await search.fill('tanım formu')
+  await search.press('Enter')
+  await expect(page).toHaveURL('/components/Patterns?ornek=TanimFormu')
+  await expect(main.getByRole('link', { name: 'AutoGrowTextarea' })).toHaveAttribute(
+    'href',
+    '/components/AutoGrowTextarea',
+  )
+  await search.fill('finansal işlem')
+  await main.getByRole('link', { name: 'Ekran düzenleri · Finansal işlem' }).click()
+  await page.reload()
+  await expectHydrated(page)
+  await expect(main.getByLabel('Birim fiyat')).toBeVisible()
+  await main.getByRole('link', { name: 'Örneğin kodu' }).click()
+  await expect(page).toHaveURL('/components/InputGroup/kod?ornek=InputGroupInvoice')
+  await expect(main.locator('pre')).toContainText('Satır toplamı')
+  await page.goBack()
+  await expect(page).toHaveURL('/components/Patterns?ornek=FinansalIslem')
+  await page.setViewportSize({ width: 320, height: 800 })
+  const tabs = main.getByRole('navigation', { name: 'Ekran türü' })
+  for (const label of ['Liste', 'Tanım formu', 'Finansal işlem', 'Detay', 'Ayar']) {
+    await tabs.getByRole('link', { name: label, exact: true }).click()
+    await expect(tabs.locator('[aria-current=page]')).toHaveText(label)
+    await expect(main.locator('[data-demo]')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  }
+  expect(await page.evaluate(() => localStorage.getItem('yalcinlar-demo-2541-v1'))).toBeNull()
+  await main.getByRole('link', { name: 'Menü sırasını aç' }).click()
+  await expect(page).toHaveURL('/modules?tab=order')
+  await expect(main.getByRole('button', { name: 'Uygula' })).toBeVisible()
+})
+
 test('tasarım sistemi sadece kendi menüsünü ve aramasını yükler', async ({ page }) => {
   await page.goto('/components')
   await expectHydrated(page)

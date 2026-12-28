@@ -9,11 +9,13 @@ description: Defter UI demosunda liste, form, finansal işlem, detay ve ayar ekr
 
 ## 1. Ekranı değil, kullanıcının işini başlangıç noktası al
 
-Kullanıcı nereden geldi, hangi kaydı etkiliyor, en olası sonraki iş ne, vazgeçerse nereye dönmeli? İlgili mevcut ekranı ve testini incele. Örneğin cari bilgilerini değiştirmek **tanım formu**, aynı cariden tahsilat almak **finansal işlem**dir. İkisi de alan içerir, fakat ikincisinde hesap ve bakiye etkisi kararın parçasıdır.
+Kullanıcı nereden geldi, hangi kaydı etkiliyor, en olası sonraki iş ne, vazgeçerse nereye dönmeli? Önce [ekran düzenleri](../../../apps/demo/src/catalog/patterns.ts) içindeki ilgili rehbere, ardından mevcut ekrana ve testine bak. Katalogda bu rehberleri `/components/Patterns` adresinden açabilirsin. Örneğin cari bilgilerini değiştirmek **tanım formu**, aynı cariden tahsilat almak **finansal işlem**dir. İkisi de alan içerir, fakat ikincisinde hesap ve bakiye etkisi kararın parçasıdır.
 
 - **Tasarım görüşü:** Yerleşimi, birincil eylemi ve gerekçesini açıkla. Örnek görselden iş ihtiyacını çıkar; başka ürünün stilini kopyalama.
 - **Denetim:** Mevcut akışı değiştirmeden izle. Her bulguda adım → beklenen → gözlenen → kullanıcıya etkisi → öneri ver. Finansal hata veya veri kaybını görsel tutarsızlıktan önce ele al. Denemediğin davranışı gözlem diye sunma.
 - **Uygulama:** İstenen akışla sınırlı kal. Doğru davranışı gösteren en yakın örneği kullan; kullanıcı açıkça istemedikçe yeni bileşen veya varyant üretme.
+
+[Kademeli gösterimi](../../../DESIGN-PRINCIPLES.md#7-kademeli-gösterim-progressive-disclosure) değerlendir: İsteğe bağlı bölümler kapalıyken ana iş, finansal etki ve varsa engelleyici hata anlaşılabiliyor mu? Bölümü kapatıp açınca giriş korunuyor mu? Hatalı alana klavyeyle ulaşılabiliyor mu?
 
 ## 2. İşe uygun katalog parçalarını seç
 

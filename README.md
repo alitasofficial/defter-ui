@@ -1,6 +1,6 @@
 # Defter UI
 
-**[Kaldığımız yer ve yol haritası](DEVIR.md)** · Tasarım kararları, tamamlanan işler, sıradaki iş akışı ve başka bir cihazda başlama adımları.
+**[Tasarım sistemi vizyonu](VISION.md)** · **[Mimari ve ortak görsel kimlik](ARCHITECTURE.md)** · **[Tasarım ilkeleri](DESIGN-PRINCIPLES.md)** · **[Kaldığımız yer ve yol haritası](DEVIR.md)**
 
 **AI ile çalışırken:** [Proje kuralları](AGENTS.md) · [Ekran tasarımı ve denetimi](.agents/skills/defter-ui-design/SKILL.md) (`$defter-ui-design`)
 
@@ -9,6 +9,7 @@ Defter UI, ön muhasebe ve operasyon uygulamalarında kullanılmak üzere React 
 - `/` altında UI demosu açılır. Menüde 12 başlık vardır. Özet, Banka ve Nakit Hesapları, Tahsilatlar, Çek ve Senetler, Cariler, Mahsup ve Virman, Satış Faturaları, Envanter Ürünleri, Yevmiye Kayıtları, Raporlar, Ayarlar ve Modüller aynı şirketle çalışır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
 - `/components` adresinde tasarım sisteminin tüm bileşenleri tek menüde listelenir. `Ctrl+K` veya `⌘K` ile ad, grup, açıklama veya özellik arayın. `Enter` eşleşen bileşeni açar. Dokümantasyon demo şirket verisini okumaz veya yazmaz.
 - `/components/Foundations` adresindeki [Temeller](apps/demo/src/catalog/Foundations.tsx) sayfasında tema ölçülerini karşılaştırın, alan durumlarını deneyin ve değişken adlarına tıklayarak CSS karşılıklarını kopyalayın.
+- `/components/Patterns` adresindeki [Ekran düzenleri](apps/demo/src/catalog/patterns.ts) bölümünde ekran türünü seçin. Yerleşim kurallarını inceleyin, ilgili bileşenlere ve çalışan örneğin koduna gidin. Tam akış için **Demoda deneyin** kartındaki bağlantıyı açın. Seçili ekran türünün adresini paylaşabilirsiniz.
 
 | Ekran        | Adres                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -132,7 +133,7 @@ Boşluklar 4, 8, 12, 16, 24 ve 32 px; köşeler 4 ve 8 px; simgeler 14, 16 ve 20
 
 ### Demo ekranlarının tasarım ilkeleri
 
-Aynı işi yapan ekranlar aynı sırayla okunur ve aynı şekilde kaydedilir. Aşağıdaki düzenler yeni bileşenler değil, katalogdaki parçaların birlikte kullanım kurallarıdır.
+[Yedi tasarım ilkesi](DESIGN-PRINCIPLES.md) hangi bilginin görünür kalacağı ve hangi ayrıntıların gerektiğinde açılacağı gibi kararları açıklar. Aşağıdaki düzenler yeni bileşenler değil, katalogdaki parçaların birlikte kullanım kurallarıdır.
 
 | Ekran                                                                 | Yerleşim ve davranış                                                                                                                                                                                                                                         |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
