@@ -1,7 +1,7 @@
 import { ledgerColumns } from './ledgerColumns'
 import { useState } from 'react'
 import { useDemo, useTableView } from '../app/Demo'
-import { accountTable, invoices, single, pathFor } from '../domain/navigation'
+import { accountTable, demoTables, invoices, single, pathFor } from '../domain/navigation'
 import { amountSum, rowTotal } from '../domain/values'
 import { movements, type Movement } from '../domain/movements'
 import type { Row } from '../domain/types'
@@ -37,7 +37,7 @@ export function Activity({ row: x, party = false }: { row: Row; party?: boolean 
       columns={columns}
       rows={entries}
       rowKey={(r) => r.id}
-      rowHref={(r) => '#' + r.path}
+      rowHref={(r) => (demoTables.includes(r.table) ? '#' + r.path : undefined)}
       search={(e) => [e.side, fmt(e.date), money(rowTotal(e.row))].join(' ')}
       date={(x) => x.date}
       openingLabel={(from) => (carry(from) ? (from ? 'Devreden Bakiye' : 'Açılış Bakiyesi') : '')}
@@ -113,7 +113,7 @@ export function Contact({ row: x }: { row: Row }) {
           ]}
         />
         <div className="actions">
-          {[...invoices, 'receipts', 'payments'].map((k) => (
+          {[invoices[0], 'receipts'].map((k) => (
             <Button key={k} icon="plus" onClick={() => go(k + '/new', { party: x.id })}>
               {single(k)}
             </Button>
@@ -121,11 +121,6 @@ export function Contact({ row: x }: { row: Row }) {
           <Dropdown
             label="Diğer işlemler"
             items={[
-              {
-                label: 'Manuel cari hareketi',
-                icon: 'plus',
-                href: '#party-movements/new?party=' + x.id,
-              },
               { label: 'Yeni mahsup', icon: 'plus', href: '#contact-moves/new?party=' + x.id },
               { label: 'Yeni virman', icon: 'plus', href: '#contact-moves/virman?party=' + x.id },
               { label: 'Döviz bakiyeleri', icon: 'coins', href: '#fx-balances' },

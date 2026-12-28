@@ -7,7 +7,19 @@ function read<T>(path: string): T {
     readFileSync(new URL('../src/domain/' + path + '.json', import.meta.url), 'utf8'),
   ) as T
 }
-const { tableKeys } = read<{ tableKeys: string[] }>('modules')
+const { tableKeys, menuGroups } = read<{ tableKeys: string[]; menuGroups: { modules: string[] }[] }>(
+  'modules',
+)
+const enabled = menuGroups.flatMap((group) => group.modules)
+const retired = tableKeys.filter((key) => !enabled.includes(key))
+const aliases = read<Record<string, string>>('aliases')
+function retiredPath(path: string) {
+  const key = path.replace(/^#/, '').split(/[/?]/)[0]
+  return (
+    retired.includes((aliases[key] || key).split('/')[0]) ||
+    ['packing-list', 'timber-drivers', 'timber-sellers'].includes(key)
+  )
+}
 const catalog = read<Record<string, { tab: number }>>('catalog')
 const namesCount = readdirSync(new URL('../src/library/examples', import.meta.url)).filter((p) =>
   p.endsWith('.tsx'),
@@ -42,14 +54,20 @@ async function visit(page: Page, paths: string[]) {
       const main = document.querySelector('main')!
       const body = (main as HTMLElement).innerText
       return {
+        links: [...document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].map((a) => a.hash),
+        hash: location.hash,
         overflow: document.documentElement.scrollWidth - innerWidth,
         missing:
           !body.trim() || body.includes('Sayfa bulunamadı') || body.includes('Bu kayıt bulunamadı.'),
         badValue: /NaN|undefined|\[object Object\]/.test(body),
       }
     }, path)
+    const stale = stats.links.filter(retiredPath)
+    if (stale.length) errors.push(path + ' eski bağlantılar ' + stale.join(', '))
     if (stats.missing || stats.badValue || stats.overflow > 1)
-      errors.push(path + ' ' + JSON.stringify(stats))
+      errors.push(path + ' ' + JSON.stringify({ ...stats, links: undefined }))
+    if (retiredPath(path)) await expect(page).toHaveURL(/#summary-view$/)
+    else if (enabled.includes(path)) expect(stats.hash).toBe('#' + path)
     if (errors.length > 30) break
   }
   expect(errors).toEqual([])
@@ -73,7 +91,9 @@ test.describe('Gezinme', () => {
       'history',
     ])
   })
-  test('modül listeleri, yeni kayıt, detay ve düzenleme formları telefonda', async ({ page }) => {
+  test('kalan modüllerin listeleri, formları ve kaldırılanların eski adresleri telefonda', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     const company: Company = await page.evaluate(
       () => JSON.parse(localStorage.getItem('yalcinlar-demo-2541-v1')!).companies[0],
@@ -88,6 +108,9 @@ test.describe('Gezinme', () => {
       'settings',
       'tabs-form',
       'contact-moves/virman',
+      'papers/out',
+      'payment-form',
+      'sales-order-lines',
       'timber/new/receipts',
       'packing-list/view/' + company.tables['sales-invoices'][0].id,
     ])
@@ -124,10 +147,17 @@ test('tek mobil menüden her komponentin önizleme, kod ve özellik sekmelerine 
       await expect(page).toHaveURL('/components/' + name + suffix)
       await expect(page.locator('.example-box ' + content)).toBeVisible()
       const stats = await page.evaluate(() => ({
+        links: [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/#"]')].map(
+          (a) => a.hash,
+        ),
         overflow: document.documentElement.scrollWidth - innerWidth,
         text: document.querySelector('main')!.innerText,
       }))
-      if (stats.overflow > 1 || /NaN|undefined|\[object Object\]/.test(stats.text))
+      if (
+        stats.links.some(retiredPath) ||
+        stats.overflow > 1 ||
+        /NaN|undefined|\[object Object\]/.test(stats.text)
+      )
         errors.push(name + suffix)
     }
   }

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import type { Mode } from '../domain/types'
 
-export const modes: Record<Mode, string> = { classic: 'Klasik', compact: 'Kompakt', wide: 'Ferah' }
+export const modes: Record<Mode, string> = { classic: 'Klasik', wide: 'Ferah' }
 const key = 'defter-ui-mode'
 
 function isMode(value: unknown): value is Mode {
@@ -11,7 +11,7 @@ function isMode(value: unknown): value is Mode {
 function storedMode() {
   try {
     const value = localStorage.getItem(key)
-    if (isMode(value)) return value
+    if (value !== null) return isMode(value) ? value : 'classic'
   } catch {
     // Storage can be disabled. Keep the selection for this page.
   }
@@ -35,7 +35,8 @@ export function useDisplayMode(legacyMode?: Mode) {
 
   useEffect(() => {
     // Only the demo can supply the preference saved in older company databases.
-    if (isMode(legacyMode) && !storedMode()) saveMode(legacyMode)
+    const stored = storedMode()
+    if (stored || legacyMode) saveMode(stored ?? (isMode(legacyMode) ? legacyMode : 'classic'))
     function sync(event: StorageEvent) {
       if (event.key === key || event.key === null) setMode(storedMode() ?? 'classic')
     }

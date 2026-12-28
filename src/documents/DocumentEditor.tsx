@@ -13,7 +13,7 @@ import {
   Textarea,
   type Option,
 } from '../components'
-import { accountTable, itemTable, single } from '../domain/navigation'
+import { accountTable, itemTable, newPaperTitle, single } from '../domain/navigation'
 import {
   amountSum,
   calc,
@@ -66,9 +66,7 @@ export default function DocumentEditor({
   const startRate = record.rate || fx.rate(startCode, startDate)
   const back = fromPapers ? '#papers' : '#' + t + (editing ? '/view/' + record.id : '')
   const heading = fromPapers
-    ? receipt
-      ? 'Yeni alınan çek / senet'
-      : 'Yeni verilen çek / senet'
+    ? newPaperTitle(!receipt)
     : editing
       ? single(t) + ' düzenle'
       : 'Yeni ' + single(t)
@@ -130,7 +128,10 @@ export default function DocumentEditor({
     const currency = created?.currency || fx.code(id)
     patch({ party: id, currency, invoice: '' })
     setRate(inputNumber(fx.rate(currency, doc.date)))
-    setSelection((s) => ({ ...s, selected: [] }))
+    setSelection((s) => ({
+      ...s,
+      selected: s.selected.filter((key) => get('papers', key)?.party !== id),
+    }))
   }
   function selectInvoice(id: string) {
     const r = get(invTable, id)
@@ -276,10 +277,12 @@ export default function DocumentEditor({
       setError((err as Error).message)
     }
   }
-  const methods: Option[] = [
-    ['bank', 'Banka'],
-    ['cash', 'Nakit'],
-  ]
+  const methods: Option[] = fromPapers
+    ? []
+    : [
+        ['bank', 'Banka'],
+        ['cash', 'Nakit'],
+      ]
   if (!editing) {
     methods.push(
       ['Çek', receipt ? 'Çek' : 'Kendi çekimiz'],

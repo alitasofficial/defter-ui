@@ -2,7 +2,17 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { HeaderSearch } from '../layout/Navigation'
 import { useSearchShortcut } from '../layout/useSearchShortcut'
 import { useDemo } from './Demo'
-import { catalog, navItems, tableKeys, aliases, title, single, pathFor } from '../domain/navigation'
+import {
+  catalog,
+  demoTables,
+  standard,
+  aliases,
+  title,
+  single,
+  pathFor,
+  isDemoPath,
+} from '../domain/navigation'
+import { menuItems } from '../domain/menu'
 import { norm } from '../domain/values'
 import { Icon } from '../components'
 
@@ -12,26 +22,22 @@ function search(query: string, { rows, label }: ReturnType<typeof useDemo>) {
     result: Result[] = []
   const q = norm(query)
   function add(path: string, label: string, icon: string, hint = '') {
-    if (!path || seen.has(path) || result.length >= 25) return
+    if (!path || seen.has(path) || result.length >= 25 || !isDemoPath(path)) return
     seen.add(path)
     result.push({ path, label, icon, hint })
   }
   for (const s of rows('shortcuts'))
     if (s.path && s.name && norm(s.name).includes(q)) add(s.path, s.name, 'bookmark', 'Kısayol')
   if (!q) {
-    for (const k of [
-      'sales-invoices',
-      'purchase-invoices',
-      'receipts',
-      'payments',
-      'cariler',
-      'inventory-items',
-    ])
+    for (const k of ['sales-invoices', 'receipts', 'cariler', 'inventory-items'])
       add(k + '/new', 'Yeni ' + single(k), 'plus')
     add('tabs-form', 'Modüller', 'sliders-horizontal')
   } else {
-    for (const [k, t, icon] of navItems) if (norm(t).includes(q)) add(k, t, icon, 'Sayfa')
-    for (const k of tableKeys) {
+    for (const k of standard) {
+      const { name, icon } = menuItems.get(k)!
+      if (norm(name).includes(q)) add(k, name, icon, 'Sayfa')
+    }
+    for (const k of demoTables) {
       if (result.length >= 25) break
       for (const x of rows(k)) {
         const party = label('cariler', x.party)
@@ -57,7 +63,7 @@ function search(query: string, { rows, label }: ReturnType<typeof useDemo>) {
           add(
             pathFor(k, x.id),
             [x.code, x.ref, x.name || party || x.description].filter(Boolean).join(' · '),
-            navItems[catalog[k].tab][2],
+            menuItems.get(k)!.icon,
             single(k),
           )
       }

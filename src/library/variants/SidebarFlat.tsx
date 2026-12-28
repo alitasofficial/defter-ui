@@ -8,13 +8,10 @@ export default function Example() {
       items={[
         { href: '/#summary-view', label: 'Özet', icon: 'house' },
         { href: '/#cariler', label: 'Cariler', icon: 'users', count: 19 },
-        { href: '/#sales-orders', label: 'Satış Siparişleri', icon: 'clipboard-list', count: 0 },
+        { href: '/#sales-invoices', label: 'Satış Faturaları', icon: 'file-text', count: 0 },
         { href: '/#reports', label: 'Raporlar', icon: 'chart-column' },
+        { href: '/#tabs-form', label: 'Modüller', icon: 'sliders-horizontal' },
       ]}
-      tools={{
-        title: 'Örnek menü araçları',
-        items: [{ href: '/#tabs-form', label: 'Modüller', icon: 'sliders-horizontal' }],
-      }}
       footer={{ label: 'Yerel demo' }}
     />
   )

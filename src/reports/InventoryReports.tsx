@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import DemoLink from '../app/DemoLink'
 import { useDemo } from '../app/Demo'
 import { Card, DateRange, EmptyState, Select, StatCard, Table } from '../components'
 import { itemTable, pathFor, single, title } from '../domain/navigation'
@@ -37,7 +38,7 @@ function ledger(m: Model, item: string, dates: Period): Display {
     if (x.date === '0001-01-01' || x.date < dates.from) continue
     plus += Math.max(x.qty, 0)
     minus += Math.max(-x.qty, 0)
-    links.push('#' + pathFor(x.table, x.id))
+    links.push(pathFor(x.table, x.id))
     body.push([
       fmt(x.date),
       single(x.table),
@@ -54,7 +55,8 @@ function ledger(m: Model, item: string, dates: Period): Display {
     headers: ['Tarih', 'İşlem', 'Referans', 'Açıklama', 'Giriş', 'Çıkış', 'Bakiye'],
     rows: body,
     numeric: [4, 5, 6],
-    render: (row, i) => (i ? row.map((v, j) => (j === 2 ? <a href={links[i - 1]}>{v}</a> : v)) : row),
+    render: (row, i) =>
+      i ? row.map((v, j) => (j === 2 ? <DemoLink path={links[i - 1]}>{v}</DemoLink> : v)) : row,
     totals: ['Toplam', '', '', '', qty(plus), qty(minus), qty(balance)],
   }
 }

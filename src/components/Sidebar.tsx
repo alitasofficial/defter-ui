@@ -15,11 +15,10 @@ export type SidebarProps = {
   activeHref?: string
   items?: readonly SidebarItem[]
   groups?: readonly SidebarGroup[]
-  tools?: SidebarGroup
   footer?: { label: string; action?: ReactNode }
 }
 
-export function Sidebar({ label, activeHref, items, groups, tools, footer }: SidebarProps) {
+export function Sidebar({ label, activeHref, items, groups, footer }: SidebarProps) {
   function link(item: SidebarItem) {
     const active = item.href === activeHref
     return (
@@ -49,11 +48,6 @@ export function Sidebar({ label, activeHref, items, groups, tools, footer }: Sid
           ) : null,
         )}
       </nav>
-      {tools?.items.length ? (
-        <div className="rail-tools">
-          <nav aria-label={tools.title}>{tools.items.map(link)}</nav>
-        </div>
-      ) : null}
       {footer && (
         <div className="rail-end">
           <span>{footer.label}</span>

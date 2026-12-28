@@ -38,18 +38,7 @@
     "stock-ledger",
     "product-monthly"
   ],
-  "Duran Varlıklar": ["fixed-asset-summary-list", "depreciation-calculation-worksheet-list"],
-  "Maddi Olmayan Duran Varlıklar": [
-    "intangible-asset-summary-list",
-    "amortization-calculation-worksheet-list"
-  ],
-  "Gider Talepleri": ["expense-claims-summary-list"],
-  "Sermaye Hesapları": ["capital-accounts-summary-list"],
-  "Faturalanabilir Süre": ["billable-time-summary-list"],
-  "Personeller": ["employee-summary-list"],
-  "Maaş Bordroları": ["payslip-summary-list", "payslip-totals-per-item-and-employee-list"],
   "Özel Raporlar": ["custom-reports"],
-  "Yatırımlar": ["realized-investment-gains-summary-list"],
   "Çek ve Senetler": [
     "paper-portfolio",
     "paper-calendar",
@@ -57,6 +46,5 @@
     "paper-endorsed",
     "paper-party",
     "paper-upcoming"
-  ],
-  "Tomruk Takip": ["timber-drivers", "timber-sellers"]
+  ]
 }

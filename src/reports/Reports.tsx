@@ -10,7 +10,7 @@ import {
   Select,
   Table,
 } from '../components'
-import { pathFor, reportGroups, title, tableKeys } from '../domain/navigation'
+import { pathFor, reportGroups, title, demoTables } from '../domain/navigation'
 import type { Cell } from '../domain/types'
 import { amountSum, norm, today } from '../domain/values'
 import { ReportHeader } from './ReportHeader'
@@ -96,7 +96,7 @@ function StandardReport() {
           (!q || norm(r.join(' ')).includes(norm(q))),
       )
   const refs = new Map<string, string>()
-  for (const key of tableKeys) for (const r of rows(key)) if (r.ref) refs.set(r.ref, pathFor(key, r.id))
+  for (const key of demoTables) for (const r of rows(key)) if (r.ref) refs.set(r.ref, pathFor(key, r.id))
   const stock = k === 'inventory-quantity-summary'
   const numeric = stock ? [3, 4, 5, 6] : result.numeric || []
   const format = (r: Cell[]) =>

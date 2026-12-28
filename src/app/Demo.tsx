@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Button, Modal, Toast, type TableView } from '../components'
 import { model } from '../domain/model'
 import { fresh, readDatabase, storageKey, backupText } from '../domain/storage'
-import { parseRoute, pathFor, single, title } from '../domain/navigation'
+import { catalog, isDemoPage, parseRoute, pathFor, single, title } from '../domain/navigation'
 import { today, uid } from '../domain/values'
 import { moveKind } from '../domain/moves'
 import { download } from '../domain/files'
@@ -16,9 +16,14 @@ interface Confirmation {
   accept: string
   run: () => void
 }
+function demoRoute(path: string) {
+  const route = parseRoute(path)
+  const retired = Object.hasOwn(catalog, route.key) && !isDemoPage(route.key)
+  return retired ? { ...parseRoute('summary-view'), redirectedFrom: path } : route
+}
 function readRoute() {
   const path = location.hash.slice(1) || location.pathname.slice(1)
-  return parseRoute(path)
+  return demoRoute(path)
 }
 function useDemoState() {
   const [initial] = useState(readDatabase)
@@ -58,9 +63,14 @@ function useDemoState() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
   useEffect(() => {
+    if (
+      'redirectedFrom' in route &&
+      route.redirectedFrom === (location.hash.slice(1) || location.pathname.slice(1))
+    )
+      history.replaceState(null, '', '#summary-view')
     document.title = title(route.key) + ' · ' + company.name + ' · Demo'
     document.body.dataset.print = company.name + '   ·   DEMO   /   ' + data.fmt(today())
-  }, [company.name, data, route.key])
+  }, [company.name, data, route])
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [revision])
@@ -75,7 +85,7 @@ function useDemoState() {
       else history.pushState(null, '', hash)
     }
     ask(null)
-    setLocationState((last) => ({ route: parseRoute(path), draft, revision: last.revision + 1 }))
+    setLocationState((last) => ({ route: demoRoute(path), draft, revision: last.revision + 1 }))
   }
   function toast(text: string) {
     setMessage((m) => ({ text, id: m.id + 1 }))

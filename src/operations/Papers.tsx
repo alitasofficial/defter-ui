@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DemoLink from '../app/DemoLink'
 import { useDemo, useTableView } from '../app/Demo'
 import {
   Badge,
@@ -411,9 +412,9 @@ function Detail({ x }: { x: Row }) {
   const { label, fmt, money, go, route, locked, toast } = useDemo()
   const [dialog, setDialog] = useState(route.action === 'edit' ? 'edit' : '')
   const link = (key: string, id: string) => (
-    <a key={id} href={'#' + pathFor(key, id)}>
+    <DemoLink key={id} path={pathFor(key, id)}>
       {label(key, id) || 'İşlem'}
-    </a>
+    </DemoLink>
   )
   const events = (x.events || []).map((e, i) => {
     const before = x.events?.[i - 1]
@@ -455,7 +456,7 @@ function Detail({ x }: { x: Row }) {
                 variant={!i ? 'primary' : s === 'bounced' ? 'danger' : 'default'}
                 onClick={() =>
                   s === 'endorsed'
-                    ? go('payments/new', { paperMode: 'endorse', ciroId: x.id, fromPapers: true })
+                    ? go('papers/out', { paperMode: 'endorse', ciroId: x.id })
                     : setDialog(s)
                 }
               >

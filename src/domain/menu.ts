@@ -1,81 +1,25 @@
-import { navItems } from './navigation'
+import { moduleIds, navItems, standard } from './navigation'
+import { menuGroups } from './modules.json'
 import type { Company, MenuGroup, MenuGrouping } from './types'
 import { norm } from './values'
 
-export const menuItems = new Map(navItems.map(([key, name, icon]) => [key, { name, icon }]))
+export { moduleIds }
+export const defaultGroups: MenuGroup[] = menuGroups
+export const menuItems = new Map(
+  navItems.filter(([key]) => standard.includes(key)).map(([key, name, icon]) => [key, { name, icon }]),
+)
 
-// The original module order, including modules that start out hidden.
-export const defaultGroups: MenuGroup[] = [
-  {
-    id: 'finance',
-    title: 'Finans',
-    modules: [
-      'bank-and-cash-accounts',
-      'receipts',
-      'payments',
-      'inter-account-transfers',
-      'papers',
-      'bank-reconciliations',
-      'expense-claims',
-    ],
-  },
-  { id: 'contacts', title: 'Cari hesaplar', modules: ['cariler', 'contact-moves'] },
-  {
-    id: 'sales',
-    title: 'Satış',
-    modules: [
-      'sales-quotes',
-      'sales-orders',
-      'sales-invoices',
-      'credit-notes',
-      'late-payment-fees',
-      'delivery-notes',
-      'billable-time',
-      'withholding-tax-receipts',
-    ],
-  },
-  {
-    id: 'purchases',
-    title: 'Satın alma',
-    modules: [
-      'purchase-quotes',
-      'purchase-orders',
-      'purchase-invoices',
-      'debit-notes',
-      'goods-receipts',
-    ],
-  },
-  {
-    id: 'books',
-    title: 'Envanter ve muhasebe',
-    modules: [
-      'inventory-items',
-      'inventory-transfers',
-      'inventory-write-offs',
-      'production-orders',
-      'projects',
-      'employees',
-      'payslips',
-      'investments',
-      'fixed-assets',
-      'depreciation-entries',
-      'intangible-assets',
-      'amortization-entries',
-      'capital-accounts',
-      'special-accounts',
-      'journal-entries',
-      'folders',
-    ],
-  },
-  { id: 'operations', title: 'Operasyonlar', modules: ['timber', 'vehicles', 'shipments', 'expenses'] },
-  {
-    id: 'movements',
-    title: 'Hareketler ve stok',
-    modules: ['party-movements', 'account-movements', 'stock-counts', 'stock-adjustments'],
-  },
-  { id: 'management', title: 'Yönetim', modules: ['reports', 'settings'] },
-]
-export const moduleIds = defaultGroups.flatMap((group) => group.modules)
+export function orderedModules({ visible, menuOrder: saved = [] }: Company) {
+  const enabled = visible.filter((k) => moduleIds.includes(k))
+  const partial = [...new Set(saved.filter((k) => moduleIds.includes(k)))]
+  const list = partial.filter((k) => enabled.includes(k)).join() === enabled.join() ? partial : enabled
+  for (const k of moduleIds)
+    if (!list.includes(k)) {
+      const next = moduleIds.slice(moduleIds.indexOf(k) + 1).find((n) => list.includes(n))
+      list.splice(next ? list.indexOf(next) : list.length, 0, k)
+    }
+  return list
+}
 
 export function menuGrouping(company: Company): MenuGrouping {
   if (company.menuGrouping) return company.menuGrouping
@@ -116,11 +60,11 @@ export function assignGroup(groups: MenuGroup[], key: string, id: string) {
   })
 }
 
-export function validGrouping(grouping: MenuGrouping) {
+export function validGrouping(grouping: MenuGrouping, keys = moduleIds) {
   if (typeof grouping?.enabled !== 'boolean' || !Array.isArray(grouping.groups)) return false
   const ids = new Set<string>()
   const titles = new Set(['grupsuz'])
-  const available = new Set(moduleIds)
+  const available = new Set(keys)
   for (const group of grouping.groups) {
     if (
       typeof group?.id !== 'string' ||

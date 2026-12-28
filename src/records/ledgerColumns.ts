@@ -1,8 +1,6 @@
 import type { Column } from '../components'
 import type { Model } from '../domain/model'
-import type { Row } from '../domain/types'
-import { movements, type Movement } from '../domain/movements'
-import { accountTable } from '../domain/navigation'
+import type { Movement } from '../domain/movements'
 
 // Sum signed debits and credits in kuruş. A closing balance is the latest
 // snapshot for one account, even when a user changes the table sort order.
@@ -43,15 +41,4 @@ export function ledgerColumns<T>(
       },
     },
   ]
-}
-
-export function manualColumns(m: Model, table: string) {
-  const party = table === 'party-movements'
-  const owner = party ? 'cariler' : accountTable
-  const index = new Map<Row, Movement>()
-  const ids = new Set(m.rows(table).map((r) => (party ? r.party : r.bank)))
-  for (const id of ids) {
-    if (id) for (const e of movements(m, owner, id).entries) if (e.table === table) index.set(e.row, e)
-  }
-  return ledgerColumns<Row>(m, (r) => index.get(r))
 }

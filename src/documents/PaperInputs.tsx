@@ -226,7 +226,8 @@ export function savePapers(
   if (problem) throw Error(problem)
   const tx = papers.transaction({ ...out, bank: '' }, docs, endorse)
   papers.attach(tx, docs, endorse)
-  const path = docs.length === 1 ? pathFor('papers', docs[0].id) : pathFor(table, tx.id)
+  const path =
+    docs.length === 1 ? pathFor('papers', docs[0].id) : receipt ? pathFor(table, tx.id) : 'papers'
   m.change(
     (c) => {
       if (endorse) c.tables.papers = c.tables.papers.map((r) => docs.find((d) => d.id === r.id) ?? r)
@@ -236,7 +237,10 @@ export function savePapers(
     single(table) + ' · ' + tx.method + ' · ' + tx.ref,
     path,
   )
-  if (more) m.go(table + '/new', { paperMode: method })
+  if (more)
+    m.go(m.route.key === 'papers' ? (receipt ? 'papers/new' : 'papers/out') : table + '/new', {
+      paperMode: method,
+    })
   else m.go(path)
   m.toast(docs.length + ' belge kaydedildi · ' + m.money(tx.amount))
 }

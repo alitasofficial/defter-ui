@@ -1,80 +1,27 @@
 import { useState, type ReactNode } from 'react'
 import { useDemo } from '../app/Demo'
 import { Button, Checkbox, PageHeader, Tabs } from '../components'
-import { standard } from '../domain/navigation'
-import { defaultGroups, menuGrouping, menuItems, moduleIds as ids } from '../domain/menu'
+import { defaultGroups, menuGrouping, menuItems, moduleIds as ids, orderedModules } from '../domain/menu'
 import MenuOrder from './MenuOrder'
 
 const children: Record<string, string[]> = {
-  'bank-and-cash-accounts': [
-    'receipts',
-    'payments',
-    'inter-account-transfers',
-    'papers',
-    'bank-reconciliations',
-    'account-movements',
-    'expenses',
-  ],
-  vehicles: ['shipments'],
-  cariler: [
-    'party-movements',
-    'contact-moves',
-    'sales-quotes',
-    'sales-orders',
-    'sales-invoices',
-    'delivery-notes',
-    'purchase-quotes',
-    'purchase-orders',
-    'purchase-invoices',
-    'goods-receipts',
-  ],
-  'sales-invoices': ['credit-notes', 'late-payment-fees', 'billable-time', 'withholding-tax-receipts'],
-  'purchase-invoices': ['debit-notes'],
-  'inventory-items': [
-    'stock-counts',
-    'stock-adjustments',
-    'inventory-transfers',
-    'inventory-write-offs',
-    'production-orders',
-  ],
-  employees: ['payslips'],
-  'fixed-assets': ['depreciation-entries'],
-  'intangible-assets': ['amortization-entries'],
+  'bank-and-cash-accounts': ['receipts', 'papers'],
+  cariler: ['contact-moves', 'sales-invoices'],
 }
-const popular = new Set([
-  'bank-and-cash-accounts',
-  'receipts',
-  'payments',
-  'bank-reconciliations',
-  'cariler',
-  'sales-invoices',
-  'purchase-invoices',
-  'employees',
-  'payslips',
-])
+const popular = new Set(['bank-and-cash-accounts', 'receipts', 'cariler', 'sales-invoices'])
 const nested = new Set(Object.values(children).flat())
-const roots = ids.filter((k) => !nested.has(k))
-function initialOrder(visible: string[], saved: string[] = []) {
-  const enabled = visible.filter((k) => ids.includes(k))
-  const partial = [...new Set(saved.filter((k) => ids.includes(k)))]
-  const list = partial.filter((k) => enabled.includes(k)).join() === enabled.join() ? partial : enabled
-  for (const k of ids)
-    if (!list.includes(k)) {
-      const next = ids.slice(ids.indexOf(k) + 1).find((n) => list.includes(n))
-      list.splice(next ? list.indexOf(next) : list.length, 0, k)
-    }
-  return list
-}
+const roots = ids.filter((k) => k !== 'tabs-form' && !nested.has(k))
+
 export default function Modules() {
   const { company, change, go, toast } = useDemo()
   const [tab, setTab] = useState('choose')
   const [enabled, setEnabled] = useState(() => new Set(company.visible.filter((k) => ids.includes(k))))
-  const [order, setOrder] = useState(() => initialOrder(company.visible, company.menuOrder))
+  const [order, setOrder] = useState(() => orderedModules(company))
   const [grouping, setGrouping] = useState(() => menuGrouping(company))
   const visible = order.filter((k) => enabled.has(k))
   function apply() {
     change((c) => {
-      c.visible = ['summary-view', ...visible, 'tabs-form']
+      c.visible = ['summary-view', ...visible]
       c.menuOrder = order
       c.menuGrouping = grouping
     }, 'Menü düzenlendi')
@@ -84,7 +31,7 @@ export default function Modules() {
   function reset() {
     setOrder(ids)
     setGrouping({ enabled: true, groups: defaultGroups })
-    setEnabled(new Set(ids.filter((k) => standard.includes(k))))
+    setEnabled(new Set(ids))
   }
   function tree(keys: string[]): ReactNode {
     return (

@@ -8,8 +8,8 @@ import {
   type SidebarItem,
   type SidebarProps,
 } from '../components'
-import { menuGrouping, menuItems, menuSections } from '../domain/menu'
-import { catalog, navItems, tableKeys, single, title } from '../domain/navigation'
+import { menuGrouping, menuItems, menuSections, orderedModules } from '../domain/menu'
+import { catalog, navItems, demoTables, newPaperTitle, single, title } from '../domain/navigation'
 import { Brand, DisplayModeMenu } from '../layout/Navigation'
 import { useDemo } from './Demo'
 import Search from './Search'
@@ -20,7 +20,7 @@ function Crumb() {
     get,
   } = useDemo()
   const record = get(key, id)
-  const inModule = tableKeys.includes(key)
+  const inModule = demoTables.includes(key)
   const back =
     inModule && action
       ? key
@@ -30,19 +30,19 @@ function Crumb() {
           ? 'reports'
           : catalog[key]?.tab === 38 && key !== 'settings'
             ? 'settings'
-            : key === 'packing-list'
-              ? 'shipments'
-              : ''
+            : ''
   const heading =
-    action === 'new'
-      ? 'Yeni ' + single(key)
-      : action === 'edit'
-        ? single(key) + ' · Düzenle'
-        : action === 'lines'
-          ? 'Satırlar'
-          : action === 'virman'
-            ? 'Yeni virman'
-            : record?.name || record?.ref || title(key)
+    key === 'papers' && (action === 'out' || action === 'new')
+      ? newPaperTitle(action === 'out')
+      : action === 'new'
+        ? 'Yeni ' + single(key)
+        : action === 'edit'
+          ? single(key) + ' · Düzenle'
+          : action === 'lines'
+            ? 'Satırlar'
+            : action === 'virman'
+              ? 'Yeni virman'
+              : record?.name || record?.ref || title(key)
   return (
     <Breadcrumbs items={back ? [{ label: title(back), href: '#' + back }, { label: heading }] : []} />
   )
@@ -101,9 +101,10 @@ function useDemoSidebar(): SidebarProps {
     reset,
   } = useDemo()
   const selected = menuItems.has(key) ? key : navItems[catalog[key]?.tab]?.[0] || key
-  const list = company.visible.filter((k) => k !== 'tabs-form')
-  if (!list.includes(selected) && tableKeys.includes(selected))
-    list.splice(Math.max(1, list.length - 2), 0, selected)
+  const list = [
+    'summary-view',
+    ...orderedModules(company).filter((k) => company.visible.includes(k) || k === selected),
+  ]
   const { loose, groups } = menuSections(list, menuGrouping(company))
   function link(k: string): SidebarItem {
     const { name, icon } = menuItems.get(k)!
@@ -111,7 +112,7 @@ function useDemoSidebar(): SidebarProps {
       href: '#' + k,
       label: name,
       icon: icon as SidebarItem['icon'],
-      count: tableKeys.includes(k) ? num(rows(k).length, 0) : undefined,
+      count: demoTables.includes(k) ? num(rows(k).length, 0) : undefined,
     }
   }
   return {
@@ -119,7 +120,6 @@ function useDemoSidebar(): SidebarProps {
     activeHref: '#' + selected,
     items: loose.map(link),
     groups: groups.map(({ title, modules }) => ({ title, items: modules.map(link) })),
-    tools: { title: 'Araçlar', items: [link('tabs-form')] },
     footer: {
       label: temporary ? 'Geçici demo' : 'Yerel demo',
       action: <button onClick={reset}>Sıfırla</button>,

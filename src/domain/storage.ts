@@ -1,6 +1,6 @@
 import { seedTables } from './seed'
 import { standard, navItems, tableKeys } from './navigation'
-import { validGrouping } from './menu'
+import { moduleIds, validGrouping } from './menu'
 import { uid, validDate } from './values'
 import * as trade from './trade'
 import * as timber from './timber'
@@ -45,6 +45,31 @@ function decode(text: string) {
   })
 }
 const object = (v: unknown) => !!v && typeof v === 'object' && !Array.isArray(v)
+const savedModuleIds = navItems.map(([key]) => key).filter((key) => key !== 'summary-view')
+
+// Older menus included all tables, with Modüller outside the scrollable list.
+// Narrow only the navigation preferences, keeping ledger entries and related records intact.
+function migrateMenu(c: Company) {
+  const ordered = (keys: string[]) => [
+    ...new Set([...keys.filter((k) => moduleIds.includes(k)), 'tabs-form']),
+  ]
+  c.visible = ['summary-view', ...ordered(c.visible)]
+  const legacy = !c.menuOrder?.includes('tabs-form')
+  if (c.menuOrder) c.menuOrder = ordered(c.menuOrder)
+  if (!c.menuGrouping) return
+  const groups = c.menuGrouping.groups
+  if (legacy && !groups.some((g) => g.modules.includes('tabs-form'))) {
+    const management =
+      groups.find((g) => g.modules.includes('settings')) ??
+      groups.find((g) => g.modules.includes('reports'))
+    management?.modules.push('tabs-form')
+  }
+  c.menuGrouping.groups = groups.flatMap((group) => {
+    const modules = group.modules.filter((k) => moduleIds.includes(k))
+    return !modules.length && group.modules.length ? [] : [{ ...group, modules }]
+  })
+}
+
 function verify(c: Company) {
   if (
     !object(c) ||
@@ -54,18 +79,25 @@ function verify(c: Company) {
     ![c.users, c.history, c.outbox, c.visible].every(Array.isArray) ||
     !c.users.every((u) => u && typeof u.name === 'string') ||
     !c.visible.every((k) => navItems.some((n) => n[0] === k)) ||
-    (c.menuGrouping !== undefined && !validGrouping(c.menuGrouping)) ||
+    (c.menuOrder !== undefined &&
+      (!Array.isArray(c.menuOrder) ||
+        !c.menuOrder.every((key) => navItems.some(([id]) => id === key)))) ||
+    (c.menuGrouping !== undefined && !validGrouping(c.menuGrouping, savedModuleIds)) ||
     ![c.filters, c.settings, c.preferences].every(object)
   )
     throw Error(invalid)
   for (const k of tableKeys.slice(36)) {
     if (c.tables[k] == null) {
       c.tables[k] = []
-      for (const a of [c.visible, c.menuOrder])
-        if (Array.isArray(a) && !a.includes(k))
-          a.splice(a.indexOf('reports') === -1 ? a.length : a.indexOf('reports'), 0, k)
+      if (!moduleIds.includes(k)) continue
+      for (const list of [c.visible, c.menuOrder]) {
+        if (!list || list.includes(k)) continue
+        const next = moduleIds.slice(moduleIds.indexOf(k) + 1).find((id) => list.includes(id))
+        list.splice(next ? list.indexOf(next) : list.length, 0, k)
+      }
     }
   }
+  migrateMenu(c)
   if (!tableKeys.every((k) => Array.isArray(c.tables[k]))) throw Error(invalid)
   for (const [key, items] of Object.entries(c.tables)) {
     if (!/^[a-z0-9-]+$/.test(key) || !Array.isArray(items)) throw Error(invalid)

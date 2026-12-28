@@ -1,5 +1,6 @@
 import { BalancePreview } from '../operations/ContactMoves'
 import { useState, type ReactNode } from 'react'
+import DemoLink from '../app/DemoLink'
 import { useDemo } from '../app/Demo'
 import { Badge, Button, Card, InfoGrid, LinkButton, PageHeader, StatCard, Table } from '../components'
 import {
@@ -12,15 +13,13 @@ import {
   pathFor,
   tableKeys,
 } from '../domain/navigation'
-import { converts } from '../domain/modules.json'
-import { amountSum, calc, caption, rowTotal } from '../domain/values'
+import { amountSum, calc, rowTotal } from '../domain/values'
 import { moveKind } from '../domain/moves'
-import { sourceOK } from '../domain/trade'
 import type { Row } from '../domain/types'
 import { Activity, Contact } from './Activity'
-import { conversion, duplicate } from './actions'
+import { receiptForInvoice, duplicate } from './actions'
 import { tone } from './columns'
-import { MailDialog, ReturnDialog, PriceDialog, QuoteDialog } from './DetailDialogs'
+import { MailDialog, PriceDialog } from './DetailDialogs'
 
 type Props = { table: string; row: Row }
 function Stats({ table: t, row: x }: Props) {
@@ -58,18 +57,10 @@ function Stats({ table: t, row: x }: Props) {
 function Details({ table: t, row: x }: Props) {
   const { company, label, get, fx, state, num, money, fmt } = useDemo()
   const document = x.documentTitle || (t === 'contact-moves' ? moveKind(x) : single(t))
-  const inv =
-    t === 'shipments'
-      ? get(invoices[0], x.invoice)
-        ? invoices[0]
-        : invoices[1]
-      : t === 'receipts'
-        ? invoices[0]
-        : invoices[1]
-  const status = x.paymentStatus || state(t, x)
+  const status = state(t, x)
   function linked(k: string, id?: string) {
     const target = get(k, id)
-    return target ? <a href={'#' + pathFor(k, target.id)}>{label(k, id)}</a> : null
+    return target ? <DemoLink path={pathFor(k, target.id)}>{label(k, id)}</DemoLink> : null
   }
   const items: [string, ReactNode][] = [
     ['Belge', document],
@@ -102,7 +93,7 @@ function Details({ table: t, row: x }: Props) {
     ['Hedef cari', linked('cariler', x.toParty)],
     ['Hesap', linked(accountTable, x.bank)],
     ['Alıcı hesap', linked(accountTable, x.toBank)],
-    ['Bağlı fatura', linked(inv, x.invoice)],
+    ['Bağlı fatura', linked(invoices[0], x.invoice)],
     ['Personel', linked('employees', x.employee)],
     ['Proje', linked('projects', x.project)],
     ['E-posta', x.email],
@@ -115,21 +106,6 @@ function Details({ table: t, row: x }: Props) {
     ['Birim maliyeti', x.cost != null && money(x.cost)],
     ['Fiyat', x.price != null && money(x.price)],
     ['Açılış', x.opening != null && (t === itemTable ? num(x.opening, 3) : money(x.opening))],
-    ['Çıkış deposu', x.fromLocation],
-    ['Giriş deposu', x.toLocation],
-    ['Şoför', x.driver],
-    ['Araç', caption(get('vehicles', x.vehicle))],
-    ['Ödeyen', x.paymentResponsibility],
-    ['Nakliye', x.freight != null && money(x.freight)],
-    ['Kategori', x.category],
-    ['Bölüm', x.department],
-    [
-      'Yön',
-      x.side &&
-        ({ in: 'Giriş', out: 'Çıkış', debit: 'Borç', credit: 'Alacak' } as Record<string, string>)[
-          x.side
-        ],
-    ],
     ['Açıklama', x.description],
   ]
   return (
@@ -232,7 +208,7 @@ function Links({ table: t, row: x }: Props) {
         rows={links.map(([k, r]) => [
           fmt(r.date),
           k === 'contact-moves' ? moveKind(r) : single(k),
-          <a href={'#' + pathFor(k, r.id)}>{r.ref || r.name}</a>,
+          <DemoLink path={pathFor(k, r.id)}>{r.ref || r.name}</DemoLink>,
           r.description,
           money(r.freight ?? rowTotal(r)),
         ])}
@@ -243,52 +219,22 @@ function Links({ table: t, row: x }: Props) {
 }
 export default function RecordDetail({ table: t, row: x }: Props) {
   const m = useDemo()
-  const { go, remove, books, toast, remaining, rows, get, label, commit } = m
+  const { go, remove, books, rows, label } = m
   const [dialog, setDialog] = useState('')
   const dialogs = { table: t, row: x, close: () => setDialog('') }
   const immutable = !!x.paperIds
-  const isInvoice = invoices.includes(t),
-    account = t === accountTable,
+  const account = t === accountTable,
     item = t === itemTable
   const expense = rows('expenses').find((r) => r.sourceTable === t && r.source === x.id)
-  const destinations = ((converts as Record<string, string[]>)[t] || []).filter(
-    (k) => !['receipts', 'payments'].includes(k) || books.open(t, x) > 0,
-  )
-  function convert(dest: string) {
-    if (['credit-notes', 'debit-notes'].includes(dest)) {
-      if (!remaining(dest, x, '').some((n: number) => n > 0))
-        return toast('Bu faturanın iade edilebilir miktarı kalmadı.')
-      return setDialog('return')
-    }
-    go(dest + '/new', conversion(t, x, dest, m))
-  }
   const tools = (
     <>
-      {destinations.map((dest, i) => (
+      {t === 'sales-invoices' && books.open(t, x) > 0 && (
         <Button
-          key={dest}
-          variant={i ? 'default' : 'primary'}
-          icon={i ? 'plus' : 'arrow-right'}
-          onClick={() => convert(dest)}
-        >
-          {dest === 'payments'
-            ? 'Ödeme yap'
-            : dest === 'receipts'
-              ? 'Tahsil et'
-              : dest.includes('invoices')
-                ? 'Faturaya dönüştür'
-                : single(dest) + ' oluştur'}
-        </Button>
-      ))}
-      {t === 'shipments' && (
-        <Button
-          icon="check"
           variant="primary"
-          onClick={() =>
-            commit(t, { ...x, paymentStatus: x.paymentStatus === 'Ödendi' ? 'Ödenmedi' : 'Ödendi' })
-          }
+          icon="arrow-right"
+          onClick={() => go('receipts/new', receiptForInvoice(x, m))}
         >
-          {x.paymentStatus === 'Ödendi' ? 'Ödenmedi' : 'Ödendi'} işaretle
+          Tahsil et
         </Button>
       )}
       {!immutable && !expense && (
@@ -296,7 +242,7 @@ export default function RecordDetail({ table: t, row: x }: Props) {
           Düzenle
         </LinkButton>
       )}
-      {!immutable && !['expenses', 'shipments', 'contact-moves'].includes(t) && (
+      {!immutable && t !== 'contact-moves' && (
         <Button icon="copy" onClick={() => go(t + '/new', duplicate(t, x, m))}>
           Çoğalt
         </Button>
@@ -319,9 +265,7 @@ export default function RecordDetail({ table: t, row: x }: Props) {
     <>
       <PageHeader title={x.name || x.ref || single(t)} actions={tools} />
       {dialog === 'mail' && <MailDialog {...dialogs} />}
-      {dialog === 'return' && <ReturnDialog {...dialogs} />}
       {dialog === 'prices' && <PriceDialog {...dialogs} />}
-      {dialog === 'state' && <QuoteDialog {...dialogs} />}
       {t === 'cariler' ? (
         <Contact row={x} />
       ) : (
@@ -345,36 +289,6 @@ export default function RecordDetail({ table: t, row: x }: Props) {
             </Card>
           )}
           <div className="actions mb">
-            {isInvoice && (
-              <LinkButton href={'#shipments/new?invoice=' + x.id} icon="plus">
-                Sevkiyat oluştur
-              </LinkButton>
-            )}
-            {(t === invoices[0] || (t === 'shipments' && get(invoices[0], x.invoice))) && (
-              <LinkButton href={'#packing-list/view/' + (isInvoice ? x.id : x.invoice)} icon="package">
-                Paket listesi
-              </LinkButton>
-            )}
-            {t === 'vehicles' && (
-              <LinkButton href={'#shipments/new?vehicle=' + x.id} icon="plus">
-                Sevkiyat oluştur
-              </LinkButton>
-            )}
-            {account && (
-              <LinkButton href={'#account-movements/new?bank=' + x.id} icon="plus">
-                Manuel hesap hareketi
-              </LinkButton>
-            )}
-            {sourceOK(t, x) &&
-              (expense ? (
-                <LinkButton href={'#' + pathFor('expenses', expense.id)}>
-                  Masraf · {expense.ref}
-                </LinkButton>
-              ) : (
-                <LinkButton href={'#expenses/new?sourceTable=' + t + '&source=' + x.id} icon="plus">
-                  Masraf olarak sınıflandır
-                </LinkButton>
-              ))}
             {item && x.kind !== 'service' && (
               <LinkButton icon="list" href={'#stock-ledger?item=' + x.id}>
                 Stok hareketleri
@@ -383,11 +297,6 @@ export default function RecordDetail({ table: t, row: x }: Props) {
             {item && (
               <Button icon="history" onClick={() => setDialog('prices')}>
                 Son fiyatlar
-              </Button>
-            )}
-            {t.endsWith('-quotes') && (
-              <Button icon="check" onClick={() => setDialog('state')}>
-                Durum değiştir
               </Button>
             )}
             {x.paperIds?.map((k) => (
@@ -400,35 +309,32 @@ export default function RecordDetail({ table: t, row: x }: Props) {
                 Cari ekstresi
               </LinkButton>
             )}
-            {(account ? ['receipts', 'payments', 'inter-account-transfers'] : item ? invoices : []).map(
-              (dest) => (
-                <Button
-                  icon="plus"
-                  key={dest}
-                  onClick={() =>
-                    go(
-                      dest + '/new',
-                      account
-                        ? { bank: x.id }
-                        : {
-                            lines: [
-                              {
-                                item: x.id,
-                                description: x.name,
-                                qty: 1,
-                                unit: x.unit,
-                                price: dest === invoices[0] ? x.price : x.cost,
-                                tax: x.tax,
-                                discount: 0,
-                              },
-                            ],
-                          },
-                    )
-                  }
-                >
-                  {single(dest)}
-                </Button>
-              ),
+            {account && (
+              <Button icon="plus" onClick={() => go('receipts/new', { bank: x.id })}>
+                {single('receipts')}
+              </Button>
+            )}
+            {item && (
+              <Button
+                icon="plus"
+                onClick={() =>
+                  go('sales-invoices/new', {
+                    lines: [
+                      {
+                        item: x.id,
+                        description: x.name,
+                        qty: 1,
+                        unit: x.unit,
+                        price: x.price,
+                        tax: x.tax,
+                        discount: 0,
+                      },
+                    ],
+                  })
+                }
+              >
+                {single('sales-invoices')}
+              </Button>
             )}
           </div>
           <Lines table={t} row={x} />

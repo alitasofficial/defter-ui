@@ -27,12 +27,12 @@ test('grup düzenleme, atama ve sıralama Uygula ile kalıcı olur', async ({ pa
   await button(page, 'Ekle').click()
   await expect(dialog.getByRole('alert')).toContainText('zaten kullanılıyor')
   await name.fill('Günlük')
-  for (const label of ['Cariler', 'Ödemeler'])
+  for (const label of ['Cariler', 'Çek ve Senetler'])
     await dialog.getByRole('checkbox', { name: label, exact: true }).check()
   await button(page, 'Ekle').click()
   await page.getByLabel('Tahsilatlar grubu', { exact: true }).selectOption({ label: 'Günlük' })
   await button(page, 'Günlük grubu yukarı').click()
-  await button(page, 'Ödemeler yukarı').click()
+  await button(page, 'Çek ve Senetler yukarı').click()
   await button(page, 'Günlük grubunu düzenle').click()
   await name.fill('Günlük işlemler')
   await button(page, 'Kaydet').click()
@@ -43,7 +43,7 @@ test('grup düzenleme, atama ve sıralama Uygula ile kalıcı olur', async ({ pa
   await page.reload()
   const group = menu.getByRole('group', { name: 'Günlük işlemler' })
   await expect(group).toBeVisible()
-  expect(await links(group)).toEqual(['#payments', '#receipts', '#cariler'])
+  expect(await links(group)).toEqual(['#papers', '#receipts', '#cariler'])
   expect((await menu.locator('h2').allTextContents()).slice(-2)).toEqual(['Günlük işlemler', 'Yönetim'])
   const after = await links(menu)
   expect(after[0]).toBe('#summary-view')
@@ -75,7 +75,7 @@ test('grupsuz menü, gizli modül, silme ve geri alma bağlantıları korur', as
   await button(page, 'Grubu sil').click()
   await button(page, 'Uygula').click()
   await expect(menu.getByRole('heading', { name: 'Finans' })).toHaveCount(0)
-  await expect(menu.locator('a[href="#payments"]')).toHaveCount(1)
+  await expect(menu.locator('a[href="#papers"]')).toHaveCount(1)
   await button(page, 'alitas').click()
   await button(page, 'Son işlemi geri al').click()
   await expect(menu.getByRole('heading', { name: 'Finans' })).toHaveCount(1)
@@ -134,14 +134,170 @@ test('Sidebar örneği ve katalog aynı başlık ve satır stillerini kullanır'
         count.padding,
       ]
     })
-  for (const mode of ['Klasik', 'Kompakt', 'Ferah']) {
+  for (const mode of ['Klasik', 'Ferah']) {
     await page.locator('#top button.drop:not(.userbtn)').click()
     await page.locator('.popover').getByRole('button', { name: mode, exact: true }).click()
     expect(await styles(example)).toEqual(await styles(page.locator('#rail .sidebar')))
   }
   await page.getByRole('link', { name: 'Grupsuz menü' }).click()
   await expect(example.locator('h2')).toHaveCount(0)
-  await expect(example.locator('[href="/#sales-orders"] .count')).toHaveText('0')
-  await expect(example.locator('.rail-tools a')).toHaveAttribute('href', '/#tabs-form')
+  await expect(example.locator('[href="/#sales-invoices"] .count')).toHaveText('0')
+  await expect(example.locator('nav a').last()).toHaveAttribute('href', '/#tabs-form')
   expect(await page.evaluate(() => localStorage.getItem('yalcinlar-demo-2541-v1'))).toBeNull()
+})
+
+const demoLinks = [
+  '#summary-view',
+  '#bank-and-cash-accounts',
+  '#receipts',
+  '#papers',
+  '#cariler',
+  '#contact-moves',
+  '#sales-invoices',
+  '#inventory-items',
+  '#journal-entries',
+  '#reports',
+  '#settings',
+  '#tabs-form',
+]
+
+test('12 başlıklı menüde Modüller kayar, taşınabilir ve grubu kaydedilir', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 365 })
+  await page.goto('/#bank-and-cash-accounts')
+  const menu = mainMenu(page)
+  await expect(menu.locator('a')).toHaveCount(12)
+  expect(await links(menu)).toEqual(demoLinks)
+  const modules = menu.getByRole('link', { name: 'Modüller' })
+  await expect(modules).not.toBeInViewport()
+  for (const mode of ['Ferah', 'Klasik']) {
+    await page.locator('#top button.drop:not(.userbtn)').click()
+    await page.locator('.popover').getByRole('button', { name: mode, exact: true }).click()
+    const sizes = await menu
+      .locator('a > span:first-of-type')
+      .evaluateAll((labels) =>
+        Array.from(
+          new Set(
+            labels.map((n) => getComputedStyle(n).fontSize + ' ' + n.getBoundingClientRect().height),
+          ),
+        ),
+      )
+    expect(sizes).toEqual(['12px 15'])
+  }
+  await menu.evaluate((n) => {
+    n.scrollTop = n.scrollHeight
+  })
+  await expect(modules).toBeInViewport()
+  await expect(menu.getByRole('link', { name: 'Özet' })).not.toBeInViewport()
+  await modules.click()
+  const choices = page.locator('#nav-list a')
+  await expect(choices).toHaveCount(10)
+  expect(await links(page.locator('#nav-list'))).toEqual(demoLinks.slice(1, -1))
+  await button(page, 'Menü sırası').click()
+  await page.getByLabel('Modüller grubu', { exact: true }).selectOption({ label: 'Finans' })
+  await button(page, 'Modüller yukarı').click()
+  await button(page, 'Uygula').click()
+  await page.reload()
+  const finance = menu.getByRole('group', { name: 'Finans' })
+  await expect(finance.getByRole('link', { name: 'Modüller' })).toBeVisible()
+  expect(await links(finance)).toEqual(['#bank-and-cash-accounts', '#receipts', '#tabs-form', '#papers'])
+  await openOrder(page)
+  await button(page, 'Varsayılanlara dön').click()
+  await button(page, 'Uygula').click()
+  expect(await links(menu)).toEqual(demoLinks)
+})
+
+test('gizli modül doğrudan açıldığında kaydedilmiş sırada geçici olarak görünür', async ({ page }) => {
+  await openOrder(page)
+  const menu = mainMenu(page)
+  await button(page, 'Tahsilatlar aşağı').click()
+  await button(page, 'Modül seçimi').click()
+  await page.getByRole('checkbox', { name: 'Tahsilatlar', exact: true }).uncheck()
+  await button(page, 'Uygula').click()
+  const finance = menu.getByRole('group', { name: 'Finans' })
+  await expect(finance.locator('a')).toHaveCount(2)
+  await page.goto('/#receipts')
+  await expect(finance.locator('[aria-current="page"]')).toHaveAttribute('href', '#receipts')
+  expect(await links(finance)).toEqual(['#bank-and-cash-accounts', '#papers', '#receipts'])
+  await finance.getByRole('link', { name: /Çek ve Senetler/ }).click()
+  await expect(finance.locator('a')).toHaveCount(2)
+  expect(await links(finance)).toEqual(['#bank-and-cash-accounts', '#papers'])
+})
+
+test('eski şirket ayarları ve kısayolları kaldırılan sayfaları geri getirmez', async ({ page }) => {
+  const key = 'yalcinlar-demo-2541-v1'
+  await page.goto('/#tabs-form')
+  await expect(page.locator('main h1')).toHaveText('Modüller')
+  const original = await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key)!)
+    const company = db.companies[0]
+    company.visible = [
+      'summary-view',
+      'payments',
+      'receipts',
+      'sales-orders',
+      'cariler',
+      'reports',
+      'settings',
+      'tabs-form',
+    ]
+    company.menuOrder = company.visible.slice(1, -1)
+    company.menuGrouping = {
+      enabled: true,
+      groups: [
+        { id: 'custom', title: 'Benim grubum', modules: ['payments', 'receipts', 'cariler'] },
+        { id: 'more', title: 'Diğer', modules: ['sales-orders', 'reports', 'settings'] },
+      ],
+    }
+    company.tables.shortcuts = [{ id: 'old', path: 'payments', name: 'Eski ödeme kısayolu' }]
+    localStorage.setItem(key, JSON.stringify(db))
+    return JSON.stringify(company.tables)
+  }, key)
+  await page.reload()
+  const menu = mainMenu(page)
+  await expect(menu.getByRole('heading', { name: 'Benim grubum' })).toBeVisible()
+  expect(await links(menu)).toEqual([
+    '#summary-view',
+    '#receipts',
+    '#cariler',
+    '#reports',
+    '#settings',
+    '#tabs-form',
+  ])
+  await expect(page.locator('.storage-warning')).toHaveCount(0)
+  const search = page.getByLabel('Genel arama')
+  await search.focus()
+  const results = page.getByRole('listbox', { name: 'Arama sonuçları' })
+  await expect(results).toBeVisible()
+  expect(await links(results)).toEqual([
+    '#sales-invoices/new',
+    '#receipts/new',
+    '#cariler/new',
+    '#inventory-items/new',
+    '#tabs-form',
+  ])
+  for (const query of [
+    'Eski ödeme kısayolu',
+    'Satış Siparişleri',
+    'Ödemeler',
+    'Stok Sayımları',
+    'Tomruk Takip',
+  ]) {
+    await search.fill(query)
+    await expect(
+      results.locator(
+        'a[href^="#payments"],a[href^="#sales-orders"],a[href^="#stock-counts"],a[href^="#timber"]',
+      ),
+    ).toHaveCount(0)
+  }
+  await search.press('Escape')
+  await button(page, 'Tümünü seç').click()
+  await button(page, 'Uygula').click()
+  await expect(page.locator('main h1')).toHaveText('Özet')
+  expect((await links(menu)).sort()).toEqual([...demoLinks].sort())
+  expect(
+    await page.evaluate(
+      (key) => JSON.stringify(JSON.parse(localStorage.getItem(key)!).companies[0].tables),
+      key,
+    ),
+  ).toEqual(original)
 })

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useDemo } from '../app/Demo'
 import { Button, Card, EmptyState, Icon, Input, Modal, PageHeader } from '../components'
-import { pathFor } from '../domain/navigation'
+import { isDemoPath, pathFor } from '../domain/navigation'
 import type { StatementLine } from '../domain/types'
 import { amountSum, today } from '../domain/values'
 
@@ -134,7 +134,11 @@ export default function Summary() {
           >
             {latest.length ? (
               latest.map((x, i) => (
-                <a key={i} className="sumrow" href={'#' + (x.path || 'history')}>
+                <a
+                  key={i}
+                  className="sumrow"
+                  href={'#' + (x.path && isDemoPath(x.path) ? x.path : 'history')}
+                >
                   <span>{x.text}</span>
                   <Icon name="chevron-right" size={13} />
                 </a>

@@ -47,33 +47,20 @@
     "stock-counts",
     "stock-adjustments"
   ],
-  "standard": [
-    "summary-view",
-    "bank-and-cash-accounts",
-    "receipts",
-    "payments",
-    "papers",
-    "cariler",
-    "contact-moves",
-    "sales-quotes",
-    "sales-orders",
-    "sales-invoices",
-    "credit-notes",
-    "purchase-orders",
-    "purchase-invoices",
-    "inventory-items",
-    "journal-entries",
-    "timber",
-    "vehicles",
-    "shipments",
-    "expenses",
-    "party-movements",
-    "account-movements",
-    "stock-counts",
-    "stock-adjustments",
-    "reports",
-    "settings",
-    "tabs-form"
+  "menuGroups": [
+    {
+      "id": "finance",
+      "title": "Finans",
+      "modules": ["bank-and-cash-accounts", "receipts", "papers"]
+    },
+    { "id": "contacts", "title": "Cari hesaplar", "modules": ["cariler", "contact-moves"] },
+    { "id": "sales", "title": "Satış", "modules": ["sales-invoices"] },
+    {
+      "id": "books",
+      "title": "Envanter ve muhasebe",
+      "modules": ["inventory-items", "journal-entries"]
+    },
+    { "id": "management", "title": "Yönetim", "modules": ["reports", "settings", "tabs-form"] }
   ],
   "reportKeys": [
     "profit-and-loss-statement-list",
@@ -393,14 +380,6 @@
     "journal-entries"
   ],
   "invoices": ["sales-invoices", "purchase-invoices"],
-  "converts": {
-    "sales-quotes": ["sales-orders", "sales-invoices"],
-    "sales-orders": ["sales-invoices", "delivery-notes"],
-    "purchase-quotes": ["purchase-orders", "purchase-invoices"],
-    "purchase-orders": ["purchase-invoices", "goods-receipts"],
-    "sales-invoices": ["receipts", "credit-notes", "delivery-notes"],
-    "purchase-invoices": ["payments", "debit-notes", "goods-receipts"]
-  },
   "schema": {
     "cariler": "name! code alias taxNumber group email phone limit currency opening openingRate billing shipping note",
     "bank-and-cash-accounts": "name! code type iban opening",

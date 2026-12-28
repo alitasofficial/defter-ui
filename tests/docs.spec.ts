@@ -6,7 +6,7 @@ test('tasarım sistemi sadece kendi menüsünü ve aramasını yükler', async (
   await expect(menu).toBeVisible()
   await expect(page.locator('aside')).toHaveCount(1)
   await expect(page.locator('aside nav')).toHaveCount(1)
-  await expect(page.locator('main .library-index, #top .global-results, .rail-tools')).toHaveCount(0)
+  await expect(page.locator('main .library-index, #top .global-results')).toHaveCount(0)
   await expect(page.getByLabel('Genel arama')).toHaveCount(0)
   await expect(page.locator('#top')).not.toContainText('YALÇINLAR')
   await expect(menu).not.toContainText('Satış Faturaları')
@@ -124,7 +124,10 @@ function appearance(page: Page) {
   })
 }
 
-test('demo ve katalog üç görünümde aynı stilleri ve tercihi paylaşır', async ({ page, context }) => {
+test('demo ve katalog iki görünümde aynı stilleri, ölçüleri ve tercihi paylaşır', async ({
+  page,
+  context,
+}) => {
   const docs = await context.newPage()
   await page.goto('/#cariler')
   await expect(page.locator('main h1')).toHaveText('Cariler')
@@ -134,26 +137,36 @@ test('demo ve katalog üç görünümde aynı stilleri ve tercihi paylaşır', a
   const menu = (tab: Page) => tab.locator('#top button.drop:not(.userbtn)')
   for (const [label, mode, source] of [
     ['Ferah', 'wide', page],
-    ['Kompakt', 'compact', docs],
-    ['Klasik', 'classic', page],
+    ['Klasik', 'classic', docs],
   ] as const) {
     await menu(source).click()
+    await expect(source.locator('.popover:visible').getByRole('button')).toHaveText(['Klasik', 'Ferah'])
     await source.locator('.popover').getByRole('button', { name: label, exact: true }).click()
     for (const tab of [page, docs]) {
       await expect(menu(tab)).toHaveAccessibleName(label)
       await expect(tab.locator('body')).toHaveClass(mode)
     }
-    for (const width of [1920, 390]) {
+    for (const width of [2560, 1920, 1366, 821, 820, 390]) {
       for (const tab of [page, docs]) {
         await tab.setViewportSize({ width, height: 920 })
-        if (mode === 'classic') {
-          const sizes = await tab
-            .locator('#rail nav a > span:first-of-type')
-            .evaluateAll((labels) =>
-              Array.from(new Set(labels.map((label) => getComputedStyle(label).fontSize))),
-            )
-          expect(sizes).toEqual(['12px'])
-        }
+        const sizes = await tab
+          .locator('#rail nav a > span:first-of-type')
+          .evaluateAll((labels) =>
+            Array.from(new Set(labels.map((label) => getComputedStyle(label).fontSize))),
+          )
+        expect(sizes).toEqual(['12px'])
+        const bounds = await tab.locator('#main').evaluate((main) => {
+          const side = document.querySelector('#rail')!.getBoundingClientRect().width
+          const content = main.getBoundingClientRect()
+          return {
+            width: content.width,
+            available: document.documentElement.clientWidth - side,
+            left: content.left - side,
+          }
+        })
+        expect(bounds.width).toBe(Math.min(1440, bounds.available))
+        expect(bounds.left).toBeCloseTo((bounds.available - bounds.width) / 2)
+        expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       }
       expect(await appearance(docs), label + ' · ' + width).toEqual(await appearance(page))
     }
@@ -184,10 +197,32 @@ test('eski demo tercihi korunur, katalog sadece görünümü kaydeder', async ({
   await page.goto('/components/DataTable')
   await expect(page.locator('body')).toHaveClass('wide')
   await page.locator('#top').getByRole('button', { name: 'Ferah' }).click()
-  await page.locator('.popover').getByRole('button', { name: 'Kompakt' }).click()
+  await page.locator('.popover').getByRole('button', { name: 'Klasik' }).click()
   await page.reload()
-  await expect(page.locator('body')).toHaveClass('compact')
+  await expect(page.locator('body')).toHaveClass('classic')
   expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(original)
   await page.getByRole('link', { name: 'UI demosu' }).click()
-  await expect(page.locator('body')).toHaveClass('compact')
+  await expect(page.locator('body')).toHaveClass('classic')
+})
+
+test('kaldırılan görünümden Klasik görünüme geçiş ortak tercihi günceller', async ({ page }) => {
+  await page.goto('/components')
+  await page.evaluate(() => localStorage.setItem('defter-ui-mode', 'compact'))
+  await page.reload()
+  await expect(page.locator('body')).toHaveClass('classic')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('defter-ui-mode'))).toBe('classic')
+  await page.goto('/#themes')
+  await expect(page.locator('main')).toContainText('Klasik')
+  await expect(page.locator('main')).toContainText('Ferah')
+  await expect(page.locator('body')).not.toContainText('Kompakt')
+  await page.evaluate(() => {
+    const key = 'yalcinlar-demo-2541-v1'
+    const db = JSON.parse(localStorage.getItem(key)!)
+    db.mode = 'compact'
+    localStorage.setItem(key, JSON.stringify(db))
+    localStorage.removeItem('defter-ui-mode')
+  })
+  await page.reload()
+  await expect(page.locator('body')).toHaveClass('classic')
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('defter-ui-mode'))).toBe('classic')
 })

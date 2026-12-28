@@ -1,4 +1,4 @@
-export type Mode = 'classic' | 'compact' | 'wide'
+export type Mode = 'classic' | 'wide'
 export type Range = { from?: string; to?: string }
 export type Fields = Record<string, string>
 export type User = { id: string; name: string; role: string }

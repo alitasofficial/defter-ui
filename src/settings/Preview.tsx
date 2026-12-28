@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DemoLink from '../app/DemoLink'
 import { useDemo } from '../app/Demo'
 import {
   Badge,
@@ -13,28 +14,23 @@ import {
   StatCard,
   Table,
 } from '../components'
-import { accountTable, invoices, pathFor, reportGroups, tableKeys, title } from '../domain/navigation'
+import { accountTable, pathFor, reportGroups, standard, title } from '../domain/navigation'
 import { amountSum, norm, today, uid } from '../domain/values'
 import type { Fields } from '../domain/types'
-import { conversion } from '../records/actions'
+import { receiptForInvoice } from '../records/actions'
 
 function Bank() {
   const m = useDemo()
   const { rows, choices, label, books, go, fmt, money } = m
   const [bank, setBank] = useState(rows(accountTable)[0]?.id || '')
-  const [dir, setDir] = useState('all')
-  const moves = invoices
-    .flatMap((k, i) =>
-      rows(k)
-        .filter((r) => books.open(k, r) > 0)
-        .slice(0, 6)
-        .map((r) => ({ k, r, d: i ? 'payments' : 'receipts' })),
-    )
-    .filter((x) => dir === 'all' || x.d === dir)
+  const invoice = 'sales-invoices'
+  const moves = rows(invoice)
+    .filter((r) => books.open(invoice, r) > 0)
+    .slice(0, 6)
   return (
     <>
       <p className="hint">
-        Açık faturalardan örnek ekstre oluşturulur. Aktarılan işlemleri kaydetmeden önce
+        Açık satış faturalarından örnek ekstre oluşturulur. Aktarılan işlemleri kaydetmeden önce
         inceleyebilirsiniz.
       </p>
       <Card>
@@ -45,16 +41,6 @@ function Bank() {
             value={bank}
             onChange={(e) => setBank(e.target.value)}
           />
-          <Select
-            label="Hareket türü"
-            options={[
-              ['all', 'Tümü'],
-              ['receipts', 'Gelen'],
-              ['payments', 'Giden'],
-            ]}
-            value={dir}
-            onChange={(e) => setDir(e.target.value)}
-          />
         </div>
       </Card>
       {bank ? (
@@ -63,15 +49,15 @@ function Bank() {
             label="Örnek ekstre"
             headers={['Tarih', 'Cari', 'Eşleşen fatura', 'Tutar', '']}
             numeric={[3]}
-            rows={moves.map(({ k, r, d }) => [
+            rows={moves.map((r) => [
               fmt(today()),
               label('cariler', r.party),
-              <a href={'#' + pathFor(k, r.id)}>{r.ref}</a>,
-              (d === 'payments' ? '−' : '+') + money(books.open(k, r)),
+              <a href={'#' + pathFor(invoice, r.id)}>{r.ref}</a>,
+              money(books.open(invoice, r)),
               <Button
                 size="small"
                 icon="arrow-right"
-                onClick={() => go(d + '/new', { ...conversion(k, r, d, m), bank })}
+                onClick={() => go('receipts/new', { ...receiptForInvoice(r, m), bank })}
               >
                 Aktar
               </Button>,
@@ -223,9 +209,7 @@ function Shortcuts({ pass }: { pass: boolean }) {
   const { rows, change, toast, remove } = useDemo()
   const t = pass ? 'sample-passes' : 'shortcuts'
   const list = rows(t)
-  const links = [
-    ...new Set([...tableKeys, ...Object.values(reportGroups).flat(), 'summary-view', 'settings']),
-  ]
+  const links = [...standard, ...Object.values(reportGroups).flat()]
   return (
     <>
       <p className="hint">
@@ -272,7 +256,7 @@ function Shortcuts({ pass }: { pass: boolean }) {
           headers={['Ad', pass ? 'Örnek değer' : 'Sayfa', '']}
           rows={list.map((x) => [
             x.name,
-            pass ? 'DEMO-' + x.id : <a href={'#' + x.path}>{title(x.path || '')}</a>,
+            pass ? 'DEMO-' + x.id : <DemoLink path={x.path}>{title(x.path || '')}</DemoLink>,
             <Button size="small" variant="danger" icon="trash-2" onClick={() => remove(t, [x])}>
               {pass ? 'İptal et' : 'Kaldır'}
             </Button>,

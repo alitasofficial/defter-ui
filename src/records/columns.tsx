@@ -1,11 +1,9 @@
 import { Badge, type Tone, type Column, type DataFilter } from '../components'
-import { itemTable, accountTable, master, invoices, pathFor } from '../domain/navigation'
-import { amountSum, caption, rowTotal } from '../domain/values'
+import { itemTable, accountTable, invoices } from '../domain/navigation'
+import { amountSum, rowTotal } from '../domain/values'
 import { moveKind } from '../domain/moves'
-import { statuses as stockStatuses } from '../domain/inventory'
-import { manualColumns } from './ledgerColumns'
 import type { Model } from '../domain/model'
-import type { Row, Line } from '../domain/types'
+import type { Row } from '../domain/types'
 
 export function tone(status: string): Tone {
   if (
@@ -31,7 +29,7 @@ export function tone(status: string): Tone {
 }
 type Col = Column<Row>
 export function columnsFor(t: string, m: Model): Col[] {
-  const { money, num, balance, label, get, books, fmt, state, quantities } = m
+  const { money, balance, label, books, fmt, state, quantities } = m
   const date: Col = {
     label: 'Tarih',
     get: (x) => x.date,
@@ -109,15 +107,6 @@ export function columnsFor(t: string, m: Model): Col[] {
       { label: 'Tür', get: (x) => (x.kind === 'service' ? 'Hizmet' : 'Ürün') },
       status((x) => (x.active === 'no' ? 'Pasif' : 'Aktif')),
     ]
-  if (t === 'vehicles')
-    return [
-      { ...code, link: true, label: 'Plaka' },
-      { ...name, link: false, label: 'Araç' },
-      { label: 'Şoför', get: (x) => x.driver },
-      { label: 'Telefon', get: (x) => x.phone },
-      desc,
-    ]
-  if (master.includes(t)) return [code, name, date, desc, ...(t === 'folders' ? [] : [amt])]
   if (invoices.includes(t))
     return [
       date,
@@ -128,18 +117,7 @@ export function columnsFor(t: string, m: Model): Col[] {
       amount('Kalan', (x) => books.open(t, x)),
       standard,
     ]
-  if (t === 'bank-reconciliations')
-    return [
-      date,
-      ref,
-      bank,
-      amt,
-      amount('Fark', (x) => books.bank(x.bank, x.date) - (x.amount || 0)),
-      standard,
-    ]
-  if (t === 'inter-account-transfers')
-    return [date, ref, bank, { label: 'Alıcı', get: (r) => label(accountTable, r.toBank) }, desc, amt]
-  if (['receipts', 'payments'].includes(t))
+  if (t === 'receipts')
     return [
       date,
       ref,
@@ -148,51 +126,7 @@ export function columnsFor(t: string, m: Model): Col[] {
       desc,
       amt,
     ]
-  if (['expense-claims', 'payslips'].includes(t))
-    return [date, ref, { label: 'Personel', get: (x) => label('employees', x.employee) }, desc, amt]
-  if (
-    [
-      'journal-entries',
-      'amortization-entries',
-      'depreciation-entries',
-      'production-orders',
-      'inventory-write-offs',
-      'inventory-transfers',
-    ].includes(t)
-  )
-    return [date, ref, desc, amt]
-  if (t === 'shipments') {
-    const invoice = (x: Row) => get(invoices[0], x.invoice) || get(invoices[1], x.invoice)
-    return [
-      date,
-      ref,
-      {
-        label: 'Fatura',
-        get: (x) => invoice(x)?.ref,
-        render: (x) => (
-          <a href={'#' + pathFor(get(invoices[0], x.invoice) ? invoices[0] : invoices[1], x.invoice!)}>
-            {invoice(x)?.ref}
-          </a>
-        ),
-      },
-      { label: 'Cari', get: (x) => label('cariler', invoice(x)?.party) },
-      { label: 'Araç', get: (x) => caption(get('vehicles', x.vehicle)) },
-      { label: 'Ödeyen', get: (x) => x.paymentResponsibility },
-      status((x) => x.paymentStatus || ''),
-      amount('Nakliye', (x) => x.freight),
-    ]
-  }
-  if (t === 'expenses')
-    return [
-      date,
-      ref,
-      bank,
-      { label: 'Kategori', get: (x) => x.category },
-      { label: 'Bölüm', get: (x) => x.department },
-      { label: 'Kaynak', get: (x) => (x.source ? label(x.sourceTable!, x.source) : 'Yeni çıkış') },
-      desc,
-      amt,
-    ]
+  if (t === 'journal-entries') return [date, ref, desc, amt]
   if (t === 'contact-moves')
     return [
       date,
@@ -209,52 +143,6 @@ export function columnsFor(t: string, m: Model): Col[] {
       desc,
       amt,
     ]
-  if (t === 'account-movements' || t === 'party-movements') {
-    const breakdown: Col[] =
-      t === 'account-movements'
-        ? [bank]
-        : [
-            party,
-            {
-              label: 'Orijinal tutar',
-              get: (r) => r.foreignAmount,
-              numeric: true,
-              render: (r) => m.fx.show(r.foreignAmount, r.currency),
-            },
-            { label: 'Kur', get: (r) => r.rate, numeric: true },
-          ]
-    return [date, ref, ...breakdown, desc, ...manualColumns(m, t)]
-  }
-  if (t === 'stock-counts' || t === 'stock-adjustments') {
-    const net = (lines: Line[]) =>
-      quantities(
-        lines,
-        (x) => x.qty,
-        (x) => get(itemTable, x.item)?.unit,
-      ) || '—'
-    return [
-      date,
-      ref,
-      desc,
-      status((x) => stockStatuses[x.status as keyof typeof stockStatuses]),
-      {
-        label: 'Satır',
-        numeric: true,
-        get: (x) => x.lines?.length,
-        summary: (list) =>
-          num(
-            list.reduce((s, r) => s + (r.lines?.length || 0), 0),
-            0,
-          ),
-      },
-      {
-        label: 'Net değişim',
-        numeric: true,
-        get: (r) => (r.status === 'posted' ? net(r.lines || []) : '—'),
-        summary: (a) => net(a.filter((r) => r.status === 'posted').flatMap((x) => x.lines || [])),
-      },
-    ]
-  }
   return [date, ref, party, desc, amt, standard]
 }
 
@@ -265,13 +153,10 @@ export function filtersFor(t: string, columns: Col[], m: Model) {
       key: 'party',
       label: 'Cari',
       options: m.choices('cariler', 'Tümü'),
-      match: (x, v) =>
-        t === 'shipments'
-          ? (m.get(invoices[0], x.invoice) || m.get(invoices[1], x.invoice))?.party === v
-          : [x.party, x.toParty].includes(v),
+      match: (x, v) => [x.party, x.toParty].includes(v),
     })
   }
-  for (const label of ['Durum', 'Kategori', 'Bölüm', 'Araç', 'Hesap', 'Grup', 'Tür']) {
+  for (const label of ['Durum', 'Grup', 'Tür']) {
     const col = columns.find((c) => c.label === label)
     if (!col) continue
     const values = Array.from(

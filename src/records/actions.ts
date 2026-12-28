@@ -9,7 +9,6 @@ export function duplicate(table: string, row: Row, m: Model): Partial<Row> {
   delete copy.source
   delete copy.invoice
   delete copy.sourceTable
-  if (table.endsWith('-quotes')) copy.quoteState = 'Taslak'
   if (copy.ref) {
     copy.ref = m.nextRef(table)
     copy.date = today()
@@ -19,30 +18,20 @@ export function duplicate(table: string, row: Row, m: Model): Partial<Row> {
   if (copy.name) copy.name += ' (Kopya)'
   return copy
 }
-export function conversion(t: string, r: Row, dest: string, m: Model): Partial<Row> {
-  const draft: Partial<Row> = {
+export function receiptForInvoice(r: Row, m: Model): Partial<Row> {
+  const table = 'sales-invoices'
+  return {
     party: r.party,
     date: today(),
-    description: (r.ref || r.name) + ' · ' + single(t),
+    description: (r.ref || r.name) + ' · ' + single(table),
     project: r.project,
     source: r.id,
-    sourceTable: t,
-    ref: m.nextRef(dest),
+    sourceTable: table,
+    ref: m.nextRef('receipts'),
     currency: r.currency,
     rate: r.rate,
+    invoice: r.id,
+    amount: m.books.open(table, r),
+    bank: m.rows(accountTable)[0]?.id || '',
   }
-  if (['payments', 'receipts'].includes(dest)) {
-    draft.invoice = r.id
-    draft.amount = m.books.open(t, r)
-    draft.bank = m.rows(accountTable)[0]?.id || ''
-  } else {
-    draft.lines = structuredClone(r.lines || [])
-    if (r.globalDiscount)
-      for (const line of draft.lines)
-        line.discount = +(
-          (1 - (1 - (line.discount || 0) / 100) * (1 - r.globalDiscount / 100)) *
-          100
-        ).toFixed(2)
-  }
-  return draft
 }

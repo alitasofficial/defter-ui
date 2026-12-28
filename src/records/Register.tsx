@@ -20,9 +20,7 @@ export default function Register({ table: t }: { table: string }) {
   const records = rows(t).filter(
     (r) => t !== 'contact-moves' || tab === 'all' || (r.balanceType === 'offset') === (tab === 'offset'),
   )
-  if (['account-movements', 'party-movements'].includes(t))
-    records.sort((a, b) => String(a.date).localeCompare(String(b.date)))
-  else if (!master.includes(t)) records.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  if (!master.includes(t)) records.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
   const moves = t === 'contact-moves'
   const newButton = (
     <LinkButton variant="primary" icon="plus" href={'#' + t + '/new'}>
@@ -30,7 +28,6 @@ export default function Register({ table: t }: { table: string }) {
     </LinkButton>
   )
   const hasLines = trade.includes(t) || t === 'journal-entries'
-  const canRemove = !['stock-adjustments', 'stock-counts'].includes(t)
   return (
     <>
       <DataTable
@@ -42,8 +39,8 @@ export default function Register({ table: t }: { table: string }) {
         filters={filters}
         rowKey={(r) => r.id}
         rowHref={(r) => '#' + pathFor(t, r.id)}
-        date={[itemTable, 'cariler', accountTable, 'vehicles'].includes(t) ? undefined : (r) => r.date}
-        onRemove={canRemove ? (list) => remove(t, list) : undefined}
+        date={[itemTable, 'cariler', accountTable].includes(t) ? undefined : (r) => r.date}
+        onRemove={(list) => remove(t, list)}
         emptyAction={newButton}
         search={(r) =>
           [
@@ -142,20 +139,9 @@ export default function Register({ table: t }: { table: string }) {
             </LinkButton>
           )
         }
-        exportTotals={
-          moves ||
-          [
-            'shipments',
-            'expenses',
-            'account-movements',
-            'party-movements',
-            'stock-counts',
-            'stock-adjustments',
-          ].includes(t)
-        }
+        exportTotals={moves}
       />
       {moves && <a href="#contact-statement">Cari ekstresi</a>}
-      {t === 'shipments' && <a href="#vehicles">Araçlar</a>}
       {importing && <ImportCards table={t} close={() => setImporting(false)} />}
       {!!batch.length && <BulkEdit selected={batch} close={() => setBatch([])} />}
     </>

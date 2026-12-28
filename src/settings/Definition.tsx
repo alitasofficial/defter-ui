@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { useDemo } from '../app/Demo'
 import { Button, Card, Checkbox, Input, LinkButton, PageHeader, Select, Textarea } from '../components'
-import { itemTable, accountTable, tableKeys, single, title, catalog } from '../domain/navigation'
+import { itemTable, accountTable, demoTables, single, title, catalog } from '../domain/navigation'
 import { settingsRecords, formKeys } from '../domain/modules.json'
 import { norm, today, uid } from '../domain/values'
 import type { Fields, Row } from '../domain/types'
@@ -84,7 +84,7 @@ export default function Definition() {
     'settings'
   const x: Partial<Row> = get(parent, id) || {}
   const recurring =
-    t.startsWith('recurring-') && tableKeys.find((q) => (formKeys as Fields)[q] === t.slice(10))
+    t.startsWith('recurring-') && demoTables.find((q) => (formKeys as Fields)[q] === t.slice(10))
   const initial = t.includes('starting-balance')
   const target = initial || t === 'inventory-unit-cost-form' || t === 'investment-market-price-form'
   const dest = target ? targetTable(t) : ''

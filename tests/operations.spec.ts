@@ -80,71 +80,53 @@ test('ciro geri alma ve iptal ilgili carilere ayrı ters kayıtlar yazar', async
       .map((e) => e.reversals?.[0].t),
   ).toEqual(['payments', 'receipts'])
 })
-test('sayım taslaktır, yalnız fark işlenir ve iptal ile eski stok döner', async ({ page }) => {
-  const stock = async () => {
-    await page.goto('/#inventory-items/view/st001')
-    await expect(page.locator('main h1')).toHaveText(/Portland/)
-    return (await page.locator('.stat strong').first().innerText()).split(' ')[0]
-  }
-  const old = await stock()
-  await page.goto('/#stock-counts/new')
-  await page.getByRole('combobox', { name: 'Ürün' }).selectOption('st001')
-  await page.getByLabel('Sayılan').fill('123,125')
-  await page.getByRole('button', { name: 'Taslağı kaydet' }).click()
-  const badge = page.locator('main .badge')
-  await expect(badge).toHaveText('Taslak')
-  const url = page.url()
-  expect(await stock()).toBe(old)
-  for (const [action, status, amount] of [
-    ['Stoka işle', 'İşlendi', '123,125'],
-    ['Sayımı iptal et', 'İptal edildi', old],
-  ]) {
-    await page.goto(url)
-    await page.getByRole('button', { name: action }).click()
-    await page.getByRole('dialog').getByRole('button', { name: action }).click()
-    await expect(badge).toHaveText(status)
-    expect(await stock()).toBe(amount)
-  }
-})
-
-test('fatura ile sevkiyat ve paket listesi birbirine bağlıdır', async ({ page }) => {
-  await page.goto('/#sales-invoices')
-  await page.locator('tbody a[data-main-link]').first().click()
-  await expect(page.locator('h1')).toHaveText(/^SF-/)
-  const ref = await page.locator('h1').innerText()
-  await page.getByRole('link', { name: 'Sevkiyat oluştur' }).click()
-  await expect(
-    page.getByRole('combobox', { name: 'Fatura', exact: true }).locator('option:checked'),
-  ).toContainText(ref)
-  await page.getByRole('combobox', { name: 'Araç', exact: true }).selectOption({ index: 1 })
-  await page.getByLabel(/Nakliye bedeli/).fill('1.740,55')
-  await page.getByRole('button', { name: 'Kaydet' }).click()
-  await expect(page.locator('main h1')).toHaveText(/^SVK-/)
-  const shipment = await page.locator('main h1').innerText()
-  await page.getByRole('button', { name: 'Ödendi işaretle' }).click()
-  await expect(page.getByRole('button', { name: 'Ödenmedi işaretle' })).toBeVisible()
-  await page.getByRole('link', { name: 'Paket listesi' }).click()
-  await expect(page.locator('main h1')).toHaveText('Paket listesi')
-  await expect(page.locator('main')).toContainText(ref)
-  await expect(page.getByRole('link', { name: shipment })).toBeVisible()
-  await expect(page.locator('main table')).not.toContainText('₺')
-})
-
-test('manuel çıkışı masraf olarak sınıflandırmak ikinci kez bakiyeden düşmez', async ({ page }) => {
-  await page.goto('/#account-movements/new?bank=bk001')
-  await page.getByLabel('Hareket yönü').selectOption('out')
-  await page.getByLabel(/Tutar/).fill('476,25')
-  await page.getByRole('button', { name: 'Kaydet' }).click()
-  await expect(page.locator('main h1')).toHaveText(/^HH-/)
-  const before = await balance(page, 'bk001', true)
-  await page.getByRole('link', { name: 'Masraf olarak sınıflandır' }).click()
-  await page.getByRole('combobox', { name: 'Kategori', exact: true }).selectOption('Bakım')
-  await expect(page.getByLabel(/Tutar/)).toBeDisabled()
-  await page.getByRole('button', { name: 'Kaydet' }).click()
-  await expect(page.locator('main h1')).toHaveText(/^MS-/)
-  expect(await balance(page, 'bk001', true)).toBe(before)
+test('çek cirosu ve hesap geçmişi çek modülünde kalır', async ({ page }) => {
+  await page.goto('/#papers')
+  await page.getByRole('link', { name: 'ÇK-73001' }).click()
+  await page.getByRole('button', { name: 'Ciro et', exact: true }).click()
+  await expect(page).toHaveURL('/#papers/out')
+  await expect(page.locator('#rail [aria-current="page"]')).toHaveAttribute('href', '#papers')
+  await expect(page.locator('.crumb [aria-current="page"]')).toHaveText('Yeni verilen çek / senet')
+  await expect(page.getByRole('checkbox', { name: /ÇK-73001/ })).toBeChecked()
+  const party = page.getByRole('combobox', { name: /Cari \(/ })
+  await party.fill('CR-002')
+  await page.getByRole('option', { name: /Koruçatı/ }).click()
+  await expect(page.getByRole('checkbox', { name: /ÇK-73001/ })).toBeChecked()
+  await page.getByRole('button', { name: 'Oluştur', exact: true }).click()
+  await expect(page.locator('main .badge')).toHaveText('Ciro edildi')
+  await expect(page).toHaveURL(/#papers\/view\//)
+  await expect(page.locator('main a[href^="#payments"]')).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole('link', { name: /^HH-/ }).first()).toBeVisible()
+  await expect(page.locator('main .badge')).toHaveText('Ciro edildi')
+  await expect(page.locator('main a[href^="#receipts/view/"]')).toHaveCount(1)
+})
+
+test('birden fazla verilen senet ve yeni belge bağlantısı aynı modülde kalır', async ({ page }) => {
+  await page.goto('/#papers/out')
+  const party = page.getByRole('combobox', { name: /Cari \(/ })
+  await party.fill('CR-003')
+  await page.getByRole('option', { name: /Narçizgi/ }).click()
+  const method = page.getByRole('combobox', { name: 'İşlem yöntemi' })
+  await method.selectOption('Senet')
+  await page.getByRole('button', { name: 'Belge ekle' }).click()
+  for (let i = 0; i < 2; i++) {
+    await page
+      .getByRole('textbox', { name: 'Belge no', exact: true })
+      .nth(i)
+      .fill('SN-YENİ-' + i)
+    await page
+      .getByLabel(/^Vade tarihi/)
+      .nth(i)
+      .fill('2035-01-10')
+    await page.getByRole('textbox', { name: 'Tutar (₺)', exact: true }).nth(i).fill('245,20')
+  }
+  await page.getByRole('button', { name: 'Oluştur ve yeni' }).click()
+  await expect(page.getByRole('status')).toContainText('2 belge kaydedildi')
+  await expect(page).toHaveURL('/#papers/out')
+  await expect(method).toHaveValue('Senet')
+  await page.getByRole('link', { name: 'Geri', exact: true }).click()
+  await expect(page.locator('main h1')).toHaveText('Çek ve Senetler')
+  await expect(page.getByRole('link', { name: /SN-YENİ-/ })).toHaveCount(2)
 })
 
 test('virman kaynak bakiyeyi aşamaz, iki taraf toplamını korur', async ({ page }) => {
@@ -172,20 +154,25 @@ test('virman kaynak bakiyeyi aşamaz, iki taraf toplamını korur', async ({ pag
   expect((await balance(page, 'cr002')) - b).toBeCloseTo(-32.15)
 })
 
-test('tomruk gelişinde parti bakiyesi ve bağlı alım korunur', async ({ page }) => {
-  await page.goto('/#timber/new/receipts')
-  await page.getByLabel('Şoför').fill('Deneme Şoförü')
-  await page.getByRole('combobox', { name: /Kalan/ }).selectOption({ index: 1 })
-  const qty = page.getByLabel(/Miktar/)
-  await qty.fill('10000')
-  await page.getByRole('button', { name: 'Kaydet' }).click()
-  await expect(page.getByRole('status')).toContainText('aşıldı')
-  await qty.fill('1,125')
-  await page.getByRole('button', { name: 'Kaydet' }).click()
-  await expect(page.locator('main h1')).toHaveText(/Gelen Tomruk/)
-  await page.getByRole('link', { name: /^OGM-/ }).first().click()
-  await expect(page.locator('main h1')).toHaveText(/OGM Tomruk Alımı/)
-  await page.getByRole('button', { name: 'Sil', exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Sil', exact: true }).click()
-  await expect(page.getByRole('status')).toHaveText(/bağlı alım veya parti silinemez/)
+test('kayıt ayrıntılarında yalnızca demodaki sayfalara işlem başlatılır', async ({ page }) => {
+  await page.goto('/#cariler/view/cr001')
+  await expect(page.getByRole('button', { name: 'Satış Faturası', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tahsilat', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Ödeme|Satın Alma Faturası/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Diğer işlemler' }).click()
+  await expect(page.locator('.popover:visible')).not.toContainText('Manuel cari hareketi')
+  await page.goto('/#sales-invoices')
+  await page.locator('main tbody a[data-main-link]').first().click()
+  await expect(page.locator('main h1')).toHaveText(/^SF-/)
+  await expect(page.locator('main')).not.toContainText('Sevkiyat oluştur')
+  await expect(page.locator('main')).not.toContainText('Paket listesi')
+  await expect(page.locator('main')).not.toContainText('Alacak Dekontu oluştur')
+  await page.goto('/#inventory-items/view/st001')
+  await expect(page.getByRole('link', { name: 'Stok hareketleri' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Satın Alma Faturası/ })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Stok hareketleri' }).click()
+  await expect(page.locator('main h1')).toBeVisible()
+  await expect(
+    page.locator('main a[href^="#stock-adjustments"],main a[href^="#purchase-invoices"]'),
+  ).toHaveCount(0)
 })

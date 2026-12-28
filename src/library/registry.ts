@@ -264,7 +264,7 @@ const definitions: Definition[] = [
     'Sidebar',
     nav,
     'panel-left-open',
-    'Yan menüde sabit bağlantıları, grup başlıklarını ve kayıt sayılarını gösterir.',
+    'Bağlantıları ve kayıt sayılarını tek bir kaydırılabilir menüde gruplandırır.',
     [
       ['label', 'string', 'Menüyü tanımlayan erişilebilir ad'],
       ['activeHref', 'string', 'Eşleşen bağlantıyı vurgular ve geçerli sayfa olarak işaretler.'],
@@ -274,7 +274,6 @@ const definitions: Definition[] = [
         'SidebarGroup[]',
         'Her grup bir başlık ve bağlantı listesi içerir. Boş gruplar gizlenir.',
       ],
-      ['tools', 'SidebarGroup', 'Alt kısımda sabit kalan araç bağlantıları'],
       ['footer', '{ label, action? }', 'Durum metni ve isteğe bağlı eylem'],
       [
         'SidebarItem',

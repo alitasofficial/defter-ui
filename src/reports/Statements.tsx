@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DemoLink from '../app/DemoLink'
 import { useDemo } from '../app/Demo'
 import {
   Button,
@@ -129,7 +130,7 @@ export function Statement() {
                 ...data.map(([date, kind, ref, note, dr, cr, balance], i) => [
                   date,
                   <>
-                    <a href={'#' + list[i].path}>{ref}</a>
+                    <DemoLink path={list[i].path}>{ref}</DemoLink>
                     <span className="small-text muted">{kind}</span>
                   </>,
                   note,

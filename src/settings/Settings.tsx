@@ -14,7 +14,7 @@ import {
   Table,
   Textarea,
 } from '../components'
-import { catalog, title, directConfig } from '../domain/navigation'
+import { catalog, title, directConfig, isDemoPath } from '../domain/navigation'
 import { modes } from '../layout/useDisplayMode'
 import { norm, settingsOf } from '../domain/values'
 import { previewRoutes } from '../domain/modules.json'
@@ -174,6 +174,7 @@ function List({ id: t }: { id: string }) {
   const { books, mode, rows, fmt, num, money, setMode, remove } = useDemo()
   const links = Object.entries(catalog[t]?.links || {}).filter(
     ([k]) =>
+      isDemoPath(k) &&
       !['settings', t, 'reorder-chart-of-accounts', 'upgrade-classic-custom-field'].includes(k) &&
       !(
         catalog[k]?.links?.[t] &&
@@ -251,7 +252,7 @@ function List({ id: t }: { id: string }) {
                 x.name || x.description || x.code || '—',
                 value(x),
                 <>
-                  {form && (
+                  {form && isDemoPath(form) && (
                     <LinkButton size="small" href={'#' + form + '/edit/' + x.id}>
                       Düzenle
                     </LinkButton>

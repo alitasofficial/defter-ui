@@ -14,7 +14,8 @@ import {
   Table,
 } from '../components'
 import { fresh, restore } from '../domain/storage'
-import { tableKeys } from '../domain/navigation'
+import DemoLink from '../app/DemoLink'
+import { demoTables } from '../domain/navigation'
 import { norm, uid } from '../domain/values'
 import { csv } from '../domain/files'
 import type { Company } from '../domain/types'
@@ -97,7 +98,7 @@ function AddCompany({ importing, close }: { importing: boolean; close: () => voi
 }
 function Businesses() {
   const { route, database, company, backup, switchCompany, go, num } = useDemo()
-  const count = (c: Company) => tableKeys.reduce((v, t) => v + c.tables[t].length, 0)
+  const count = (c: Company) => demoTables.reduce((v, t) => v + c.tables[t].length, 0)
   return (
     <>
       <PageHeader
@@ -295,13 +296,13 @@ function History({ mail }: { mail: boolean }) {
             mail
               ? company.outbox.map((r) => [
                   r.to,
-                  <a href={'#' + r.path}>{r.subject}</a>,
+                  <DemoLink path={r.path}>{r.subject}</DemoLink>,
                   <span className="text-block">{r.body}</span>,
                 ])
               : company.history.map((x, i) => [
                   list[i][0],
                   x.user,
-                  x.path ? <a href={'#' + x.path}>{x.text}</a> : x.text,
+                  <DemoLink path={x.path}>{x.text}</DemoLink>,
                 ])
           }
           empty={
@@ -338,7 +339,6 @@ function Help() {
             firmaya bir satış faturası düzenleyin.
           </p>
           <p>
-            <a href="#sales-quotes">Satış teklifini</a> siparişe, ardından faturaya dönüştürebilirsiniz.{' '}
             <a href="#sales-invoices">Açık bir faturada</a> Tahsil et düğmesini seçin. Kısmi tahsilat
             için tutarı azaltın.
           </p>
@@ -348,8 +348,8 @@ function Help() {
             takip edin. Yazdır ile PDF alabilirsiniz.
           </p>
           <p>
-            <a href="#tabs-form">Modüller</a> ekranından sol menüyü düzenleyin. Ctrl / ⌘ K ile tüm
-            kayıtları, raporları ve gizli modülleri arayabilirsiniz.
+            <a href="#tabs-form">Modüller</a> ekranından sol menüyü düzenleyin. Ctrl / ⌘ K ile demodaki
+            kayıtları, raporları ve modülleri arayabilirsiniz.
           </p>
         </div>
       </Card>
