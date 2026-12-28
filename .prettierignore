@@ -1,0 +1,9 @@
+**/.output
+**/.turbo
+**/.tanstack
+**/.nitro
+**/coverage
+**/test-results
+**/playwright-report
+**/routeTree.gen.ts
+pnpm-lock.yaml

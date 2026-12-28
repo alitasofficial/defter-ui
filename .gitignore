@@ -9,3 +9,8 @@ playwright-report/
 .DS_Store
 *.local
 *.tsbuildinfo
+.output/
+.turbo/
+.tanstack/
+.nitro/
+.pnpm-store/
