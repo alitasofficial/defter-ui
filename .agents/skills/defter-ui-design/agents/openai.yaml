@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Defter UI tasarım ilkeleri'
+  short_description: 'Demo ekranlarını katalog ve iş akışlarına göre denetle'
+  default_prompt: '$defter-ui-design ile bu ekranı proje kurallarına göre incele ve bulguları önceliklendir.'

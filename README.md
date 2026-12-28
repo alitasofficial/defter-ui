@@ -2,6 +2,8 @@
 
 **[Kaldığımız yer ve yol haritası](DEVIR.md)** · Tasarım kararları, tamamlanan işler, sıradaki iş akışı ve başka bir cihazda başlama adımları.
 
+**AI ile çalışırken:** [Proje kuralları](AGENTS.md) · [Ekran tasarımı ve denetimi](.agents/skills/defter-ui-design/SKILL.md) (`$defter-ui-design`)
+
 Defter UI, ön muhasebe ve operasyon uygulamalarında kullanılmak üzere React 19 ve TypeScript ile geliştirilen bir arayüz kütüphanesidir. [TanStack Start uygulaması](apps/demo), [`@defter/ui`](packages/ui) bileşenlerini hem katalogda hem de örnek iş akışlarında gösterir. Örnek şirket, veriler ve iş kuralları paketin parçası değildir. Depoyu pnpm workspaces ve Turborepo yönetir.
 
 - `/` altında UI demosu açılır. Menüde 12 başlık vardır. Özet, Banka ve Nakit Hesapları, Tahsilatlar, Çek ve Senetler, Cariler, Mahsup ve Virman, Satış Faturaları, Envanter Ürünleri, Yevmiye Kayıtları, Raporlar, Ayarlar ve Modüller aynı şirketle çalışır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
@@ -97,7 +99,7 @@ export default function Example() {
 }
 ```
 
-**Yeni bir ortak bileşen eklerken**
+**Kullanıcı açıkça yeni bir ortak bileşen istediğinde**
 
 1. Bileşeni `packages/ui/src/components` altında tanımlayın ve `packages/ui/src/index.ts` üzerinden dışa aktarın. Şirket verisini ve iş kurallarını uygulamada tutun.
 2. `apps/demo/src/catalog/examples/BilesenAdi.tsx` içinde çalışan bir örnek oluşturun. Bileşenleri `@defter/ui` paketinden içe aktarın.
@@ -122,7 +124,7 @@ Başlangıç için `initialHiddenColumns` ve `initialColumnOrder` kullanın. [S�
 
 `Input`, `SearchInput` ve `Select` sayısal `size` değerini de kabul eder. Örneğin `size={12}` piksel yüksekliği değildir; değer doğrudan HTML öğesinin `size` niteliğine aktarılır. Satır içinde kullanılan `link` ve `plain` düğmeleri, yalnızca açıkça `size` verilirse kontrol yüksekliğini alır.
 
-[AutoGrowTextarea](apps/demo/src/catalog/examples/AutoGrowTextarea.tsx) tek satırda aynı boyutları kullanır. Enter ile veya metin genişliğe sığmadığında büyür, silindikçe küçülür. Fatura kalemleri gibi satır içi kullanım için varsayılanı `full={false}` değeridir. Sabit bir başlangıç satırı sayısı ve elle boyutlandırma için `Textarea` kullanın.
+Demo ekranlarındaki tüm çok satırlı girişler için [AutoGrowTextarea](apps/demo/src/catalog/examples/AutoGrowTextarea.tsx) kullanın. Tek satırda aynı boyutları kullanır. Enter ile veya metin genişliğe sığmadığında büyür, silindikçe küçülür. Fatura kalemleri gibi satır içi kullanım için varsayılanı `full={false}` değeridir. Katalogdaki `Textarea` örneği paketin elle boyutlandırılabilen seçeneğini gösterir; demo ekranlarının standardı değildir.
 
 Yazı tipi Inter’dir. Yazı boyutu/satır yüksekliği çiftleri **11/16**, **12/18**, **14/20**, **16/22** ve **18/24** px’tir. Kullanılan yazı ağırlıkları 400, 500, 600 ve 700’dür.
 

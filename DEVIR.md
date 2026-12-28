@@ -2,6 +2,8 @@
 
 **28 Aralık 2026 · `main` · Faz 1 tamamlandı. Faz 2 henüz başlamadı.**
 
+Bu not proje durumunu anlatır. Kalıcı [AI çalışma kuralları](AGENTS.md) ve [ekran tasarımı becerisi](.agents/skills/defter-ui-design/SKILL.md) sohbet geçmişi olmadan da kullanılabilir.
+
 Defter UI, ön muhasebe ve operasyon ekranlarında kullanılan bir React bileşen kütüphanesi. [Demo](apps/demo), [katalogdaki bileşenlerin](apps/demo/src/catalog) gerçekçi iş akışlarında nasıl birlikte kullanıldığını gösteriyor. Örnek şirket ve muhasebe kuralları [UI paketinden](packages/ui) ayrı.
 
 ## Mutabık kaldığımız kararlar
@@ -53,4 +55,4 @@ pnpm dev
 
 **Yeni oturum için başlangıç mesajı:**
 
-> DEVIR.md ve README'deki tasarım ilkelerini oku. Faz 1 tamamlandı. Yeni bileşen oluşturma; yalnız katalogdakileri kullan. Özet ve Raporlar'ı şimdilik değiştirme. Faz 2 için önce cari → satış faturası → kısmi tahsilat → bakiye ve hesap hareketleri akışını kullanıcı gözüyle incele, bulguları önceliklendir.
+> AGENTS.md ve DEVIR.md'yi oku. Faz 2 için önce cari → satış faturası → kısmi tahsilat → bakiye ve hesap hareketleri akışını kullanıcı gözüyle incele, bulguları önceliklendir. Henüz kodu değiştirme.
