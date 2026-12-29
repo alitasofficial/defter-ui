@@ -35,6 +35,7 @@ export function decimal(value: unknown, precision = 2, signed = false) {
   return Math.abs(n) <= 1e12 ? n : NaN
 }
 export const inputNumber = (n?: number) => (n == null ? '' : String(n).replace('.', ','))
+export const taxPrecision = 4
 
 export function calc(lines: Line[] = [], discount = 0) {
   // Round the net amount and tax of each line to kuruş before summing.

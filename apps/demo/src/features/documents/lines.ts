@@ -1,4 +1,4 @@
-import { decimal, inputNumber, uid } from '../../domain/values'
+import { decimal, inputNumber, taxPrecision, uid } from '../../domain/values'
 import type { Line } from '../../domain/types'
 
 export function documentType(table: string) {
@@ -58,7 +58,7 @@ export const lineLimits = {
   qty: { precision: 6, max: 1e9 },
   price: { precision: 6, max: 1e12 },
   discount: { precision: 2, max: 100 },
-  tax: { precision: 2, max: 100 },
+  tax: { precision: taxPrecision, max: 100 },
   debit: { precision: 2, max: 1e12 },
   credit: { precision: 2, max: 1e12 },
 }
@@ -75,12 +75,17 @@ export function readLines(
       throw Error(i + 1 + '. satır · ' + text)
     }
     function numeric(key: keyof typeof lineLimits, title: string, required = false) {
-      if (!required && !d[key].trim()) return 0
+      if (!required && !d[key]) return 0
       const { precision, max } = lineLimits[key]
       const n = decimal(d[key], precision)
       if (!Number.isFinite(n) || n > max || n < 0) {
         if (validate) fail(title + ' alanını kontrol edin.')
-        return 0
+        // An unfinished draft must not contribute a zero to the preview or balancing action.
+        return NaN
+      }
+      if (key === 'qty' && !n) {
+        if (validate) fail('Sıfırdan büyük miktar girin.')
+        return NaN
       }
       return n
     }
@@ -99,7 +104,6 @@ export function readLines(
       if (!d.item && !description) fail('Ürün seçin veya açıklama yazın.')
       if (production && d.item === outputItem) fail('Üretilen ürün tüketilen malzeme olamaz.')
       if (!d.unit.trim()) fail('Birim girin.')
-      if (!qty) fail('Sıfırdan büyük miktar girin.')
     }
     return {
       item: d.item,

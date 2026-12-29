@@ -1,12 +1,15 @@
 export type DatePeriod = 'all' | 'today' | 'last7' | 'last30' | 'week' | 'month'
 
-export function datePeriodRange(period: DatePeriod, today = new Date()): { from: string; to: string } {
-  const day = today.getDate()
-  const month = today.getMonth()
-  // Start from local calendar fields; normalize day/month overflow without DST or timezone shifts.
+export function datePeriodRange(period: DatePeriod, today: Date | string = new Date()) {
+  // Use the supplied calendar day as-is, or the browser's local day. Do the math in UTC.
+  const base = typeof today === 'string' ? new Date(today + 'T00:00:00Z') : new Date(0)
+  if (typeof today !== 'string')
+    base.setUTCFullYear(today.getFullYear(), today.getMonth(), today.getDate())
+  const day = base.getUTCDate()
+  const month = base.getUTCMonth()
   function iso(dayOfMonth: number, monthIndex = month) {
-    const date = new Date(0)
-    date.setUTCFullYear(today.getFullYear(), monthIndex, dayOfMonth)
+    const date = new Date(base)
+    date.setUTCMonth(monthIndex, dayOfMonth)
     return date.toISOString().slice(0, 10)
   }
 
@@ -20,7 +23,7 @@ export function datePeriodRange(period: DatePeriod, today = new Date()): { from:
     case 'last30':
       return { from: iso(day - 29), to: iso(day) }
     case 'week': {
-      const monday = day - ((today.getDay() + 6) % 7)
+      const monday = day - ((base.getUTCDay() + 6) % 7)
       return { from: iso(monday), to: iso(monday + 6) }
     }
     case 'month':

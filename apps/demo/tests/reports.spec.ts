@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test'
+
+test('Büyük Defter temizlenince arama ve kayıtlı filtreler kalkar, şirket dönemi geri gelir', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Düzenle', exact: true }).click()
+  const period = page.getByRole('dialog')
+  await period.getByLabel('Başlangıç').fill('2000-01-01')
+  await period.getByLabel('Bitiş').fill('2030-12-31')
+  await period.getByRole('button', { name: 'Uygula' }).click()
+  await expect(period).toHaveCount(0)
+
+  await page.goto('/reports/general-ledger-transactions-list')
+  const account = page.getByRole('combobox', { name: 'Hesap', exact: true })
+  const search = page.getByRole('searchbox', { name: 'Raporda ara' })
+  const rows = page.getByRole('table', { name: 'Büyük Defter İşlemleri' }).locator('tbody tr')
+  await expect(rows.first()).toBeVisible()
+  const count = await rows.count()
+  await account.selectOption({ label: 'Bankalar' })
+  await page.getByLabel('Başlangıç').fill('2001-01-01')
+  await page.getByLabel('Bitiş').fill('2029-12-31')
+  await page.getByRole('button', { name: 'Filtreyi kaydet' }).click()
+  await expect(page.getByRole('status')).toContainText('filtre')
+  await page.reload()
+  await expect(account).toHaveValue('Bankalar')
+  await search.fill('eşleşmeyen-arama')
+  await expect(page.getByText('Eşleşen kayıt yok.')).toBeVisible()
+  await page.getByRole('button', { name: 'Temizle', exact: true }).click()
+  await expect(search).toHaveValue('')
+  await expect(account).toHaveValue('')
+  await expect(page.getByLabel('Başlangıç')).toHaveValue('2000-01-01')
+  await expect(page.getByLabel('Bitiş')).toHaveValue('2030-12-31')
+  await expect(rows).toHaveCount(count)
+  await page.reload()
+  await expect(account).toHaveValue('')
+  await expect(rows).toHaveCount(count)
+})
+
+test('İşlemler temizlenince bağlantıdaki hesap da kaldırılır', async ({ page }) => {
+  await page.goto('/transactions?account=Bankalar')
+  const account = page.getByRole('combobox', { name: 'Hesap', exact: true })
+  await expect(account).toHaveValue('Bankalar')
+  await page.getByRole('button', { name: 'Temizle', exact: true }).click()
+  await expect(page).toHaveURL('/transactions')
+  await expect(account).toHaveValue('')
+})

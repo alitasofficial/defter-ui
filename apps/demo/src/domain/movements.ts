@@ -36,6 +36,12 @@ export function movements(m: Model, owner: string, id: string, includeLinks = fa
       const total = rowTotal(r)
       const side = value > 0 ? 'Borç' : value < 0 ? 'Alacak' : ''
       const detail = total && Math.abs(value) !== Math.round(total * 100) ? money(total) : ''
+      const currency = party ? r.targetCurrency || r.currency : r.currency
+      const units = party ? (r.targetAmount ?? r.foreignAmount) : r.foreignAmount
+      const receiptAmount =
+        table === 'receipts' && currency && currency !== 'TRY' && units != null
+          ? m.fx.show(units, currency)
+          : ''
       return {
         scope: id,
         id: table + '/' + r.id + '/' + index,
@@ -49,7 +55,7 @@ export function movements(m: Model, owner: string, id: string, includeLinks = fa
         table,
         ref: r.ref || r.name || single(table),
         kind: String(move ? moveKind(r) : single(table)),
-        description: [other, r.description, detail].filter(Boolean).join(' · '),
+        description: [other, r.description, receiptAmount, detail].filter(Boolean).join(' · '),
       }
     })
   const carry = (from: string) =>

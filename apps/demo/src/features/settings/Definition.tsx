@@ -30,8 +30,9 @@ import { useState, type ReactNode } from 'react'
 import { useDateDraft } from '../../app/useDateDraft'
 import { useDemo } from '../../app/Demo'
 import { settingsRecords, formKeys } from '../../domain/modules.json'
-import { decimal, inputNumber, norm, today, uid } from '../../domain/values'
+import { decimal, inputNumber, norm, rnd, taxPrecision, today, uid } from '../../domain/values'
 import type { Fields, Row } from '../../domain/types'
+import { copyReceipt } from '../records/actions'
 
 const compactFields = new Set([
   'Sembol',
@@ -145,7 +146,9 @@ export default function Definition() {
   const target = initial || t === 'inventory-unit-cost-form' || t === 'investment-market-price-form'
   const dest = target ? targetTable(t) : ''
   const date = useDateDraft(x.date || (t === 'forecast-form' ? '' : today()))
-  const [amount, setAmount] = useState(inputNumber(x.amount))
+  const [targetId, setTargetId] = useState(String(x.target || ''))
+  const openingAccount = initial && dest === accountTable ? get(dest, targetId) : undefined
+  const [amount, setAmount] = useState(inputNumber(x.foreignAmount ?? x.amount))
   const [rate, setRate] = useState(inputNumber(x.rate))
   const [problem, setProblem] = useState('')
   const quantity = initial && dest === itemTable
@@ -154,6 +157,8 @@ export default function Definition() {
     if (!recurring) return
     const source = get(recurring, x.source)
     if (!source) return setProblem('Kaynak belge bulunamadı.')
+    if (recurring === 'receipts')
+      return go('receipts/new', copyReceipt(source, { get, nextRef }, x.date))
     const copy: Partial<Row> = { ...source, date: x.date, ref: nextRef(recurring) }
     delete copy.id
     delete copy.invoice
@@ -164,9 +169,13 @@ export default function Definition() {
     const r: Row = { ...fields, id: x.id || '', form: t }
     if (fields.date != null) r.date = date.iso
     if (fields.amount != null) r.amount = decimal(amount, precision, initial || !target)
-    if (fields.rate != null) r.rate = decimal(rate, t === 'tax-code-form' ? 4 : 6)
+    if (fields.rate != null) r.rate = decimal(rate, t === 'tax-code-form' ? taxPrecision : 6)
     if ((r.amount != null && !Number.isFinite(r.amount)) || (r.rate != null && !Number.isFinite(r.rate)))
       return setProblem('Tutarı ve oranı kontrol edin.')
+    if (openingAccount && r.amount != null) {
+      r.foreignAmount = r.amount
+      r.amount = rnd(r.amount * (openingAccount.openingRate || 1))
+    }
     if (fields.target) {
       r.name = label(dest, fields.target)
       if (initial && rows(parent).some((a) => a.target === r.target && a.id !== r.id))
@@ -190,6 +199,7 @@ export default function Definition() {
         const card = c.tables[dest]?.find((x) => x.id === fields.target)
         if (card && t === 'inventory-unit-cost-form') card.cost = r.amount
         if (card && initial && [accountTable, itemTable].includes(dest)) card.opening = r.amount
+        if (card && openingAccount) card.foreignOpening = r.foreignAmount
       },
       title(t) + ' kaydedildi',
       parent,
@@ -263,7 +273,8 @@ export default function Definition() {
                       fieldWidth="medium"
                       name="target"
                       required
-                      defaultValue={String(x.target || '')}
+                      value={targetId}
+                      onChange={(e) => setTargetId(e.target.value)}
                       options={choices(dest)}
                     />
                   ) : (
@@ -287,6 +298,7 @@ export default function Definition() {
                   ) : (
                     <MoneyInput
                       label={initial ? 'Açılış tutarı' : 'Birim fiyatı'}
+                      currency={openingAccount?.currency}
                       name="amount"
                       fieldWidth="small"
                       value={amount}
@@ -318,7 +330,7 @@ export default function Definition() {
                       required
                       min={0}
                       max={100}
-                      precision={4}
+                      precision={taxPrecision}
                       value={rate}
                       onChange={setRate}
                     />

@@ -1,4 +1,5 @@
 import {
+  AmountText,
   AutoGrowTextarea,
   Button,
   Card,
@@ -17,12 +18,12 @@ import { amountSum, decimal, norm, uid, validDate } from '../../domain/values'
 import { pathFor, single } from '../../domain/navigation'
 import type { Row } from '../../domain/types'
 
-export function newPaper(kind: string, issuer: string, value = '') {
+export function newPaper(kind: string, issuer: string) {
   return {
     id: uid(),
     kind,
     issuer,
-    value,
+    value: '',
     valueEdited: false,
     due: '',
     dueField: '',
@@ -40,6 +41,7 @@ type Props = {
   receipt: boolean
   attempted: boolean
   method: string
+  total: number
   selection: PaperSelection
   update: (value: PaperSelection) => void
   date: string
@@ -50,14 +52,21 @@ export function chosenPapers(state: PaperSelection, method: string, portfolio: R
     ? portfolio.filter((x) => state.selected.includes(x.id))
     : state.items.map((d) => ({ ...d, amount: decimal(d.value) }))
 }
-export function PaperInputs({ receipt, attempted, method, selection, update, date, party }: Props) {
+export function PaperInputs({
+  receipt,
+  attempted,
+  method,
+  total,
+  selection,
+  update,
+  date,
+  party,
+}: Props) {
   const { rows, company, money, fmt, label } = useDemo()
   const { items, selected } = selection
   const eligible = rows('papers').filter(
     (d) => d.status === 'held' && papers.last(d).date <= date && d.party !== party,
   )
-  const list = chosenPapers(selection, method, rows('papers'))
-  const total = amountSum(list, (x) => x.amount)
   function replace(i: number, patch: Partial<Draft>) {
     update({ ...selection, items: items.map((x, j) => (i === j ? { ...x, ...patch } : x)) })
   }
@@ -66,7 +75,8 @@ export function PaperInputs({ receipt, attempted, method, selection, update, dat
       title={method === 'endorse' ? 'Ciro edilecek belgeler' : 'Çek ve senet bilgileri'}
       extra={
         <strong>
-          {list.length} belge · {money(total)}
+          {method === 'endorse' ? selected.length : items.length} belge ·{' '}
+          <AmountText value={total} format={money} />
         </strong>
       }
     >
@@ -260,6 +270,9 @@ export function savePapers(
     docs.some((d) => d.status !== 'held' || papers.last(d).date > out.date! || d.party === out.party)
   )
     throw Error('Bu tarihte portföyde olan ve başka bir cariden alınan belgeleri seçin.')
+  // Paper amounts are in TRY. Never use an earlier bank allocation for validation or posting.
+  delete out.applied
+  delete out.foreignAmount
   out.amount = amountSum(docs, (d) => d.amount)
   if (out.amount > 1e12) throw Error('Belge tutarlarını kontrol edin.')
   const problem = m.validate(table, out)
@@ -278,10 +291,7 @@ export function savePapers(
     path,
   )
   m.markSaved()
-  if (more)
-    m.go(m.route.key === 'papers' ? (receipt ? 'papers/new' : 'papers/out') : table + '/new', {
-      paperMode: method,
-    })
+  if (more) m.go(receipt ? 'papers/new' : 'papers/out', { paperMode: method })
   else m.go(path)
   m.toast(docs.length + ' belge kaydedildi · ' + m.money(tx.amount))
 }

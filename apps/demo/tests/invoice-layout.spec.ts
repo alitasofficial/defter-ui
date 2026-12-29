@@ -45,13 +45,16 @@ test('satış faturası kısa alanları ve cariyi standart genişlikte gösterir
   await page.setViewportSize({ width: 320, height: 844 })
   await expect(customer).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
-
-  await page.goto('/receipts/new')
-  await expect(selectors).toHaveCount(2)
 })
 
 test('işlem kartları başlıklıdır, tarih ve referans alanları küçük genişliktedir', async ({ page }) => {
-  for (const path of ['/receipts/new', '/journal-entries/new', '/papers/new', '/contact-moves/virman']) {
+  for (const path of [
+    '/receipts/new',
+    '/journal-entries/new',
+    '/papers/new',
+    '/papers/out',
+    '/contact-moves/virman',
+  ]) {
     await page.setViewportSize({ width: 1600, height: 900 })
     await page.goto(path)
     const card = page.locator('main form > section.panel:has(input[name="ref"])')
@@ -60,13 +63,19 @@ test('işlem kartları başlıklıdır, tarih ve referans alanları küçük gen
     await expect(card.locator(':scope > .panel-head'), path).toHaveText(/\S/)
     await expect(date, path).toHaveCSS('width', '200px')
     await expect(reference, path).toHaveCSS('width', '200px')
+    await expect(page.getByLabel('Proje', { exact: true }), path).toHaveCount(0)
     if (path === '/receipts/new') {
+      const account = page.getByRole('combobox', { name: 'Tahsilat hesabı' })
+      const amount = page.getByLabel('Tutar (TRY)')
+      await expect(account).toHaveCSS('width', '416px')
+      expect((await amount.boundingBox())!.y).toBe((await account.boundingBox())!.y)
       const left = (await date.boundingBox())!
       const right = (await reference.boundingBox())!
       expect(right.y).toBe(left.y)
       expect(right.x - left.x - left.width).toBe(16)
       await page.setViewportSize({ width: 320, height: 844 })
       expect((await reference.boundingBox())!.y).toBeGreaterThan((await date.boundingBox())!.y)
+      expect((await amount.boundingBox())!.y).toBeGreaterThan((await account.boundingBox())!.y)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
     }
   }

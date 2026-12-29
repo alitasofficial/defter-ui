@@ -10,6 +10,29 @@ async function openOrder(page: Page) {
   await button(page, 'Menü sırası').click()
 }
 
+test('genel aramadan açılan Modüller sekmeler arasında aynı taslağı korur', async ({ page }) => {
+  await page.goto('/')
+  const search = page.getByLabel('Genel arama')
+  await search.fill('Modüller')
+  await page
+    .getByRole('option', { name: /Modüller/ })
+    .first()
+    .waitFor()
+  await search.press('Enter')
+  const contacts = page.getByRole('checkbox', { name: 'Cariler', exact: true })
+  const link = mainMenu(page).getByRole('link', { name: /Cariler/ })
+  await contacts.uncheck()
+  await button(page, 'Menü sırası').click()
+  await expect(page).toHaveURL('/modules?tab=order')
+  await expect(page.getByLabel('Cariler grubu', { exact: true })).toHaveCount(0)
+  await button(page, 'Modül seçimi').click()
+  await expect(contacts).not.toBeChecked()
+  await expect(link).toBeVisible()
+  await button(page, 'Uygula').click()
+  await expect(page.locator('main h1')).toHaveText('Özet')
+  await expect(link).toHaveCount(0)
+})
+
 test('grup düzenleme, atama ve sıralama Uygula ile kalıcı olur', async ({ page }) => {
   await openOrder(page)
   const menu = mainMenu(page)

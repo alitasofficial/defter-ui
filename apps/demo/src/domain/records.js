@@ -1,5 +1,5 @@
 import { norm, rnd, uid, today } from './values'
-import { invoices, master, tableKeys, pathFor } from './navigation'
+import { accountTable, invoices, master, tableKeys, pathFor } from './navigation'
 const P = 'cariler',
   I = 'inventory-items',
   ret = { 'credit-notes': 'sales-invoices', 'debit-notes': 'purchase-invoices' }
@@ -140,12 +140,17 @@ export function createRecords({ company, rows, get, fmt }, moves, Books) {
   }
   function guard(t, r) {
     const old = get(t, r.id)
-    if (t === P) {
-      if (r.taxNumber && rows(t).some((x) => x.id !== r.id && x.taxNumber === r.taxNumber))
-        return 'Bu vergi numarası başka bir caride kullanılıyor.'
-      if (old && (r.currency || 'TRY') !== (old.currency || 'TRY') && references(t, r.id).length)
-        return 'Hareketi bulunan carinin para birimi değiştirilemez.'
-    }
+    if (t === P && r.taxNumber && rows(t).some((x) => x.id !== r.id && x.taxNumber === r.taxNumber))
+      return 'Bu vergi numarası başka bir caride kullanılıyor.'
+    if (
+      (t === P || t === accountTable) &&
+      old &&
+      (r.currency || 'TRY') !== (old.currency || 'TRY') &&
+      references(t, r.id).length
+    )
+      return t === P
+        ? 'Hareketi bulunan carinin para birimi değiştirilemez.'
+        : 'Hareketi bulunan hesabın para birimi değiştirilemez.'
     if (
       t === I &&
       old &&

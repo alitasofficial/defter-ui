@@ -16,6 +16,7 @@ function ModulesPage() {
       onTabChange={(next) =>
         void navigate({
           search: (previous) => ({ ...previous, tab: next === 'order' ? 'order' : undefined }),
+          state: true, // Keep the same formKey when opening Modüller from global search.
           replace: true,
           resetScroll: false,
         })

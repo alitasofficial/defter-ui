@@ -14,7 +14,7 @@ import {
 } from '@defter/ui'
 import { useState, type ReactNode } from 'react'
 import { useDemo } from '../../app/Demo'
-import type { Cell } from '../../domain/types'
+import type { Cell, Fields } from '../../domain/types'
 import { amountSum, norm, today } from '../../domain/values'
 import { ReportHeader } from './ReportHeader'
 import { Statement, FxBalances } from './Statements'
@@ -81,13 +81,17 @@ function StandardReport() {
   const k = ledger ? 'general-ledger-transactions' : t.replace(/-list$/, '')
   const heading = ledger ? 'İşlemler' : title(t)
   const account = query.get('account')
-  const settings = ledger && account ? { account } : company.filters[t] || {}
-  const [filters, setFilters] = useState({
-    from: settings.from ?? company.period?.from ?? '',
-    to: settings.to ?? company.period?.to ?? today(),
-    account: settings.account || '',
-    party: 'party' in settings ? settings.party || '' : '',
-  })
+  function reportFilters(settings: Fields = {}) {
+    return {
+      from: settings.from ?? company.period?.from ?? '',
+      to: settings.to ?? company.period?.to ?? today(),
+      account: settings.account || '',
+      party: settings.party || '',
+    }
+  }
+  const [filters, setFilters] = useState(() =>
+    reportFilters(ledger && account ? { account } : company.filters[t]),
+  )
   const [q, setQ] = useState('')
   const invalid = !!filters.to && filters.to < filters.from
   const result = books.report(k, filters.from, filters.to || today(), filters.party, filters.account)
@@ -196,7 +200,9 @@ function StandardReport() {
               change((c) => {
                 delete c.filters[t]
               })
-              go(t, undefined, true)
+              setFilters(reportFilters())
+              setQ('')
+              if (query.size) go(t, undefined, true)
             }}
           >
             Temizle

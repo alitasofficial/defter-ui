@@ -3,7 +3,8 @@ import { useState } from 'react'
 
 export default function Example() {
   // Sunucu ve tarayıcı aynı iş gününü göstersin.
-  const [today] = useState(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }))
+  const getToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' })
+  const [today] = useState(getToday)
   function daysAgo(days: number) {
     const date = new Date(today)
     date.setUTCDate(date.getUTCDate() - days)
@@ -53,6 +54,7 @@ export default function Example() {
       columns={columns}
       rowKey={(r) => r.id}
       date={(r) => r.date}
+      getToday={getToday}
       dateLabel="Fatura tarihi"
       filters={[
         {

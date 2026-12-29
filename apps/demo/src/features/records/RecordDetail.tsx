@@ -94,8 +94,24 @@ function Details({ table: t, row: x }: Props) {
         x.foreignAmount != null &&
         fx.show(x.foreignAmount, x.currency),
     ],
-    ['Kur', !!x.rate && x.currency !== 'TRY' && books.quantity(x.rate)],
-    ['Hedef tutarı', x.targetCurrency && fx.show(x.targetAmount, x.targetCurrency)],
+    [
+      t === 'receipts' ? 'Kur (' + x.currency + ')' : 'Kur',
+      !!x.rate &&
+        x.currency !== 'TRY' &&
+        (t === 'receipts' ? unitPrice(x.rate) : books.quantity(x.rate)),
+    ],
+    [
+      'Kur (' + x.targetCurrency + ')',
+      t === 'receipts' && x.targetCurrency !== 'TRY' && !!x.targetRate && unitPrice(x.targetRate),
+    ],
+    [
+      t === 'receipts' ? 'Cariye işlenen' : 'Hedef tutarı',
+      x.targetCurrency && fx.show(x.targetAmount, x.targetCurrency),
+    ],
+    [
+      'Faturaya işlenen',
+      t === 'receipts' && x.invoice && x.applied != null && x.applied !== x.amount && money(x.applied),
+    ],
     ['Tür', x.kind ? (x.kind === 'service' ? 'Hizmet' : 'Ürün') : x.type],
     ['Durum', t === itemTable && (x.active === 'no' ? 'Pasif' : 'Aktif')],
     ['Genel iskonto', !!x.globalDiscount && '%' + books.quantity(x.globalDiscount)],

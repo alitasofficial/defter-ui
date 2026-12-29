@@ -27,6 +27,11 @@ const field: Prop[] = [
 ]
 const sizeHelp = 'small: 24 px, default: 27 px (varsayılan), large: 36 px.'
 const controlSize: Prop = ['size', 'ControlSize', sizeHelp]
+const getToday: Prop = [
+  'getToday',
+  '() => string',
+  'Hazır dönemler için güncel iş gününü YYYY-AA-GG biçiminde döndürür. Varsayılan tarayıcının yerel günüdür.',
+]
 const nativeSize: Prop = [
   'size',
   'ControlSize | number',
@@ -89,6 +94,7 @@ const definitions: Definition[] = [
         'Tarih menüsünü gösterir. YYYY-AA-GG biçiminde tarih döndürür. Tarihsiz satırlar yalnızca Tüm zamanlar seçiliyken görünür.',
       ],
       ['dateLabel', 'string', 'Tarih menüsünün adı. Varsayılan: Tarih.'],
+      getToday,
       ['dateLabels', '[string, string]', 'Özel aralık için başlangıç ve bitiş alanlarının adları'],
       ['search', '(row: T) => string', 'Aramaya eklenen metin'],
       ['pageSize', 'PageSize', 'Varsayılan 25. Sayfalamanın yanında 25, 50, 100 veya Tümü seçilebilir.'],
@@ -340,8 +346,9 @@ const definitions: Definition[] = [
       [
         'onChange',
         '(range: DateRangeSelection) => void',
-        'Hazır dönem seçildiğinde veya özel aralık uygulandığında çalışır.',
+        'Seçimde veya iş günü değişip hazır dönemin sınırları yenilendiğinde çalışır. Özel aralık sabit kalır.',
       ],
+      getToday,
       ['labels', '[string, string]', 'Özel aralığın başlangıç ve bitiş etiketleri'],
       controlSize,
     ],

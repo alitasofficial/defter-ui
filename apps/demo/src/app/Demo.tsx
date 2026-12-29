@@ -331,6 +331,7 @@ export function useTableView(id: string, scope = '') {
   const { company, change, tableViews } = useDemo()
   const key = [company.id, id, scope].join('/')
   return {
+    getToday: today,
     hiddenColumns: company.preferences[id]?.hidden ?? [],
     columnOrder: company.preferences[id]?.order ?? [],
     onColumnLayoutChange: (layout: ColumnLayout) =>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { datePeriodRange, type DatePeriod } from '../datePeriods'
 import { dateText } from '../financialValues'
 import { Grid } from '../layouts/Layout'
@@ -32,12 +32,14 @@ function rangeText(from: string, to: string) {
 export function DateRangePicker({
   label = 'Tarih',
   labels,
+  getToday,
   value: { from, to, period },
   onChange,
   size = 'default',
 }: {
   label?: string
   labels?: [string, string]
+  getToday?: () => string
   value: DateRangeSelection
   onChange: (value: DateRangeSelection) => void
   size?: ControlSize
@@ -46,6 +48,28 @@ export function DateRangePicker({
   const active = !!(from || to)
   const selected = active ? period : 'all'
   const caption = selected ? periods[selected] : rangeText(from, to)
+  // Re-resolve saved shortcuts before paint, at minute boundaries and on return from sleep.
+  // A custom range (including an open draft) is never shifted with the calendar.
+  useLayoutEffect(() => {
+    if (!period || period === 'all') return
+    const refresh = () => {
+      const range = datePeriodRange(period, getToday?.())
+      if (range.from !== from || range.to !== to) onChange({ ...range, period })
+    }
+    let timer: number
+    function tick() {
+      refresh()
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000))
+    }
+    tick()
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [from, to, period, getToday, onChange])
   return (
     <>
       <Dropdown
@@ -55,7 +79,7 @@ export function DateRangePicker({
           ...(Object.keys(periods) as DatePeriod[]).map((key) => ({
             label: periods[key],
             checked: selected === key,
-            action: () => onChange({ ...datePeriodRange(key), period: key }),
+            action: () => onChange({ ...datePeriodRange(key, getToday?.()), period: key }),
           })),
           {
             label: 'Özel aralık…',

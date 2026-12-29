@@ -1,6 +1,6 @@
 # Defter UI · Proje devir notu
 
-**28 Aralık 2026 · `main` · Faz 1 tamamlandı. Faz 2 henüz başlamadı.**
+**29 Aralık 2026 · `main` · Faz 1 tamamlandı. Faz 2 henüz başlamadı.**
 
 Bu not proje durumunu anlatır. Kalıcı [AI çalışma kuralları](AGENTS.md) ve [ekran tasarımı becerisi](.agents/skills/defter-ui-design/SKILL.md) sohbet geçmişi olmadan da kullanılabilir.
 
@@ -29,7 +29,17 @@ Alan ve düğme yerleşimleri için [README'deki ekran kuralları](README.md#dem
 - **Detay:** Sonraki iş başlıkta öne çıkıyor; örneğin açık faturada **Tahsil et**. Silme gibi işlemler **Diğer işlemler** altında. Vadesi geçen fatura bakiyesinde yalnızca kalan tutar dikkate alınıyor.
 - **Geri dönüş ve hata yönetimi:** Tam sayfa formda değişiklikle çıkışta uyarı, hatalı girişte alan mesajı veya kalıcı uyarı, başarıda kısa bildirim var. Faturadan başlatılan tahsilatta **Geri** ve **İptal** kaynak faturaya dönüyor.
 
-**Dokunulmadı:** Özet ve Raporlar. Özet için açılıp kapatılabilen widget fikri var; tasarım henüz kararlaştırılmadı. Raporlar da o aşamada ele alınacak.
+**Yeniden tasarımı bekleyenler:** Özet ve Raporlar. Özet başlığından **Yazdır**, rapor başlığından **CSV** ve **Yazdır** kaldırıldı. Özet için açılıp kapatılabilen widget fikri var; tasarım henüz kararlaştırılmadı.
+
+## 29 Aralık · Demo akışlarında düzeltilenler
+
+Bu örnekler [demo uygulamasına](apps/demo) aittir. [UI paketi](packages/ui) tahsilat türüne, faturaya işlenecek tutara veya KDV hassasiyetine karar vermez.
+
+- **Tahsilatlar:** Banka ve kasa hesapları aynı listeden seçilir. İşlem yöntemi ve tahsilat birimi hesaptan, cari bakiyesinin birimi cari kartından gelir. Birimi tanımsız eski hesaplar TRY kabul edilir. Her farklı döviz için işlem kuru bir kez girilir; hesaba giren tutar ve cariye işlenen karşılık ayrı saklanır. Bağlı dövizli fatura kendi kayıt kuruyla kapatılır. Çoğaltmada eski fatura bağlantısı ve faturaya işlenen tutar kopyalanmaz.
+- **Çek ve Senetler:** Çek ve senet girişi yalnızca bu modülde yapılır. **Yeni alınan** ekranında cariyi ve varsa satış faturasını seçin. Belge türleri ve toplamı, işlem özetinde ve kayıtta aynıdır. Bağlı tahsilatın detayda görünmesi ikinci kez tahsilat girilmesi gerektiği anlamına gelmez.
+- **Kısmi tutar:** Faturayı yeniden seçmek elle girilen tutarı ezmez. Cari değişince eski faturadan gelen otomatik tutar ve açıklama temizlenir; elle yazılanlar korunur. [Akış testleri](apps/demo/tests/transaction-flow.spec.ts)
+- **Sayısal giriş:** Yarım bir tutar sıfır sayılmaz. Geçersiz satır düzeltilene kadar ilgili toplamlar gösterilmez ve yevmiyede **Dengele** hatalı girişi değiştirmez. KDV tanımı, ürün, içe aktarma ve fatura en fazla dört ondalık basamak kabul eder. [Finans testleri](apps/demo/tests/financial.spec.ts)
+- **Bağlam:** Modüller'de sekme değişimi taslağı korur. Standart raporlarda **Temizle** aramayı ve filtreleri kaldırıp şirket dönemine döner. **Bugün** gibi hazır dönemler İstanbul gününü izler; özel aralık değişmez.
 
 ## Faz 2 ve sonrası · Önerilen yol haritası
 
@@ -41,7 +51,7 @@ Aşağıdaki fazlar henüz başlamadı. Faz 2 sonrasındaki başlıklar öneridi
 - **Faz 5 · Katalog uyumu:** Denetimde bulunan farklılıkları katalog örnekleriyle karşılaştır. Mevcut bileşenlerle giderilebilenleri ayır; eksik bileşenleri otomatik olarak üretme.
 - **Faz 6 · Özet ve Raporlar:** Bu iki ekranı birlikte yeniden değerlendir. O zamana kadar mevcut ekranları koru.
 
-**İlk kontrol örneği:** Açılışı sıfır olan yeni bir cariye KDV dahil 12.000 TL tutarında fatura oluştur. Faturadan 5.000 TL tahsil et. Başka hareket yoksa faturada 7.000 TL kalmalı, cariden alacak 7.000 TL olmalı ve seçilen hesap 5.000 TL artmalı. Aynı hareket ikinci kez yazılmamalı. Bu örnek, sıradaki denetim için öneridir.
+**Bakiye kontrol örneği:** Açılışı sıfır olan yeni bir cariye KDV dahil 12.000 TL tutarında fatura oluştur. Bankadan 5.000 TL tahsil et. Fatura kalanı ve cariden alacak 7.000 TL olmalı. Ardından **Çek ve Senetler → Yeni alınan** ekranında aynı cariyi ve faturayı seçip 1.000 TL çek veya senet kaydet. Başka hareket yoksa her iki bakiye 6.000 TL'ye inmeli. Belge portföydeyken banka hesabındaki artış hâlâ 5.000 TL olmalı.
 
 ## Diğer cihazda devam
 
@@ -56,7 +66,7 @@ pnpm dev
 
 **GitHub tarayıcı verisini taşımaz.** Demo kayıtları her tarayıcıda ayrı tutulur. Aynı örnek şirket gerekirse eski cihazda profil menüsünden **Yedek indir**, yeni cihazda **Yedekten şirket ekle** kullan. Yedeği repoya ekleme. Oturumdaki filtre ve sekme seçimleri yedekle taşınmaz.
 
-**Doğrulama:** Faz 1'de derleme, tip kontrolü, lint ve 63 birim testi geçti. 90 senaryolu Playwright turu tamamlandı; son düzenlemelerden sonra 32 hedefli senaryo tekrar geçti. Bunlar birbirine eklenen test sayıları değil. [Komutlar](README.md#doğrulama) · [Tanım formları](apps/demo/tests/definition-forms.spec.ts) · [Liste ve detay](apps/demo/tests/list-detail.spec.ts) · [Geri dönüş](apps/demo/tests/navigation-guard.spec.ts) · [Finansal işlemler](apps/demo/tests/transaction-flow.spec.ts)
+**Doğrulama · 29 Aralık:** Derleme, tip kontrolü, lint, 68 birim testi ve üretim çıktısında 105 Playwright senaryosu geçti. Yukarıdaki bakiye örneği ayrıca Klasik görünümde çekle, Ferah görünümde senetle sınandı. [Komutlar](README.md#doğrulama) · [Finansal işlemler](apps/demo/tests/transaction-flow.spec.ts) · [Tarih filtreleri](apps/demo/tests/datatable.spec.ts) · [Modüller](apps/demo/tests/sidebar.spec.ts) · [Raporlar](apps/demo/tests/reports.spec.ts)
 
 **Yeni oturum için başlangıç mesajı:**
 

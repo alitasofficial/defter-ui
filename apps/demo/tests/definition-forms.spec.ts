@@ -112,6 +112,44 @@ test('hesap yinelenen kodu reddeder, oluştur ve yeni yalnız başarıdan sonra 
   await expect(name).toHaveValue('İkinci kasa')
 })
 
+test('dövizli hesap açılışı TL bakiyeye yansır, düzenlemede döviz tutarı ve kur korunur', async ({
+  page,
+}) => {
+  await page.goto('/bank-and-cash-accounts/new')
+  await page.getByRole('textbox', { name: 'Ad', exact: true }).fill('Dolar kasası')
+  await page.getByLabel('Tür').selectOption('Kasa')
+  const currency = page.getByLabel('Para birimi')
+  const opening = page.getByLabel('Açılış bakiyesi')
+  const rate = page.getByLabel('Açılış kuru')
+  await expect(currency).toHaveValue('TRY')
+  await expect(rate).toHaveCount(0)
+  await currency.selectOption('USD')
+  await opening.fill('100')
+  await rate.fill('40,5')
+  await page.getByRole('button', { name: 'Oluştur', exact: true }).click()
+  const balance = page.locator('main .cards strong').first()
+  await expect(balance).toHaveText('4.050,00 ₺')
+  await page.getByRole('link', { name: 'Düzenle', exact: true }).click()
+  await expect(currency).toHaveValue('USD')
+  await expect(opening).toHaveValue('100')
+  await expect(rate).toHaveValue('40,5')
+  await opening.fill('200')
+  await page.getByRole('button', { name: 'Güncelle' }).click()
+  await expect(balance).toHaveText('8.100,00 ₺')
+})
+
+test('hareketi olan eski hesap TRY kabul edilir ve para birimi değiştirilemez', async ({ page }) => {
+  await page.goto('/bank-and-cash-accounts/edit/bk001')
+  const currency = page.getByLabel('Para birimi')
+  await expect(currency).toHaveValue('TRY')
+  await currency.selectOption('EUR')
+  await page.getByRole('button', { name: 'Güncelle' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Hareketi bulunan hesabın para birimi değiştirilemez.',
+  )
+  await expect(currency).toHaveValue('EUR')
+})
+
 test('faturadaki hızlı cari ve ürün kaydı belgeyi göndermeden alanları doldurur', async ({ page }) => {
   await page.goto('/sales-invoices/new')
   const modal = page.getByRole('dialog')

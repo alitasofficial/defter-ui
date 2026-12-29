@@ -1,4 +1,5 @@
 import {
+  AmountText,
   AutoGrowTextarea,
   Button,
   Card,
@@ -61,13 +62,26 @@ export default function LineEditor({
       (!(stock || logistics) || x.kind !== 'service'),
   )
   const data = readLines(table, lines, doc.item || '')
-  const totals = calc(data, discount)
-  const savings = rnd(amountSum(data, (x) => rnd((x.qty || 0) * (x.price || 0))) - totals.net)
-  const debit = amountSum(data, (l) => l.debit),
-    credit = amountSum(data, (l) => l.credit),
-    diff = rnd(debit - credit)
+  const lineAmounts = data.map((line) =>
+    [line.qty, line.price, line.discount, line.tax].every(Number.isFinite) &&
+    discount >= 0 &&
+    discount <= 100
+      ? calc([line], discount).amount
+      : null,
+  )
+  const totals = lineAmounts.includes(null) ? null : calc(data, discount)
+  const savings = totals && rnd(amountSum(data, (x) => rnd((x.qty || 0) * (x.price || 0))) - totals.net)
+  function journalSum(key: 'debit' | 'credit') {
+    return data.some((line) => Number.isNaN(line[key])) ? NaN : amountSum(data, (line) => line[key])
+  }
+  const debit = journalSum('debit'),
+    credit = journalSum('credit')
+  const invalidEntry = !Number.isFinite(debit) || !Number.isFinite(credit)
   const conflicting = journal && data.some((l) => l.debit && l.credit)
-  const shown = (n: number) => fx.show(n, doc.currency)
+  const diff = invalidEntry || conflicting ? null : rnd(debit - credit)
+  const shown = (n?: number) => (n == null ? '—' : fx.show(n, doc.currency))
+  const debitText = <AmountText value={debit} format={money} />
+  const creditText = <AmountText value={credit} format={money} />
   const priceChoices = priceRow >= 0 ? pricing(table, doc.party, lines[priceRow]?.item, doc.id) : []
   function change(i: number, patch: Partial<DraftLine>) {
     onChange(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)))
@@ -80,7 +94,8 @@ export default function LineEditor({
     requestAnimationFrame(() => document.getElementById('line-' + line.key)?.focus())
   }
   function balanceEntry() {
-    const index = data.findIndex((l) => !l.debit && !l.credit)
+    if (!diff) return
+    const index = lines.findIndex((l) => !l.debit && !l.credit)
     const value = diff > 0 ? { credit: inputNumber(diff) } : { debit: inputNumber(-diff) }
     if (index === -1) onChange([...lines, { ...draftLine(), ...value }])
     else change(index, value)
@@ -123,7 +138,7 @@ export default function LineEditor({
           {lines.map((d, i) => {
             const product = get(itemTable, d.item)
             const prefix = i + 1 + '. satır '
-            const tax = decimal(d.tax || '0', lineLimits.tax.precision)
+            const lineAmount = lineAmounts[i]
             function numeric(key: Exclude<keyof typeof lineLimits, 'tax'>, label: string) {
               const required = key === 'qty' || (key === 'price' && amountBased)
               const line = data[i]
@@ -230,7 +245,7 @@ export default function LineEditor({
                       readOnly={isReturn}
                       value={d.tax}
                       onChange={(tax) => change(i, { tax })}
-                      error={tax >= 0 && tax <= lineLimits.tax.max ? undefined : 'Geçersiz KDV oranı.'}
+                      error={Number.isFinite(data[i].tax) ? undefined : 'Geçersiz KDV oranı.'}
                     />
                     <div className="line-amount">
                       <MoneyInput
@@ -238,7 +253,8 @@ export default function LineEditor({
                         aria-label={prefix + 'Satır toplamı'}
                         currency={currency}
                         currencyDisplay="code"
-                        value={num(calc([data[i]], discount).amount)}
+                        value={lineAmount == null ? '' : num(lineAmount)}
+                        placeholder="—"
                         readOnly
                         tabIndex={-1}
                       />
@@ -274,18 +290,20 @@ export default function LineEditor({
           <strong>Toplam</strong>
           {journal ? (
             <span>
-              {money(debit)} / {money(credit)}
+              {debitText} / {creditText}
             </span>
           ) : (
             <>
               <span>
-                {quantities(
-                  data,
-                  (x) => x.qty,
-                  (x) => x.unit,
-                ).replaceAll('\n', ' · ')}
+                {data.every((line) => Number.isFinite(line.qty))
+                  ? quantities(
+                      data,
+                      (x) => x.qty,
+                      (x) => x.unit,
+                    ).replaceAll('\n', ' · ')
+                  : '—'}
               </span>
-              <span>{shown(totals.amount)}</span>
+              <span>{shown(totals?.amount)}</span>
             </>
           )}
         </Stack>
@@ -306,19 +324,21 @@ export default function LineEditor({
             {journal ? (
               <>
                 <div>
-                  Borç <b>{money(debit)}</b>
+                  Borç <b>{debitText}</b>
                 </div>
                 <div>
-                  Alacak <b>{money(credit)}</b>
+                  Alacak <b>{creditText}</b>
                 </div>
-                <strong className={diff || conflicting ? 'red' : 'green'}>
-                  {conflicting
-                    ? 'Borç ve alacağı ayrı satırlara girin.'
-                    : diff
-                      ? (diff > 0 ? 'Alacak eksik · ' : 'Borç eksik · ') + money(Math.abs(diff))
-                      : debit
-                        ? 'Dengede'
-                        : money()}
+                <strong className={diff || conflicting || invalidEntry ? 'red' : 'green'}>
+                  {invalidEntry
+                    ? 'Borç ve alacak tutarlarını kontrol edin.'
+                    : conflicting
+                      ? 'Borç ve alacağı ayrı satırlara girin.'
+                      : diff
+                        ? (diff > 0 ? 'Alacak eksik · ' : 'Borç eksik · ') + money(Math.abs(diff))
+                        : debit
+                          ? 'Dengede'
+                          : money()}
                 </strong>
               </>
             ) : (
@@ -329,22 +349,23 @@ export default function LineEditor({
                   </div>
                 )}
                 <div>
-                  Ara toplam <b>{shown(totals.net)}</b>
+                  Ara toplam <b>{shown(totals?.net)}</b>
                 </div>
                 <div>
-                  KDV <b>{shown(totals.tax)}</b>
+                  KDV <b>{shown(totals?.tax)}</b>
                 </div>
                 <strong>
-                  Genel toplam <b>{shown(totals.amount)}</b>
+                  Genel toplam <b>{shown(totals?.amount)}</b>
                 </strong>
                 {rate !== 1 && (
                   <div>
-                    TL karşılığı <b>{money(rnd(totals.amount * rate))}</b>
+                    TL karşılığı{' '}
+                    <b>{totals && rate > 0 && rate <= 1e6 ? money(rnd(totals.amount * rate)) : '—'}</b>
                   </div>
                 )}
                 {production && (
                   <div>
-                    Birim maliyeti <b>{qty ? money(rnd(totals.amount / qty)) : '—'}</b>
+                    Birim maliyeti <b>{totals && qty ? money(rnd(totals.amount / qty)) : '—'}</b>
                   </div>
                 )}
               </>

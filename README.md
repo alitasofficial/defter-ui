@@ -112,6 +112,7 @@ export default function Example() {
 - **Sayfalama:** Varsayılan sayfa boyutu 25'tir. Alt çubuktan 25, 50, 100 veya Tümü (`'all'`) seçilebilir. Boyut değişince ilk sayfa açılır. Tümü, arama ve filtrelerle eşleşen kayıtları gösterir.
 - **Satır seçimi:** Varsayılan olarak kapalıdır. `selectable` kutuları doğrudan, `selectable="toggle"` ise **Satır seç** düğmesiyle gösterir. Seçim sayfalar arasında korunur. CSV, yazdırma ve toplamlar seçim varsa seçilen satırları, yoksa filtrelenmiş sonuçların tamamını kullanır.
 - **Tarih:** `date` satırdan YYYY-AA-GG biçiminde tarih döndürdüğünde [tarih menüsü](apps/demo/src/catalog/examples/DateRangePicker.tsx) kullanılabilir. `dateLabel` filtrelenen tarihi adlandırır. Son 7 ve 30 gün bugünü, bu hafta pazartesiden pazara tüm günleri, bu ay takvim ayının tamamını kapsar. Özel aralıkta iki sınır da dahildir.
+- **Gün değişimi:** Hazır dönemler gün değiştiğinde yenilenir, özel aralık sabit kalır. `DataTable` ve `DateRangePicker` varsayılan olarak tarayıcının yerel gününü kullanır. Uygulamanın takvimi farklıysa `getToday` ile güncel tarihi YYYY-AA-GG biçiminde döndüren bir fonksiyon verin.
 
 **Sütunlar** penceresinde sütunları sürükleyerek veya oklarla taşıyın, görünmesini istediklerinizi işaretleyin ve **Uygula**’ya basın. Kopyalama, CSV ve yazdırma aynı sırayı kullanır. **Sırayı sıfırla** görünürlüğü değiştirmeden tanım sırasına döner.
 

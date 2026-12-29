@@ -29,6 +29,8 @@ const dateOK = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s
+export const transactionMethod = (docs, endorse = false) =>
+  endorse ? 'Portföyden ciro' : [...new Set(docs.map((d) => d.kind))].join(' / ')
 const transaction = (tx, docs, endorse = false) => ({
   ...tx,
   id: uid(),
@@ -36,7 +38,7 @@ const transaction = (tx, docs, endorse = false) => ({
   amount: total(docs),
   paperIds: docs.map((d) => d.id),
   paperAccount: endorse || docs[0].direction === 'in' ? asset : liability,
-  method: endorse ? 'Portföyden ciro' : [...new Set(docs.map((d) => d.kind))].join(' / '),
+  method: transactionMethod(docs, endorse),
   description: tx.description || docs.map((d) => d.ref).join(' · '),
 })
 function event(d, status, date, data = {}) {

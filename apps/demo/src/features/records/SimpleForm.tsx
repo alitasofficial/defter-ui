@@ -23,13 +23,13 @@ import { useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { useDemo } from '../../app/Demo'
 import { useDateDraft } from '../../app/useDateDraft'
 import { fNames, schema, refMap } from '../../domain/modules.json'
-import { decimal, inputNumber, rnd, today } from '../../domain/values'
+import { decimal, inputNumber, rnd, taxPrecision, today } from '../../domain/values'
 import type { Fields, Row } from '../../domain/types'
 
 const quickSchema: Fields = {
   cariler: 'name! code email',
   [itemTable]: 'name! code! unit! price cost tax opening',
-  [accountTable]: 'name! code type opening',
+  [accountTable]: 'name! code type currency opening openingRate',
 }
 // Each column is a vertical stack. Only related short fields share a row.
 type Section = [title: string, rows: string[]]
@@ -53,8 +53,8 @@ const sections: Record<string, Section[][]> = {
   ],
   [accountTable]: [
     [
-      ['Hesap bilgileri', ['name', 'code type', 'iban']],
-      ['Açılış bilgileri', ['opening']],
+      ['Hesap bilgileri', ['name', 'code type', 'iban', 'currency']],
+      ['Açılış bilgileri', ['opening openingRate']],
     ],
   ],
 }
@@ -92,6 +92,7 @@ export default function SimpleForm({ table, record = {}, onCreate, onClose }: Pr
   const quick = !!onCreate,
     product = table === itemTable,
     party = table === 'cariler',
+    hasOpeningCurrency = party || table === accountTable,
     billable = table === 'billable-time'
   const items = (quick ? quickSchema[table] : specs[table] || 'name! code date amount description')
     .split(' ')
@@ -110,7 +111,7 @@ export default function SimpleForm({ table, record = {}, onCreate, onClose }: Pr
       openingRate: 1,
     }
     const initial = { ...defaults, ...record }
-    if (party && record.foreignOpening != null) initial.opening = record.foreignOpening
+    if (hasOpeningCurrency && record.foreignOpening != null) initial.opening = record.foreignOpening
     return Object.fromEntries(
       items.map(({ key }) => {
         const value = initial[key]
@@ -142,6 +143,7 @@ export default function SimpleForm({ table, record = {}, onCreate, onClose }: Pr
       })
   }
   function precision(key: string) {
+    if (key === 'tax') return taxPrecision
     return ['openingRate', 'rate', 'qty', 'price', 'cost'].includes(key) ||
       (product && key === 'opening')
       ? 6
@@ -184,7 +186,7 @@ export default function SimpleForm({ table, record = {}, onCreate, onClose }: Pr
       r.active ||= 'yes'
       if (r.kind === 'service') r.opening = 0
     }
-    if (party) {
+    if (hasOpeningCurrency) {
       r.currency ||= 'TRY'
       r.openingRate = r.currency === 'TRY' ? 1 : r.openingRate
       r.foreignOpening = r.opening || 0
@@ -261,14 +263,14 @@ export default function SimpleForm({ table, record = {}, onCreate, onClose }: Pr
       if (k === 'tax') return <PercentageInput key={k} {...props} max={100} />
       if (k === 'qty' || (product && k === 'opening'))
         return <QuantityInput key={k} {...props} unit={values.unit} />
-      const opening = party && k === 'opening'
+      const opening = hasOpeningCurrency && k === 'opening'
       return (
         <MoneyInput
           key={k}
           {...props}
           readOnly={billable && k === 'amount'}
           currency={opening ? values.currency : 'TRY'}
-          hint={opening ? '+ alacak / − borç' : undefined}
+          hint={party && opening ? '+ alacak / − borç' : undefined}
         />
       )
     }

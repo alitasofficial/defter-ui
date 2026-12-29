@@ -56,6 +56,8 @@ export interface DataTableProps<T> {
   rowHref?: (row: T) => string | undefined
   search?: (row: T) => string
   date?: (row: T) => string | undefined
+  /** YYYY-MM-DD for relative date filters. Defaults to the browser's local calendar day. */
+  getToday?: () => string
   dateLabel?: string
   dateLabels?: [string, string]
   filters?: DataFilter<T>[]
@@ -111,6 +113,7 @@ export function DataTable<T>({
   rowHref,
   search,
   date,
+  getToday,
   dateLabel,
   dateLabels,
   filters = [],
@@ -315,6 +318,7 @@ export function DataTable<T>({
                     size="small"
                     label={dateLabel}
                     labels={dateLabels}
+                    getToday={getToday}
                     value={view}
                     onChange={(value) => update(value, true)}
                   />

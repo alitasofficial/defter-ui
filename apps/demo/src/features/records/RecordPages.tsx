@@ -36,10 +36,5 @@ export function RecordForm({ table, id }: { table: string; id?: string }) {
 
 export function NewPaper({ outgoing = false }: { outgoing?: boolean }) {
   const { draft } = useDemo()
-  return (
-    <DocumentEditor
-      table={outgoing ? 'payments' : 'receipts'}
-      record={{ paperMode: 'Çek', ...draft, fromPapers: true }}
-    />
-  )
+  return <DocumentEditor table={outgoing ? 'payments' : 'receipts'} record={draft} paperEntry />
 }

@@ -25,9 +25,11 @@ import {
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useDemo } from '../../app/Demo'
 import { accountTable, itemTable, newPaperTitle, single } from '../../domain/navigation'
+import { transactionMethod } from '../../domain/papers'
 import {
   amountSum,
   calc,
+  caption,
   decimal,
   inputNumber,
   norm,
@@ -37,6 +39,7 @@ import {
   validDate,
 } from '../../domain/values'
 import type { Row } from '../../domain/types'
+import { receiptNote } from '../records/actions'
 import SimpleForm from '../records/SimpleForm'
 import { documentType, draftLine, readLines } from './lines'
 import LineEditor from './LineEditor'
@@ -53,9 +56,11 @@ const infoTitles: Record<string, string> = {
 export default function DocumentEditor({
   table: t,
   record = {},
+  paperEntry = false,
 }: {
   table: string
   record?: Partial<Row>
+  paperEntry?: boolean
 }) {
   const demo = useDemo()
   const { company, rows, get, choices, books, fx, commit, money, nextRef, fmt, balance } = demo
@@ -77,15 +82,14 @@ export default function DocumentEditor({
   const editing = !!record.id,
     salesInvoice = t === 'sales-invoices',
     receipt = t === 'receipts',
+    accountReceipt = receipt && !paperEntry,
     invTable = receipt ? 'sales-invoices' : 'purchase-invoices'
   const isReturn = !!record.source && ['credit-notes', 'debit-notes'].includes(t)
-  const fromPapers = !!record.fromPapers
   const startDate = record.date || today()
   const startParty = record.party || get(invTable, record.invoice)?.party || ''
-  const startCode = hasFx ? record.currency || fx.code(startParty) : 'TRY'
-  const startRate = record.rate || fx.rate(startCode, startDate)
-  const back = returnTo || (fromPapers ? '/papers' : '/' + t + (editing ? '/view/' + record.id : ''))
-  const heading = fromPapers
+  const startCode = hasFx ? record.currency || (receipt ? 'TRY' : fx.code(startParty)) : 'TRY'
+  const back = returnTo || (paperEntry ? '/papers' : '/' + t + (editing ? '/view/' + record.id : ''))
+  const heading = paperEntry
     ? newPaperTitle(!receipt)
     : editing
       ? single(t) + ' düzenle'
@@ -101,45 +105,61 @@ export default function DocumentEditor({
   }))
   const [dateField, setDate] = useState(fmt(startDate))
   const [dueField, setDue] = useState(doc.due ? fmt(doc.due) : '')
-  const [manualRates, setManualRates] = useState<Record<string, string>>(() =>
-    record.rate ? { [startCode]: inputNumber(startRate) } : {},
-  )
+  const [manualRates, setManualRates] = useState<Record<string, string>>(() => ({
+    ...(record.rate && { [startCode]: inputNumber(record.rate) }),
+    ...(record.targetCurrency &&
+      record.targetRate && {
+        [record.targetCurrency]: inputNumber(record.targetRate),
+      }),
+  }))
   const [qtyField, setQty] = useState(inputNumber(record.qty ?? 1))
   const [discountField, setDiscount] = useState(inputNumber(record.globalDiscount ?? 0))
-  const [amountField, setAmount] = useState(
-    inputNumber(
-      record.foreignAmount ?? (record.amount == null ? undefined : rnd(record.amount / startRate)),
-    ),
-  )
-  const [amountEdited, setAmountEdited] = useState(editing || (!!record.amount && !record.invoice))
   const [lines, setLines] = useState(() => {
     const result = (record.lines || []).map((l) => draftLine(l, stock))
     while (result.length < (journal ? 2 : 1)) result.push(draftLine({}, stock))
     return result
   })
-  const [method, setMethod] = useState(
-    record.paperMode || (get(accountTable, record.bank)?.type === 'Kasa' ? 'cash' : 'bank'),
+  const [paymentMethod, setPaymentMethod] = useState<'bank' | 'cash'>(() =>
+    get(accountTable, record.bank)?.type === 'Kasa' ? 'cash' : 'bank',
   )
+  const [endorse, setEndorse] = useState(paperEntry && !receipt && record.paperMode === 'endorse')
   const [selection, setSelection] = useState<PaperSelection>(() => ({
-    items: [
-      newPaper(record.paperMode === 'Senet' ? 'Senet' : 'Çek', receipt ? '' : company.name, amountField),
-    ],
-    selected: typeof record.ciroId === 'string' ? [record.ciroId] : [],
+    items: paperEntry
+      ? [newPaper(record.paperMode === 'Senet' ? 'Senet' : 'Çek', receipt ? '' : company.name)]
+      : [],
+    selected: endorse && typeof record.ciroId === 'string' ? [record.ciroId] : [],
   }))
   const [quick, setQuick] = useState('')
   const [error, setError] = useState('')
   const [attempted, setAttempted] = useState(false)
   const savedPapers = useRef(false)
-  const instrument = payment && !['cash', 'bank'].includes(method)
-  const currency = instrument ? 'TRY' : doc.currency!
+  // The entry page, not a copied record or selected method, determines the transaction flow.
+  const method = !paperEntry ? paymentMethod : endorse ? 'endorse' : selection.items[0].kind
+  const currency = paperEntry
+    ? 'TRY'
+    : accountReceipt
+      ? get(accountTable, doc.bank)?.currency || 'TRY'
+      : doc.currency!
   const invoice = payment ? get(invTable, doc.invoice) : undefined
-  const invoiceRate = invoice?.currency === currency ? invoice.rate : undefined
-  const rateField = manualRates[currency] ?? inputNumber(invoiceRate ?? fx.rate(currency, doc.date))
-  const rate = currency === 'TRY' ? 1 : decimal(rateField, 6)
+  const partyCurrency = accountReceipt && doc.party ? fx.code(doc.party) : currency
+  const crossCurrency = currency !== partyCurrency
+  const rateCodes = (crossCurrency ? [currency, partyCurrency] : [currency]).filter(
+    (code) => code !== 'TRY',
+  )
+  function rateField(code: string) {
+    const invoiceRate = !accountReceipt && invoice?.currency === code ? invoice.rate : undefined
+    return manualRates[code] ?? inputNumber(invoiceRate ?? fx.rate(code, doc.date))
+  }
+  function exchangeRate(code: string) {
+    if (code === 'TRY') return 1
+    const value = decimal(rateField(code), 6)
+    return value > 0 && value <= 1e6 ? value : NaN
+  }
+  const rate = exchangeRate(currency)
+  const partyRate = crossCurrency ? exchangeRate(partyCurrency) : rate
   const discount = quote ? decimal(discountField || 0) : 0
   const qty = decimal(qtyField, 6)
-  const papers = instrument ? chosenPapers(selection, method, rows('papers')) : []
-  const amount = instrument ? amountSum(papers, (x) => x.amount) : decimal(amountField)
+  const papers = paperEntry ? chosenPapers(selection, method, rows('papers')) : []
   const patch = (values: Partial<Row>) => setDoc((d) => ({ ...d, ...values }))
   function available(r: Row) {
     return rnd(
@@ -147,71 +167,142 @@ export default function DocumentEditor({
         (editing && record.invoice === r.id ? (record.applied ?? record.amount ?? 0) : 0),
     )
   }
-  const factor =
-    invoice && (invoice.currency || 'TRY') === currency && !instrument ? invoice.rate || 1 : rate
+  // Value the payment at the transaction rate, but settle the invoice at its book rate.
+  const invoiceCurrency = invoice?.currency || 'TRY'
+  const foreignInvoice =
+    accountReceipt && invoice && invoiceCurrency === partyCurrency && partyCurrency !== 'TRY'
+  const settleInPartyCurrency = foreignInvoice && crossCurrency
+  const bookRate = invoice?.rate || 1
+  const factor = invoice && !paperEntry && invoiceCurrency === currency ? bookRate : rate
   const open = invoice ? available(invoice) : 0
-  const applied = invoice && amount === rnd(open / factor) ? open : rnd(amount * factor)
-  const remaining = rnd(open - applied)
-  const validAmount = amount > 0 && rate > 0 && rate <= 1e6 && papers.every((p) => (p.amount ?? 0) > 0)
+  const openUnits = foreignInvoice ? fx.openUnits(invoice, doc.id) : 0
+  const fullAmount =
+    foreignInvoice && !crossCurrency
+      ? openUnits
+      : settleInPartyCurrency && partyRate !== bookRate
+        ? rnd((openUnits * partyRate) / rate)
+        : rnd(open / factor)
+  // Keep partial payments in their original unit. Only an automatic invoice amount follows the rate.
+  const [amountDrafts, setAmountDrafts] = useState<Record<string, string>>(() => {
+    if (record.amount == null || (!editing && record.invoice)) return {}
+    const original = currency === startCode ? record.foreignAmount : undefined
+    return { [currency]: inputNumber(original ?? rnd(record.amount / rate)) }
+  })
+  const amountEdited = Object.values(amountDrafts).some(Boolean)
+  const amountField =
+    amountDrafts[currency] ?? (!amountEdited && invoice && fullAmount > 0 ? inputNumber(fullAmount) : '')
+  const amount = !paperEntry
+    ? decimal(amountField)
+    : papers.length && papers.every((p) => (p.amount ?? 0) > 0)
+      ? amountSum(papers, (x) => x.amount)
+      : NaN
+  const validAmount = amount > 0 && rate > 0
   const amountTRY = validAmount ? rnd(amount * rate) : NaN
-  const excess = invoice && validAmount && remaining < 0
+  const inFull = invoice && amount === fullAmount
+  // A full settlement clears the exact foreign balance, even if the bank rounded to cents.
+  const converted =
+    inFull && settleInPartyCurrency
+      ? openUnits
+      : validAmount && partyRate > 0
+        ? rnd(amountTRY / partyRate)
+        : NaN
+  // Legacy receipts may lack a separate customer amount or use a different account
+  // currency. Editing a note must not change the original invoice allocation.
+  const keepOriginalFx =
+    accountReceipt &&
+    editing &&
+    doc.bank === record.bank &&
+    doc.party === record.party &&
+    doc.invoice === record.invoice &&
+    amountTRY === record.amount &&
+    (startCode !== currency ||
+      (crossCurrency &&
+        record.targetAmount == null &&
+        rate === (record.rate || fx.rate(currency, startDate)))) &&
+    (!crossCurrency ||
+      partyRate === ((partyCurrency === startCode && record.rate) || fx.rate(partyCurrency, startDate)))
+  const applied = keepOriginalFx
+    ? (record.applied ?? amountTRY)
+    : inFull
+      ? open
+      : settleInPartyCurrency && partyRate !== bookRate
+        ? rnd(converted * bookRate)
+        : rnd(amount * factor)
+  const partyAmount = partyCurrency === 'TRY' ? applied : crossCurrency ? converted : amount
+  const validSettlement = validAmount && partyAmount > 0 && partyAmount <= 1e12
+  const remaining = rnd(open - applied)
+  // Rounding to the customer's currency must not hide an extra kuruş paid to the bank.
+  const overpaid = foreignInvoice && !keepOriginalFx && amount > fullAmount
+  const excess = invoice && validSettlement && (remaining < 0 || overpaid)
+  const difference = overpaid ? rnd(amount - fullAmount) : Math.abs(remaining)
+  const differenceText = (value: number) => (overpaid ? fx.show(value, currency) : money(value))
   const dueError =
     doc.due && doc.date && doc.due < doc.date ? dueLabel + ' belge tarihinden önce olamaz.' : undefined
   function changed() {
     setError('')
     markDirty()
   }
+  function invoiceFields(next?: Row) {
+    const autoNote = receipt && invoice && doc.description === receiptNote(invoice)
+    return { invoice: next?.id || '', ...(autoNote && { description: receiptNote(next) }) }
+  }
   function selectParty(id: string, created?: Row) {
     changed()
-    const currency = created?.currency || fx.code(id)
-    const keepAmount = payment && amountEdited
-    patch({ party: id, invoice: '', currency: keepAmount ? doc.currency : currency })
-    if (payment && !amountEdited) setAmount('')
+    patch({
+      party: id,
+      ...invoiceFields(),
+      ...(!receipt && !(payment && amountEdited) && { currency: created?.currency || fx.code(id) }),
+    })
+    if (!paperEntry) return
     setSelection((s) => ({
-      ...s,
+      items: s.items.map((r) => (r.valueEdited ? r : { ...r, value: '' })),
       selected: s.selected.filter((key) => get('papers', key)?.party !== id),
     }))
   }
   function selectInvoice(id: string) {
     const r = get(invTable, id)
-    if (!r) return patch({ invoice: '' })
-    const rate = r.rate || 1
-    patch({ invoice: id, party: r.party, ...(!amountEdited && { currency: r.currency || 'TRY' }) })
-    if (!amountEdited) setAmount(inputNumber(rnd(available(r) / rate)))
-    if (selection.items.length === 1 && !selection.items[0].valueEdited)
+    if (!r) return patch(invoiceFields())
+    patch({
+      ...invoiceFields(r),
+      party: r.party,
+      ...(!receipt && !amountEdited && { currency: r.currency || 'TRY' }),
+    })
+    if (!paperEntry) {
+      if (!amountEdited) setAmountDrafts({})
+    } else if (selection.items.length === 1 && !selection.items[0].valueEdited)
       setSelection({
         ...selection,
         items: [{ ...selection.items[0], value: inputNumber(available(r)) }],
       })
   }
   function selectMethod(value: string) {
-    setMethod(value)
-    if (['bank', 'cash'].includes(value)) {
+    if (!paperEntry) {
+      if (value !== 'bank' && value !== 'cash') return
+      setPaymentMethod(value)
       const match = (r: Row) => (r.type === 'Kasa') === (value === 'cash')
       const old = get(accountTable, doc.bank)
       patch({ bank: old && match(old) ? old.id : '' })
-    } else if (value !== 'endorse') {
-      setSelection((s) => ({
-        ...s,
-        items: s.items.map((r, i) =>
-          i
-            ? r
-            : {
-                ...r,
-                kind: value,
-                value:
-                  r.valueEdited || s.items.length > 1
-                    ? r.value
-                    : validAmount
-                      ? inputNumber(amountTRY)
-                      : '',
-              },
-        ),
-      }))
+      return
     }
+    setEndorse(!receipt && value === 'endorse')
+    if ((value === 'Çek' || value === 'Senet') && selection.items.length === 1)
+      setSelection({ ...selection, items: [{ ...selection.items[0], kind: value }] })
   }
   function bankField(which: 'bank' | 'toBank', label: string) {
     const account = doc[which]
+    const options: Option[] = accountReceipt
+      ? [
+          ['', 'Hesap seçin…'],
+          ...rows(accountTable).map((r): Option => [
+            r.id,
+            [caption(r), r.type === 'Kasa' ? 'Nakit' : 'Banka', r.currency || 'TRY'].join(' · '),
+          ]),
+        ]
+      : choices(
+          accountTable,
+          'Hesap seçin…',
+          (r) => transfer || (r.type === 'Kasa') === (method === 'cash'),
+        )
     return (
       <Field
         label={label}
@@ -229,11 +320,7 @@ export default function DocumentEditor({
           <Select
             name={which}
             fieldWidth="medium"
-            options={choices(
-              accountTable,
-              'Hesap seçin…',
-              (r) => transfer || (r.type === 'Kasa') === (method === 'cash'),
-            )}
+            options={options}
             value={account || ''}
             onChange={(e) => patch({ [which]: e.target.value })}
           />
@@ -259,7 +346,6 @@ export default function DocumentEditor({
     setError('')
     try {
       const out: Row = { ...doc, ref: doc.ref?.trim(), description: doc.description?.trim() || '' }
-      delete out.fromPapers
       delete out.ciroId
       delete out.paperMode
       if (!out.date || !validDate(out.date) || !out.ref)
@@ -268,9 +354,11 @@ export default function DocumentEditor({
       if (out.due && out.due < out.date) throw Error(dueLabel + ' belge tarihinden önce olamaz.')
       if (hasParty && !get('cariler', out.party)) throw Error('Listeden bir cari seçin.')
       if (hasFx) {
-        if (!(rate > 0 && rate <= 1e6)) throw Error('Kuru kontrol edin.')
-        out.currency = currency
-        out.rate = rate
+        if (!(rate > 0 && partyRate > 0)) throw Error('Kuru kontrol edin.')
+        if (!keepOriginalFx) {
+          out.currency = currency
+          out.rate = rate
+        }
       } else {
         delete out.currency
         delete out.rate
@@ -289,7 +377,7 @@ export default function DocumentEditor({
           out.sourceTable = invoice ? invTable : undefined
         }
         if (excess) throw Error('Tutar faturanın açık bakiyesini aşamaz.')
-        if (instrument) {
+        if (paperEntry) {
           savePapers(demo, t, out, method, selection, more)
           savedPapers.current = true
           return
@@ -300,7 +388,13 @@ export default function DocumentEditor({
         if (!(amount > 0)) throw Error('Geçerli bir tutar girin.')
         out.amount = amountTRY
         if (payment) {
-          out.foreignAmount = amount
+          if (!keepOriginalFx) out.foreignAmount = amount
+          if (accountReceipt && !keepOriginalFx) {
+            if (!validSettlement) throw Error('Cari tutarını ve kuru kontrol edin.')
+            out.targetCurrency = crossCurrency ? partyCurrency : undefined
+            out.targetRate = crossCurrency ? partyRate : undefined
+            out.targetAmount = crossCurrency ? partyAmount : undefined
+          }
           out.applied = applied
           if (out.amount <= 0 || applied <= 0) throw Error('TL karşılığı sıfır olamaz.')
         }
@@ -343,17 +437,21 @@ export default function DocumentEditor({
       setError((err as Error).message)
     }
   }
-  const methods: Option[] = fromPapers
+  const methods: Option[] = paperEntry
     ? []
     : [
         ['bank', 'Banka'],
         ['cash', 'Nakit'],
       ]
-  if (!editing) {
-    methods.push(
-      ['Çek', receipt ? 'Çek' : 'Kendi çekimiz'],
-      ['Senet', receipt ? 'Senet' : 'Kendi senedimiz'],
-    )
+  if (paperEntry) {
+    // In a multi-document draft each row owns its kind. Never change the first row implicitly.
+    if (selection.items.length > 1)
+      methods.push([selection.items[0].kind, transactionMethod(selection.items)])
+    else
+      methods.push(
+        ['Çek', receipt ? 'Çek' : 'Kendi çekimiz'],
+        ['Senet', receipt ? 'Senet' : 'Kendi senedimiz'],
+      )
     if (!receipt) methods.push(['endorse', 'Portföyden ciro'])
   }
   const invoiceOptions: Option[] = [
@@ -363,6 +461,10 @@ export default function DocumentEditor({
       .map((r): Option => [r.id, [r.ref, fmt(r.date), money(available(r))].join(' · ')]),
   ]
   const currentParty = get('cariler', doc.party)
+  const partyBefore =
+    accountReceipt && currentParty && rateCodes.length
+      ? fx.native(currentParty.id, doc.date, doc.id)
+      : undefined
   const quickTable = quick === 'party' ? 'cariler' : quick === 'item' ? itemTable : accountTable
   const description = {
     name: 'description',
@@ -371,9 +473,9 @@ export default function DocumentEditor({
     maxLength: 2000,
     onChange: (e: ChangeEvent<HTMLTextAreaElement>) => patch({ description: e.target.value }),
   }
-  const currencyFields = hasFx && !instrument && (
+  const currencyFields = hasFx && !paperEntry && (
     <>
-      {!salesInvoice && (
+      {!salesInvoice && !accountReceipt && (
         <Select
           label="Para birimi"
           fieldWidth="small"
@@ -383,20 +485,22 @@ export default function DocumentEditor({
           onChange={(e) => patch({ currency: e.target.value })}
         />
       )}
-      {currency !== 'TRY' && (
+      {rateCodes.map((code) => (
         <DecimalInput
-          label={salesInvoice ? 'Kur (' + currency + ')' : 'Kur'}
+          key={code}
+          label={salesInvoice || accountReceipt ? 'Kur (' + code + ')' : 'Kur'}
           fieldWidth="small"
+          unit={accountReceipt ? 'TL' : undefined}
           required
           precision={6}
           min={0.000001}
           max={1e6}
-          value={rateField}
-          error={attempted && !rateField ? 'Kur girin.' : undefined}
+          value={rateField(code)}
+          error={attempted && !rateField(code) ? 'Kur girin.' : undefined}
           readOnly={isReturn}
-          onChange={(text) => setManualRates({ ...manualRates, [currency]: text })}
+          onChange={(text) => setManualRates({ ...manualRates, [code]: text })}
         />
-      )}
+      ))}
     </>
   )
   return (
@@ -479,23 +583,17 @@ export default function DocumentEditor({
                 maxLength={64}
                 onChange={(e) => patch({ ref: e.target.value })}
               />
-              {!salesInvoice && (trade || payment) && (
-                <Select
-                  label="Proje"
-                  name="project"
-                  fieldWidth="small"
-                  options={choices('projects', 'Proje yok')}
-                  value={doc.project || ''}
-                  onChange={(e) => patch({ project: e.target.value })}
-                />
-              )}
             </Grid>
             {hasParty && (
               <Field
                 label={'Cari (' + (purchase ? 'Tedarikçi' : 'Müşteri') + ')'}
                 required
                 full={salesInvoice}
-                hint={currentParty && balance(books.party(currentParty.id))}
+                hint={
+                  partyBefore != null
+                    ? fx.balanceText(partyBefore, partyCurrency)
+                    : currentParty && balance(books.party(currentParty.id))
+                }
                 error={attempted && !doc.party ? 'Listeden bir cari seçin.' : undefined}
               >
                 <Stack variant="fields">
@@ -654,8 +752,8 @@ export default function DocumentEditor({
             title={transfer ? 'Transfer bilgileri' : receipt ? 'Tahsilat bilgileri' : 'Ödeme bilgileri'}
           >
             <Grid variant="wrap">
-              <Grid variant="wrap" className="full">
-                {payment && (
+              <Grid variant="wrap" className={accountReceipt ? undefined : 'full'}>
+                {payment && !accountReceipt && (
                   <Select
                     label="İşlem yöntemi"
                     fieldWidth="small"
@@ -665,7 +763,7 @@ export default function DocumentEditor({
                     onChange={(e) => selectMethod(e.target.value)}
                   />
                 )}
-                {!instrument &&
+                {!paperEntry &&
                   bankField(
                     'bank',
                     transfer ? 'Çıkış hesabı' : receipt ? 'Tahsilat hesabı' : 'Ödeme hesabı',
@@ -679,31 +777,30 @@ export default function DocumentEditor({
                 currency={currency}
                 showUnit={false}
                 required
-                readOnly={instrument}
+                readOnly={paperEntry}
                 min={0.01}
                 max={1e12}
                 error={
                   excess
-                    ? 'Açık tutar ' + money(-remaining) + ' aşıldı.'
-                    : attempted && !instrument && !amountField
+                    ? 'Açık tutar ' + differenceText(difference) + ' aşıldı.'
+                    : attempted && !paperEntry && !amountField
                       ? 'Tutar girin.'
                       : undefined
                 }
-                value={instrument ? inputNumber(amount) : amountField}
-                onChange={(text) => {
-                  setAmountEdited(!!text)
-                  setAmount(text)
-                }}
+                value={paperEntry ? (validAmount ? inputNumber(amount) : '') : amountField}
+                placeholder={paperEntry ? '—' : '0,00'}
+                onChange={(text) => setAmountDrafts({ ...amountDrafts, [currency]: text })}
               />
               {currencyFields}
             </Grid>
           </Card>
         )}
-        {instrument && (
+        {paperEntry && (
           <PaperInputs
             receipt={receipt}
             attempted={attempted}
             method={method}
+            total={amount}
             selection={selection}
             update={(next) => {
               changed()
@@ -733,21 +830,45 @@ export default function DocumentEditor({
             <InfoGrid
               items={[
                 [
-                  instrument ? 'Yöntem' : 'Hesap',
-                  instrument
-                    ? method === 'endorse'
-                      ? 'Ciro'
-                      : method
+                  paperEntry ? 'Yöntem' : 'Hesap',
+                  paperEntry
+                    ? transactionMethod(papers, endorse)
                     : demo.label(accountTable, doc.bank) || 'Seçilmedi',
                 ],
                 ['Açık tutar', invoice && <AmountText value={open} format={money} />],
                 [
                   receipt ? 'Tahsil edilecek' : 'Ödenecek',
-                  <AmountText value={amountTRY} format={money} />,
+                  accountReceipt && currency !== 'TRY' ? (
+                    <AmountText value={amount} format={(v) => fx.show(v, currency)} />
+                  ) : (
+                    <AmountText value={amountTRY} format={money} />
+                  ),
+                ],
+                [
+                  'TL karşılığı',
+                  accountReceipt && currency !== 'TRY' && partyCurrency !== 'TRY' && (
+                    <AmountText value={amountTRY} format={money} />
+                  ),
+                ],
+                [
+                  'Cariye işlenecek',
+                  crossCurrency && (
+                    <AmountText
+                      value={validSettlement ? partyAmount : NaN}
+                      format={(v) => fx.show(v, partyCurrency)}
+                    />
+                  ),
+                ],
+                [
+                  'İşlem sonrası cari bakiyesi',
+                  partyBefore != null &&
+                    (validSettlement
+                      ? fx.balanceText(rnd(partyBefore - partyAmount), partyCurrency)
+                      : '—'),
                 ],
                 [
                   'Faturaya işlenecek',
-                  invoice && validAmount && applied !== amountTRY && (
+                  invoice && validSettlement && applied !== amountTRY && (
                     <AmountText value={applied} format={money} />
                   ),
                 ],
@@ -755,7 +876,7 @@ export default function DocumentEditor({
                   excess ? 'Aşan tutar' : 'Kalan',
                   invoice && (
                     <strong className={excess ? 'red' : undefined}>
-                      <AmountText value={validAmount ? Math.abs(remaining) : NaN} format={money} />
+                      <AmountText value={validSettlement ? difference : NaN} format={differenceText} />
                     </strong>
                   ),
                 ],
@@ -791,7 +912,8 @@ export default function DocumentEditor({
             if (quick === 'party') selectParty(r.id, r)
             else {
               patch({ [quick]: r.id })
-              if (payment && quick === 'bank') setMethod(r.type === 'Kasa' ? 'cash' : 'bank')
+              if (payment && !receipt && quick === 'bank')
+                setPaymentMethod(r.type === 'Kasa' ? 'cash' : 'bank')
             }
             setQuick('')
           }}

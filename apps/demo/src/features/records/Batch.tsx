@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useDemo } from '../../app/Demo'
 import { itemTable, title } from '../../domain/navigation'
 import { download } from '@defter/ui/utils'
-import { decimal, norm, uid } from '../../domain/values'
+import { decimal, norm, taxPrecision, uid } from '../../domain/values'
 import type { Fields, Row } from '../../domain/types'
 import { fNames } from '../../domain/modules.json'
 
@@ -65,7 +65,7 @@ export function ImportCards({ table, close }: { table: string; close: () => void
           r.kind = ['hizmet', 'service'].includes(norm(r.kind)) ? 'service' : 'product'
           r.active = 'yes'
           for (const k of ['price', 'cost', 'tax']) {
-            const n = decimal(fields[k] || (k === 'tax' ? '20' : '0'), k === 'tax' ? 2 : 6)
+            const n = decimal(fields[k] || (k === 'tax' ? '20' : '0'), k === 'tax' ? taxPrecision : 6)
             if (!Number.isFinite(n) || (k === 'tax' && n > 100)) throw Error('Fiyat veya KDV geçersiz.')
             r[k] = n
           }

@@ -3,5 +3,12 @@ import { useState } from 'react'
 
 export default function Example() {
   const [value, setValue] = useState<DateRangeSelection>({ from: '', to: '' })
-  return <DateRangePicker label="Fatura tarihi" value={value} onChange={setValue} />
+  return (
+    <DateRangePicker
+      label="Fatura tarihi"
+      getToday={() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' })}
+      value={value}
+      onChange={setValue}
+    />
+  )
 }
