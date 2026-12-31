@@ -12,7 +12,8 @@
     grid-column: span 2;
     min-width: 0;
   }
-  .doc-grid > .input-row > select {
+  .doc-grid > .input-row > select,
+  .doc-grid > .input-row > .field-contents > select {
     flex: 0 1 84px;
   }
   .document-editor summary {

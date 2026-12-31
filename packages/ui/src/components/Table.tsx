@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { EmptyState } from './primitives'
+import { EmptyState } from './primitives.js'
 
 type TableProps = {
   label: string

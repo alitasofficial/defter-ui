@@ -1,11 +1,11 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
-import { Form, Stack } from '../layouts/Layout'
-import { Field, Input } from './fields'
-import { Icon, type IconName } from './Icon'
-import { Dropdown, Modal, type MenuItem } from './overlays'
-import { Button, type ControlSize } from './primitives'
+import { Form, Stack } from '../layouts/Layout.js'
+import { Field, Input } from './fields.js'
+import { Icon, type IconName } from './Icon.js'
+import { Dropdown, Modal, type MenuItem } from './overlays.js'
+import { Button, type ControlSize } from './primitives.js'
 
-export { EditableRows, type EditableRowContext, type EditableRowsProps } from './EditableRows'
+export { EditableRows, type EditableRowContext, type EditableRowsProps } from './EditableRows.js'
 
 type SubmitHandler = NonNullable<ComponentProps<'form'>['onSubmit']>
 

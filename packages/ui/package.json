@@ -1,5 +1,11 @@
 {
   "name": "@defter/ui",
+  "description": "Muhasebe, finans ve veri yoğun uygulamalar için React bileşenleri",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alitasofficial/defter-ui.git",
+    "directory": "packages/ui"
+  },
   "private": true,
   "type": "module",
   "version": "1.0.0",
@@ -12,10 +18,39 @@
     "./utils": "./src/utils.ts",
     "./shell": "./src/shell.ts"
   },
+  "files": [
+    "dist",
+    "STANDARDS.md"
+  ],
+  "publishConfig": {
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./styles.css": {
+        "types": "./dist/styles/index.css.d.ts",
+        "default": "./dist/styles/index.css"
+      },
+      "./utils": {
+        "types": "./dist/utils.d.ts",
+        "import": "./dist/utils.js"
+      },
+      "./shell": {
+        "types": "./dist/shell.d.ts",
+        "import": "./dist/shell.js"
+      }
+    }
+  },
   "scripts": {
-    "lint": "eslint src tests",
+    "build:package": "node scripts/prepare-dist.js && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build:package",
+    "lint": "eslint src tests scripts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browser": "playwright test --config tests/browser/playwright.config.ts",
+    "test:package": "node scripts/check-package.js"
   },
   "dependencies": {
     "lucide-react": "1.96.0"
@@ -25,13 +60,14 @@
     "react-dom": ">=19.0.0 <20"
   },
   "devDependencies": {
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "6.0.3",
     "vite": "8.4.6",
-    "vitest": "5.1.2",
-    "@types/node": "26.6.12"
+    "vitest": "5.1.2"
   }
 }

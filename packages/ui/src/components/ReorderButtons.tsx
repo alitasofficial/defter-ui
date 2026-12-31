@@ -1,4 +1,4 @@
-import { Button } from './primitives'
+import { Button } from './primitives.js'
 
 export function ReorderButtons({
   name,

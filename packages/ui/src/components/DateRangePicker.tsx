@@ -1,12 +1,12 @@
 import { useLayoutEffect, useState } from 'react'
-import { datePeriodRange, type DatePeriod } from '../datePeriods'
-import { dateText } from '../financialValues'
-import { Grid } from '../layouts/Layout'
-import { DateRange } from './DateRange'
-import { Icon } from './Icon'
-import { FormDialog } from './operations'
-import { Dropdown } from './overlays'
-import type { ControlSize } from './primitives'
+import { datePeriodRange, type DatePeriod } from '../datePeriods.js'
+import { dateText } from '../financialValues.js'
+import { Grid } from '../layouts/Layout.js'
+import { DateRange } from './DateRange.js'
+import { Icon } from './Icon.js'
+import { FormDialog } from './operations.js'
+import { Dropdown } from './overlays.js'
+import type { ControlSize } from './primitives.js'
 
 const periods: Record<DatePeriod, string> = {
   all: 'Tüm zamanlar',

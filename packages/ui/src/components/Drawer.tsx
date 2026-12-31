@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { portal } from './overlays'
-import { Button } from './primitives'
+import { portal } from './overlays.js'
+import { Button } from './primitives.js'
 
 type Edge = 'left' | 'right' | 'bottom'
 

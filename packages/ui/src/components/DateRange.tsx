@@ -1,5 +1,5 @@
-import { Input } from './fields'
-import type { ControlSize } from './primitives'
+import { Input } from './fields.js'
+import type { ControlSize } from './primitives.js'
 
 type Range = { from: string; to: string }
 export function DateRange({

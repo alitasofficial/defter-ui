@@ -1,5 +1,7 @@
 # Defter UI · Mimari
 
+[Bileşen sözleşmesi](packages/ui/STANDARDS.md) kütüphanenin genel API, tasarım, form, tablo ve doğrulama kurallarını bir araya getirir.
+
 ## Ortak görsel kimlik
 
 Defter UI kullanan uygulamalar şimdilik aynı renkleri, tipografiyi ve ölçüleri paylaşır. Klasik ve Ferah, bu kimliğin iki kullanım yoğunluğudur; ayrı marka temaları değildir. Uygulamaya özel görsel kimlik desteğini ileride değerlendireceğiz. Şimdilik [ortak tasarım değişkenlerini](packages/ui/src/styles/tokens.css) kullanın.
@@ -12,6 +14,6 @@ Defter UI kullanan uygulamalar şimdilik aynı renkleri, tipografiyi ve ölçül
 
 ## Paket sınırı
 
-Demo ve katalog, bileşenleri kopyalamak veya paket içindeki kaynak dosyalarına bağlanmak yerine [paketin dışa açık girişlerini](packages/ui/package.json) kullanır. [Lint kuralları](eslint.config.js) bu bağımlılık yönünü denetler. Paket bugün çalışma alanında kullanılıyor; başka depolara dağıtım ve sürüm yükseltme yöntemi henüz belirlenmedi.
+Demo ve katalog, bileşenleri kopyalamak veya paket içindeki kaynak dosyalarına bağlanmak yerine [paketin dışa açık girişlerini](packages/ui/package.json) kullanır. [Lint kuralları](eslint.config.js) bu bağımlılık yönünü denetler. Paket geliştirme sırasında kaynaktan, [yerel pnpm arşivinde](packages/ui/README.md#başka-depoda-sınamak) derlenmiş ESM ve tip dosyalarından yüklenir. İki durumda da tüketici aynı dört yolu kullanır. Açık yayın, lisans ve sürüm takvimi ayrı kararlardır.
 
 [Vizyon](VISION.md) · [Tasarım ilkeleri](DESIGN-PRINCIPLES.md) · [Paket kullanımı](README.md#ortak-bileşenler)

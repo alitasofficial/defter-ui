@@ -1,7 +1,7 @@
-import { useCallback, useId, useState, type ComponentProps, type ReactNode } from 'react'
-import { dateText, parseDateInput, parseDecimal } from '../financialValues'
-import { Field, Input, InputGroup } from './fields'
-import { Button, type ControlSize } from './primitives'
+import { useCallback, useState, type ComponentProps, type ReactNode } from 'react'
+import { dateText, parseDateInput, parseDecimal } from '../financialValues.js'
+import { Field, Input, InputGroup } from './fields.js'
+import { Button, type ControlSize } from './primitives.js'
 
 type TextProps = Omit<
   ComponentProps<typeof Input>,
@@ -34,8 +34,6 @@ function FinancialField({
   stretch?: boolean
   action?: ReactNode
 }) {
-  const uid = useId()
-  const fieldId = id || uid
   const [touched, setTouched] = useState(false)
   const problem = error || issue
   const message = error || (touched ? issue : undefined)
@@ -46,9 +44,7 @@ function FinancialField({
   const control = (
     <Input
       {...props}
-      id={fieldId}
       ref={setValidity}
-      required={required}
       onChange={(event) => {
         setTouched(false)
         onChange?.(event)
@@ -65,7 +61,7 @@ function FinancialField({
   )
   return (
     <Field
-      id={fieldId}
+      id={id}
       label={label}
       fieldWidth={fieldWidth}
       full={full}

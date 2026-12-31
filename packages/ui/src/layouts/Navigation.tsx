@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentProps, type Ref } from 'react'
-import { Dropdown, type MenuItem } from '../components/overlays'
-import { Icon } from '../components/Icon'
-import { modes, type Mode } from '../hooks/useDisplayMode'
+import { Dropdown, type MenuItem } from '../components/overlays.js'
+import { Icon } from '../components/Icon.js'
+import { modes, type Mode } from '../hooks/useDisplayMode.js'
 
 export function Brand({ name, logo = '/defter.svg' }: { name: string; logo?: string }) {
   return (

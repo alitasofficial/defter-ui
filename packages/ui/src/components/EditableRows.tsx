@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { Button } from './primitives'
+import { Button } from './primitives.js'
 
 type RowId = string | number
 

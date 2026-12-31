@@ -1,4 +1,4 @@
-export { parseDecimal } from './financialValues'
+export { parseDecimal } from './financialValues.js'
 
 export function download(name: string, content: string, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([content], { type }))

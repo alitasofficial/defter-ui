@@ -1,8 +1,8 @@
-import { Link } from './Link'
+import { Link } from './Link.js'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { csv, norm } from '../utils'
-import { Icon } from './Icon'
+import { csv, norm } from '../utils.js'
+import { Icon } from './Icon.js'
 import {
   Button,
   Card,
@@ -11,11 +11,11 @@ import {
   pageBounds,
   Pagination,
   type PageSize,
-} from './primitives'
-import { Checkbox, Select, SearchInput, type Option } from './fields'
-import { ColumnEditor, normalizeColumnLayout, type ColumnLayout } from './ColumnEditor'
-import { CopyButton } from './CopyButton'
-import { DateRangePicker, type DateRangeSelection } from './DateRangePicker'
+} from './primitives.js'
+import { Checkbox, Select, SearchInput, type Option } from './fields.js'
+import { ColumnEditor, normalizeColumnLayout, type ColumnLayout } from './ColumnEditor.js'
+import { CopyButton } from './CopyButton.js'
+import { DateRangePicker, type DateRangeSelection } from './DateRangePicker.js'
 
 type Scalar = string | number | null | undefined
 export interface Column<T> {
@@ -163,9 +163,36 @@ export function DataTable<T>({
     order: columnOrder ?? localLayout.order,
   })
   const { hidden, order } = layout
-  const indexed = order.map((i) => ({ ...columns[i], i }))
-  const visible = indexed.filter((c) => !hidden.includes(c.i))
-  const shown = visible.length ? visible : indexed
+  const shown = order.filter((i) => !hidden.includes(i)).map((i) => ({ ...columns[i], i }))
+  const columnControls = columns.length > 0 &&
+    (hiddenColumns === undefined || onHiddenChange || onColumnLayoutChange) && (
+      <>
+        <Button icon="columns-3" size="small" onClick={() => setEditingColumns(true)}>
+          Sütunlar
+        </Button>
+        {editingColumns && (
+          <ColumnEditor
+            columns={columns}
+            initial={layout}
+            reorderable={columnOrder === undefined || !!onColumnLayoutChange}
+            onApply={changeColumns}
+            onClose={() => setEditingColumns(false)}
+          />
+        )}
+      </>
+    )
+
+  // A saved layout can hide every column. Do not prepare rows or expose output actions.
+  if (!shown.length) {
+    // Discard selection before a filter or data refresh can reuse the same row keys.
+    if (selected.size) setSelected(new Set())
+    return (
+      <Card className="list-panel" padded={false} aria-label={label}>
+        <EmptyState title="Görünür sütun yok" action={columnControls} />
+      </Card>
+    )
+  }
+
   const q = norm(view.q)
   const invalid = !!(view.to && view.from > view.to)
   const dateActive = date && (view.from || view.to)
@@ -359,11 +386,7 @@ export function DataTable<T>({
                   CSV
                 </Button>
               )}
-              {(hiddenColumns === undefined || onHiddenChange || onColumnLayoutChange) && (
-                <Button icon="columns-3" size="small" onClick={() => setEditingColumns(true)}>
-                  Sütunlar
-                </Button>
-              )}
+              {columnControls}
               <CopyButton
                 disabled={!count && !opening}
                 text={() =>
@@ -539,15 +562,6 @@ export function DataTable<T>({
           noRows
         )}
       </Card>
-      {editingColumns && (
-        <ColumnEditor
-          columns={columns}
-          initial={layout}
-          reorderable={columnOrder === undefined || !!onColumnLayoutChange}
-          onApply={changeColumns}
-          onClose={() => setEditingColumns(false)}
-        />
-      )}
     </>
   )
 }

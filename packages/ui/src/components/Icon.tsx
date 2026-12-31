@@ -145,7 +145,7 @@ import {
   Wind,
   X,
 } from 'lucide-react'
-import type { ControlSize } from './primitives'
+import type { ControlSize } from './primitives.js'
 
 const symbols = {
   'alarm-clock': AlarmClock,

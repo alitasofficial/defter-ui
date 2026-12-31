@@ -165,6 +165,9 @@ body:has(.defter-frame[data-menu-open], [data-defter-ui='portal'] > dialog[open]
   .toast button {
     color: var(--color-surface);
   }
+  .field-contents {
+    display: contents;
+  }
   .field-hint,
   .field-error {
     font-size: var(--text-caption);
@@ -181,7 +184,8 @@ body:has(.defter-frame[data-menu-open], [data-defter-ui='portal'] > dialog[open]
   .field-error {
     font-weight: var(--weight-medium);
   }
-  .invalid :is(input, select, textarea) {
+  .invalid :is(input, select, textarea),
+  :is(input, select, textarea)[aria-invalid='true'] {
     border-color: var(--color-danger-border) !important;
   }
   .checkrow {
@@ -262,7 +266,8 @@ body:has(.defter-frame[data-menu-open], [data-defter-ui='portal'] > dialog[open]
     min-width: 0;
   }
   .input-row > .field,
-  .input-row > :is(input, select) {
+  .input-row > :is(input, select),
+  .input-row > .field-contents > :is(input, select) {
     flex: 1;
     min-width: 0;
   }
@@ -277,7 +282,8 @@ body:has(.defter-frame[data-menu-open], [data-defter-ui='portal'] > dialog[open]
     max-width: 100%;
     flex: 0 1 auto;
   }
-  .input-row > .field[data-field-width] + select {
+  .input-row > .field[data-field-width] + select,
+  .input-row > .field[data-field-width] + .field-contents > select {
     flex: none;
   }
   .filters,

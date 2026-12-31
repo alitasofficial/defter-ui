@@ -1,8 +1,8 @@
-import { Link } from './Link'
+import { Link } from './Link.js'
 import { useSyncExternalStore, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Button } from './primitives'
-import { Icon, type IconName } from './Icon'
+import { Button } from './primitives.js'
+import { Icon, type IconName } from './Icon.js'
 
 export function portal(content: ReactNode, host: Element) {
   return createPortal(<div data-defter-ui="portal">{content}</div>, host)

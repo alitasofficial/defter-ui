@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link } from './Link'
-import { Icon, type IconName } from './Icon'
+import { Link } from './Link.js'
+import { Icon, type IconName } from './Icon.js'
 
 export type SidebarItem = {
   href: string

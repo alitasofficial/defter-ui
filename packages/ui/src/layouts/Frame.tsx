@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Icon } from '../components/Icon'
-import { Sidebar, type SidebarProps } from '../components/Sidebar'
+import { Icon } from '../components/Icon.js'
+import { Sidebar, type SidebarProps } from '../components/Sidebar.js'
 
 export type FrameProps = {
   header: ReactNode

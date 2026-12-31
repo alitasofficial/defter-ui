@@ -1,5 +1,6 @@
 import {
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -12,9 +13,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { norm } from '../utils'
-import { Icon } from './Icon'
-import type { ControlSize } from './primitives'
+import { norm } from '../utils.js'
+import { Icon } from './Icon.js'
+import type { ControlSize } from './primitives.js'
 
 type SizedProps<T extends 'input' | 'select'> = Omit<ComponentProps<T>, 'size'> & {
   size?: ControlSize | number
@@ -37,25 +38,109 @@ type FieldProps = {
   id?: string
 }
 
-// A composite Field can contain a Stack and actions alongside its labelled control.
-const FieldContext = createContext<(FieldProps & { id: string }) | null>(null)
+type FieldControl = Pick<
+  ComponentProps<'input'>,
+  'aria-invalid' | 'aria-describedby' | 'required' | 'id'
+>
+const FieldContext = createContext<FieldControl | null>(null)
 
-export function Field({
+function descriptions(...ids: (string | undefined)[]) {
+  return [...new Set(ids.join(' ').split(/\s+/).filter(Boolean))].join(' ') || undefined
+}
+
+function useField(
+  { label, hint, error, fieldWidth, full, required, id }: FieldProps,
+  aria: Pick<FieldControl, 'aria-invalid' | 'aria-describedby'> = {},
+) {
+  const uid = useId()
+  const parent = useContext(FieldContext)
+  // Hints and validation messages belong to the same control, not a new field.
+  const inherited = !label && (!id || id === parent?.id) ? parent : null
+  const fieldId = id || inherited?.id || uid
+  const messageId = hint || error ? (inherited ? uid : fieldId) + '-message' : undefined
+  const control = {
+    id: fieldId,
+    required: required ?? inherited?.required,
+    'aria-invalid': error || inherited?.['aria-invalid'] ? true : aria['aria-invalid'],
+    'aria-describedby': descriptions(
+      aria['aria-describedby'],
+      inherited?.['aria-describedby'],
+      messageId,
+    ),
+  } satisfies FieldControl
+  return {
+    // A layout-only Field can contain several inputs, each with its own id.
+    linked: !!(id || label || inherited?.id),
+    field: {
+      id: fieldId,
+      label,
+      hint,
+      error,
+      messageId,
+      fieldWidth,
+      full: !inherited && full,
+      required: control.required,
+      embedded: !!inherited,
+    },
+    control,
+  }
+}
+
+// A composite Field can contain a Stack and actions alongside its labelled control.
+export function Field({ children, ...props }: FieldProps & { children: ReactNode }) {
+  // Reuse a single control's explicit id, never the id of an enclosing layout.
+  const directId =
+    isValidElement<FieldProps & { children?: ReactNode }>(children) &&
+    children.props.children == null &&
+    !children.props.label
+      ? children.props.id
+      : undefined
+  const { field, control, linked } = useField({ ...props, id: props.id || directId })
+  return (
+    <FieldFrame {...field}>
+      <FieldContext value={linked ? control : { ...control, id: undefined }}>{children}</FieldContext>
+    </FieldFrame>
+  )
+}
+
+function FieldFrame({
+  id,
   label,
   hint,
   error,
+  messageId,
   fieldWidth,
   full,
   required,
-  id: explicitId,
+  embedded,
+  inline,
   children,
-}: FieldProps & { children: ReactNode }) {
-  const uid = useId()
-  const id = explicitId || uid
-  if (!label && !hint && !error && !full && !fieldWidth) return <>{children}</>
+}: ReturnType<typeof useField>['field'] & { children: ReactNode; inline?: boolean }) {
+  const message = error ? (
+    <span id={messageId} className="field-error" role="alert">
+      {error}
+    </span>
+  ) : (
+    hint && (
+      <span id={messageId} className="field-hint">
+        {hint}
+      </span>
+    )
+  )
+
+  if (embedded && !fieldWidth)
+    return (
+      <>
+        {children}
+        {message}
+      </>
+    )
+  // Toggle layout, not the parent element. Reparenting remounts native inputs and loses the draft.
+  const framed = label || message || full || fieldWidth
+  const Container = inline && !label && !full && !fieldWidth ? 'span' : 'div'
   return (
-    <div
-      className={'field' + (full ? ' full' : '') + (error ? ' invalid' : '')}
+    <Container
+      className={framed ? 'field' + (full ? ' full' : '') + (error ? ' invalid' : '') : 'field-contents'}
       data-field-width={fieldWidth}
     >
       {label && (
@@ -69,41 +154,10 @@ export function Field({
           )}
         </label>
       )}
-      <FieldContext value={{ id, hint, error, required }}>{children}</FieldContext>
-      {error ? (
-        <span id={id + '-message'} className="field-error" role="alert">
-          {error}
-        </span>
-      ) : (
-        hint && (
-          <span id={id + '-message'} className="field-hint">
-            {hint}
-          </span>
-        )
-      )}
-    </div>
+      {children}
+      {message}
+    </Container>
   )
-}
-function useField(
-  { label, hint, error, fieldWidth, full, required, id }: FieldProps,
-  aria: Pick<ComponentProps<'input'>, 'aria-invalid' | 'aria-describedby'> = {},
-) {
-  const uid = useId()
-  const parent = useContext(FieldContext)
-  const inherited = !label && !hint && !error && (!id || id === parent?.id) ? parent : null
-  const fieldId = id || inherited?.id || uid
-  const message = hint || error || inherited?.hint || inherited?.error
-  const description = new Set(aria['aria-describedby']?.split(/\s+/).filter(Boolean))
-  if (message) description.add(fieldId + '-message')
-  return {
-    field: { label, hint, error, fieldWidth, full: !inherited && full, required, id: fieldId },
-    control: {
-      id: fieldId,
-      required: required ?? inherited?.required,
-      'aria-invalid': error || inherited?.error ? true : aria['aria-invalid'],
-      'aria-describedby': [...description].join(' ') || undefined,
-    },
-  }
 }
 type Affixes = {
   prefix?: ReactNode
@@ -136,19 +190,24 @@ export function Input({
   const { nativeSize, controlSize } = splitSize(size)
   const prefixId = group?.prefix != null ? control.id + '-prefix' : undefined
   const unitId = group?.suffix != null ? control.id + '-unit' : undefined
-  const description = [prefixId, unitId, control['aria-describedby']].filter(Boolean).join(' ')
+  const description = descriptions(prefixId, unitId, control['aria-describedby'])
   const input = (
     <input
       {...props}
       {...control}
-      aria-describedby={description || undefined}
+      aria-describedby={description}
       size={nativeSize}
       data-size={controlSize}
     />
   )
-  if (!group) return <Field {...field}>{input}</Field>
+  if (!group)
+    return (
+      <FieldFrame {...field} inline>
+        {input}
+      </FieldFrame>
+    )
   return (
-    <Field {...field}>
+    <FieldFrame {...field}>
       <InputGroupContext value={null}>
         <FieldContext value={null}>
           <div className="input-group" data-size={controlSize} data-stretch={group.stretch || undefined}>
@@ -166,7 +225,7 @@ export function Input({
           </div>
         </FieldContext>
       </InputGroupContext>
-    </Field>
+    </FieldFrame>
   )
 }
 export function Textarea({
@@ -181,9 +240,9 @@ export function Textarea({
 }: ComponentProps<'textarea'> & FieldProps) {
   const { field, control } = useField({ label, hint, error, fieldWidth, full, required, id }, props)
   return (
-    <Field {...field}>
+    <FieldFrame {...field} inline>
       <textarea {...props} {...control} />
-    </Field>
+    </FieldFrame>
   )
 }
 
@@ -262,7 +321,7 @@ export function Select({
   const { field, control } = useField({ label, hint, error, fieldWidth, full, required, id }, props)
   const { nativeSize, controlSize } = splitSize(size)
   return (
-    <Field {...field}>
+    <FieldFrame {...field} inline>
       <select {...props} {...control} size={nativeSize} data-size={controlSize}>
         {options.map((o) => {
           const [v, text] = typeof o === 'object' ? o : [o, o]
@@ -273,7 +332,7 @@ export function Select({
           )
         })}
       </select>
-    </Field>
+    </FieldFrame>
   )
 }
 export function Checkbox({
@@ -395,7 +454,7 @@ export function Combobox({
     close()
   }
   return (
-    <Field {...field}>
+    <FieldFrame {...field}>
       <div className="combobox" data-size={size} data-stretch={stretch || undefined}>
         {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
         <input
@@ -491,6 +550,6 @@ export function Combobox({
           ))}
         </div>
       </div>
-    </Field>
+    </FieldFrame>
   )
 }

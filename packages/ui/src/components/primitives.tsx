@@ -1,7 +1,7 @@
-import { Link } from './Link'
+import { Link } from './Link.js'
 import type { ComponentProps, ReactNode } from 'react'
-import { Icon, type IconName } from './Icon'
-import { Select } from './fields'
+import { Icon, type IconName } from './Icon.js'
+import { Select } from './fields.js'
 
 export type ControlSize = 'small' | 'default' | 'large'
 

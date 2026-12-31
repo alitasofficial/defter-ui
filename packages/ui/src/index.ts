@@ -1,5 +1,5 @@
-export { Icon, iconNames, type IconName } from './components/Icon'
-export { Sidebar, type SidebarItem, type SidebarGroup, type SidebarProps } from './components/Sidebar'
+export { Icon, iconNames, type IconName } from './components/Icon.js'
+export { Sidebar, type SidebarItem, type SidebarGroup, type SidebarProps } from './components/Sidebar.js'
 export {
   Button,
   LinkButton,
@@ -17,7 +17,7 @@ export {
   type ControlSize,
   type PageSize,
   type Tone,
-} from './components/primitives'
+} from './components/primitives.js'
 export {
   Field,
   type FieldWidth,
@@ -32,11 +32,11 @@ export {
   SearchInput,
   Combobox,
   type Option,
-} from './components/fields'
-export { Modal, Toast, Dropdown, type MenuItem } from './components/overlays'
-export { Drawer, type DrawerProps } from './components/Drawer'
-export { Table } from './components/Table'
-export type { ColumnLayout } from './components/ColumnEditor'
+} from './components/fields.js'
+export { Modal, Toast, Dropdown, type MenuItem } from './components/overlays.js'
+export { Drawer, type DrawerProps } from './components/Drawer.js'
+export { Table } from './components/Table.js'
+export type { ColumnLayout } from './components/ColumnEditor.js'
 export {
   DataTable,
   type Column,
@@ -44,10 +44,10 @@ export {
   type DataTableProps,
   type TableView,
   type TableActions,
-} from './components/DataTable'
-export { DateRange } from './components/DateRange'
-export { DateRangePicker, type DateRangeSelection } from './components/DateRangePicker'
-export type { DatePeriod } from './datePeriods'
+} from './components/DataTable.js'
+export { DateRange } from './components/DateRange.js'
+export { DateRangePicker, type DateRangeSelection } from './components/DateRangePicker.js'
+export type { DatePeriod } from './datePeriods.js'
 export {
   DecimalInput,
   MoneyInput,
@@ -55,7 +55,7 @@ export {
   PercentageInput,
   AmountText,
   DateInput,
-} from './components/financial'
+} from './components/financial.js'
 export {
   EditableRows,
   FilterBar,
@@ -72,10 +72,10 @@ export {
   type SplitButtonProps,
   type ConfirmDialogProps,
   type SkeletonProps,
-} from './components/operations'
-export { ReorderButtons } from './components/ReorderButtons'
-export { CopyButton } from './components/CopyButton'
-export { Link } from './components/Link'
-export { Form, Grid, Stack } from './layouts/Layout'
-export { modes, useDisplayMode, type Mode } from './hooks/useDisplayMode'
-export { useSearchShortcut } from './hooks/useSearchShortcut'
+} from './components/operations.js'
+export { ReorderButtons } from './components/ReorderButtons.js'
+export { CopyButton } from './components/CopyButton.js'
+export { Link } from './components/Link.js'
+export { Form, Grid, Stack } from './layouts/Layout.js'
+export { modes, useDisplayMode, type Mode } from './hooks/useDisplayMode.js'
+export { useSearchShortcut } from './hooks/useSearchShortcut.js'

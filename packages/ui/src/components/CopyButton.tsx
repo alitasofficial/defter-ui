@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Button } from './primitives'
-import { Modal } from './overlays'
-import { Textarea } from './fields'
+import { Button } from './primitives.js'
+import { Modal } from './overlays.js'
+import { Textarea } from './fields.js'
 
 export function CopyButton({
   text,

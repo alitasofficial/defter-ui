@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
-import { Checkbox } from './fields'
-import { Icon } from './Icon'
-import { Modal } from './overlays'
-import { Button } from './primitives'
-import { ReorderButtons } from './ReorderButtons'
+import { Checkbox } from './fields.js'
+import { Icon } from './Icon.js'
+import { Modal } from './overlays.js'
+import { Button } from './primitives.js'
+import { ReorderButtons } from './ReorderButtons.js'
 
 /** Both lists use indices in the original columns array, including hidden columns. */
 export interface ColumnLayout {
