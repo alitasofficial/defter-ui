@@ -10,12 +10,11 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # Bundle the independent documentation as static assets before Nitro indexes public files.
 RUN pnpm --filter @defter/docs build --base /docs/ \
- && cp -R apps/docs/dist apps/demo/public/docs \
  && pnpm --filter @defter/demo build
 
 FROM node:24-alpine AS runtime
 WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=80
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=80 DEFTER_SITE=1
 COPY --from=build --chown=node:node /app/apps/demo/.output ./.output
 USER node
 EXPOSE 80

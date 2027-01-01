@@ -3,6 +3,7 @@ import { EmptyState, LinkButton } from '@defter/ui'
 import { NavigationContext } from '@defter/ui/shell'
 import '@defter/ui/styles.css'
 import type { ReactNode } from 'react'
+import { demoHref, isSite } from '../site'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -18,13 +19,16 @@ export const Route = createRootRoute({
   shellComponent: Document,
   component: Navigation,
   notFoundComponent: () => (
-    <EmptyState title="Sayfa bulunamadı" action={<LinkButton href="/">Özete dön</LinkButton>} />
+    <EmptyState
+      title="Sayfa bulunamadı"
+      action={<LinkButton href={demoHref('/')}>Özete dön</LinkButton>}
+    />
   ),
 })
 
 function Document({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" data-defter-ui="">
+    <html lang="tr" data-defter-ui="" data-defter-site={isSite() ? '' : undefined}>
       <head>
         <HeadContent />
       </head>
@@ -39,7 +43,7 @@ function Document({ children }: { children: ReactNode }) {
 function Navigation() {
   const navigate = useNavigate()
   return (
-    <NavigationContext value={(href) => void navigate({ href })}>
+    <NavigationContext value={(href) => void navigate({ href: demoHref(href) })}>
       <Outlet />
     </NavigationContext>
   )

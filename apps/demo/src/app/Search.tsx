@@ -13,6 +13,7 @@ import { HeaderSearch } from '@defter/ui/shell'
 import { Icon, Link, useSearchShortcut } from '@defter/ui'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useDemo } from './Demo'
+import { demoHref } from '../site'
 import { menuItems } from '../domain/menu'
 import { norm } from '../domain/values'
 
@@ -154,7 +155,7 @@ export default function Search() {
             role="option"
             aria-selected={index === i}
             className={index === i ? 'focused' : ''}
-            href={demoUrl(r.path)}
+            href={demoHref(demoUrl(r.path))}
             tabIndex={-1}
             onClick={close}
           >

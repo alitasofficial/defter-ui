@@ -8,21 +8,25 @@
 
 Defter UI, ön muhasebe ve operasyon uygulamalarında kullanılmak üzere React 19 ve TypeScript ile geliştirilen bir arayüz kütüphanesidir. [TanStack Start uygulaması](apps/demo), [`@defter/ui`](packages/ui) bileşenlerini hem katalogda hem de örnek iş akışlarında gösterir. Örnek şirket, veriler ve iş kuralları paketin parçası değildir. Depoyu pnpm workspaces ve Turborepo yönetir.
 
-- `/` altında UI demosu açılır. Menüde 12 başlık vardır. Özet, Banka ve Nakit Hesapları, Tahsilatlar, Çek ve Senetler, Cariler, Mahsup ve Virman, Satış Faturaları, Envanter Ürünleri, Yevmiye Kayıtları, Raporlar, Ayarlar ve Modüller aynı şirketle çalışır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
+- `/` altında Defter UI ana sayfası açılır. **Bileşenler**, **Showcase** ve **Dokümantasyon** (`/docs/`) buradan erişilebilir.
+- `/showcase` mevcut demo sayfalarını ve sık kullanılan formları listeler. Özet için `/showcase/ozet`, yeni satış faturası için `/showcase/sales-invoices/new` adresini açın. Menüde 12 başlık vardır. Özet, Banka ve Nakit Hesapları, Tahsilatlar, Çek ve Senetler, Cariler, Mahsup ve Virman, Satış Faturaları, Envanter Ürünleri, Yevmiye Kayıtları, Raporlar, Ayarlar ve Modüller aynı şirketle çalışır. `Ctrl+K` veya macOS’te `⌘K` ile kayıtları ve ekranları arayabilirsiniz.
 - `/components` adresinde tasarım sisteminin tüm bileşenleri tek menüde listelenir. `Ctrl+K` veya `⌘K` ile ad, grup, açıklama veya özellik arayın. `Enter` eşleşen bileşeni açar. Dokümantasyon demo şirket verisini okumaz veya yazmaz.
 - `/components/Foundations` adresindeki [Temeller](apps/demo/src/catalog/Foundations.tsx) sayfasında tema ölçülerini karşılaştırın, alan durumlarını deneyin ve değişken adlarına tıklayarak CSS karşılıklarını kopyalayın.
 - `/components/Patterns` adresindeki [Ekran düzenleri](apps/demo/src/catalog/patterns.ts) bölümünde ekran türünü seçin. Yerleşim kurallarını inceleyin, ilgili bileşenlere ve çalışan örneğin koduna gidin. Tam akış için **Demoda deneyin** kartındaki bağlantıyı açın. Seçili ekran türünün adresini paylaşabilirsiniz.
 
-| Ekran        | Adres                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------- |
-| Özet         | [Demoyu aç](https://defter-ui-codex.numerus360.com/)                                                            |
-| Komponentler | [Tüm örnekler](https://defter-ui-codex.numerus360.com/components)                                               |
-| Sidebar      | [Gruplu yan menü](https://defter-ui-codex.numerus360.com/components/Sidebar)                                    |
-| Modüller     | [Menü ayarları](https://defter-ui-codex.numerus360.com/modules)                                                 |
-| Button       | [Boyutlar](https://defter-ui-codex.numerus360.com/components/Button?ornek=ButtonSizes)                          |
-| Input        | [Alan ve düğme boyutları](https://defter-ui-codex.numerus360.com/components/Input?ornek=InputSizes)             |
-| DataTable    | [Toplu işlemler](https://defter-ui-codex.numerus360.com/components/DataTable?ornek=DataTableActions)            |
-| Card         | [Tablolu kartın özellikleri](https://defter-ui-codex.numerus360.com/components/Card/ozellikler?ornek=CardTable) |
+| Ekran         | Yerel adres                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| Ana sayfa     | [Defter UI](http://localhost:3000/)                                                            |
+| Showcase      | [Demo sayfaları](http://localhost:3000/showcase)                                               |
+| Özet          | [Demoyu aç](http://localhost:3000/showcase/ozet)                                               |
+| Bileşenler    | [Tüm örnekler](http://localhost:3000/components)                                               |
+| Dokümantasyon | [Bağımsız rehber](http://localhost:3000/docs/)                                                 |
+| Sidebar       | [Gruplu yan menü](http://localhost:3000/components/Sidebar)                                    |
+| Modüller      | [Menü ayarları](http://localhost:3000/showcase/modules)                                        |
+| Button        | [Boyutlar](http://localhost:3000/components/Button?ornek=ButtonSizes)                          |
+| Input         | [Alan ve düğme boyutları](http://localhost:3000/components/Input?ornek=InputSizes)             |
+| DataTable     | [Toplu işlemler](http://localhost:3000/components/DataTable?ornek=DataTableActions)            |
+| Card          | [Tablolu kartın özellikleri](http://localhost:3000/components/Card/ozellikler?ornek=CardTable) |
 
 ## Geliştirme
 
@@ -34,12 +38,15 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Demo 3000, bağımsız rehber 4174 portunu kullanır. Yalnız rehber için `pnpm docs`, yalnız demo için `pnpm --filter @defter/demo dev` çalıştırın. `pnpm build` iki uygulamayı da derler. Yerelde `pnpm start` demoyu, `pnpm --filter @defter/docs preview` bağımsız statik rehberi sunar. Docker imajı rehberi aynı sunucunun `/docs/` yolunda da sunar.
+`pnpm dev` siteyi 3000 portunda açar. Bağımsız rehber 4174 portunda çalışır ve aynı siteden `/docs/` yoluyla erişilebilir. `pnpm build` iki uygulamayı derler; `pnpm start` ve Docker imajı siteyi rehberle birlikte tek sunucudan sunar.
+
+Yalnız rehber için `pnpm docs`, ana sayfa yerine doğrudan Özet ile başlayan bağımsız demo için `pnpm --filter @defter/demo dev` çalıştırın. Derlemeden sonra aynı uygulamaları ayrı ayrı `pnpm --filter @defter/docs preview` ve `pnpm --filter @defter/demo start` ile açabilirsiniz.
 
 ### Sayfalar ve adresler
 
 [Sayfa dosyaları](apps/demo/src/routes) TanStack Router tarafından okunur. Yeni sayfaları bu dizine ekleyin. Geliştirme sunucusu veya Vite derlemesi değişince `routeTree.gen.ts` dosyasını üretir. Tip kontrolünün temiz bir kurulumda da çalışması için üretilen dosyayı ilgili sayfalarla birlikte kaydedin.
 
+- [Site yönlendirmesi](apps/demo/src/site.ts), site modunda (`DEFTER_SITE=1`) aşağıdaki demo yollarını `/showcase` altında sunar. Eski adresler ve yer imleri de çalışır. Katalog ve rehber adresleri değişmez.
 - `_demo.tsx` şirket durumunu ve uygulama çerçevesini sağlar. Veriler tarayıcıya ait olduğu için bu dal `ssr: false` kullanır. Listeler, yeni kayıtlar, detaylar ve düzenleme formları ayrıdır. Örneğin `/cariler`, `/cariler/new`, `/cariler/view/cr001` ve `/cariler/edit/cr001` doğrudan açılır.
 - Raporlar `/reports/$report`, ayarlar `/settings/$setting` altında yer alır. Modüller sayfası `/modules` adresindedir. Menü sırasını doğrudan `/modules?tab=order` açar. `/tabs-form` ve `/#tabs-form` bu sayfaya yönlenir. Eski yedeklerdeki menü anahtarları korunur.
 - Katalog `/components` altında sunucuda oluşturulur. Örneğin `/components/Card/kod?ornek=CardTable` adresi kod sekmesini seçilen örnekle açar. Eski `/#komponentler`, `/#koponentler`, `/#components` ve `/komponentler` bağlantıları da çalışır.
@@ -184,7 +191,7 @@ Demo ve katalog, [Frame](packages/ui/src/layouts/Frame.tsx) üzerinden aynı [Si
 
 ## Veri ve kapsam
 
-İlk açılışta tarayıcıda örnek şirket oluşturulur. Kayıtlar `localStorage` içinde `yalcinlar-demo-2541-v1` anahtarında saklanır. Her tarayıcı profili ve alan adı kendi verisini tutar. Sunucuya muhasebe bilgisi gönderilmez. Parola, erişim anahtarı veya gerçek müşteri bilgisi girmeyin. Kullanıcı ve rol ekranları yerel demoya aittir. Banka, kur, portal ve e-posta işlemleri örnek veri ve yerel taslaklarla sınırlıdır.
+İlk demo ekranı açıldığında tarayıcıda örnek şirket oluşturulur. Ana sayfa, Showcase dizini, katalog ve rehber şirketi başlatmaz. Kayıtlar `localStorage` içinde `yalcinlar-demo-2541-v1` anahtarında saklanır. Her tarayıcı profili ve alan adı kendi verisini tutar. Sunucuya muhasebe bilgisi gönderilmez. Parola, erişim anahtarı veya gerçek müşteri bilgisi girmeyin. Kullanıcı ve rol ekranları yerel demoya aittir. Banka, kur, portal ve e-posta işlemleri örnek veri ve yerel taslaklarla sınırlıdır.
 
 [Menü tanımı](apps/demo/src/domain/modules.json) içindeki `menuGroups`, Özet'ten sonraki bağlantıların varsayılan gruplarını ve sırasını belirler. Modül seçimi, arama ve yönlendirme aynı kapsamı kullanır. Eski bir şirket veya yedek açıldığında menü daraltılır. Kalan modüllerin sırası ve grup tercihleri korunur. Önceki kayıtlar, bakiyeler ve raporlar için saklanır. Kapsamdan çıkarılan sayfaların eski adresleri Özet'e yönlenir.
 
@@ -199,12 +206,13 @@ pnpm test
 pnpm build
 pnpm --filter @defter/demo exec playwright install chromium
 pnpm test:e2e --workers=2
+pnpm test:site
 pnpm --filter @defter/ui test:browser
 pnpm --filter @defter/ui test:package
 pnpm --filter @defter/docs test:browser
 ```
 
-Derleme TypeScript kontrolünü de çalıştırır. Playwright varsayılan olarak üretim çıktısını `127.0.0.1:4180` üzerinde sunar. Kurulu Chromium için `CHROMIUM_PATH`, çalışan bir demo için `BASE_URL` kullanılabilir. Testler ayrı tarayıcı bağlamlarında çalışır. Tek menü, demo ve dokümantasyonun ayrılığı, eski bağlantılar, katalog bütünlüğü, örnek şirketin bilançosu, yedekleme, belge işlemleri, mobil gezinme, CSV, kod kopyalama ve temel ekranların erişilebilirliği denetlenir.
+Derleme TypeScript kontrolünü de çalıştırır. Playwright, bağımsız demoyu `127.0.0.1:4180`, ana sayfa ve Showcase akışlarını `127.0.0.1:4181` üzerinde sınar. Kurulu Chromium için `CHROMIUM_PATH`, çalışan bir demo için `BASE_URL`, çalışan bir site için `SITE_URL` kullanılabilir. Testler ayrı tarayıcı bağlamlarında çalışır. Tek menü, demo ve dokümantasyonun ayrılığı, eski bağlantılar, katalog bütünlüğü, örnek şirketin bilançosu, yedekleme, belge işlemleri, mobil gezinme, CSV, kod kopyalama ve temel ekranların erişilebilirliği denetlenir.
 
 ## Coolify
 

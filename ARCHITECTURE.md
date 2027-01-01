@@ -9,6 +9,7 @@
 ## Sorumluluklar
 
 - [UI paketi](packages/ui) ortak React kontrollerini, yerleşimleri ve stilleri sağlar. Bir para alanı Türkçe tutarı doğrulayabilir; tahsilatın hangi faturaya ait olduğunu veya kalan borcu belirlemez.
+- [Ana sayfa](apps/demo/src/routes/landing.tsx) ve [Showcase](apps/demo/src/routes/showcase.tsx) rehberin mevcut stillerini kullanır. Bu iki sayfa şirket verisini yüklemez. [Yönlendirici](apps/demo/src/site.ts) site modunda özgün demo sayfalarını `/showcase/…` altında açar; bağımsız demo, iç yolları ve aynı tarayıcıdaki kayıtları korur.
 - [Bağımsız rehber](apps/docs) genel API başvurusunu TypeScript bildirimlerinden üretir. Gösterilen kod ile çalışan örnek aynı TSX dosyasıdır. Rehber demo yönlendiricisini, iş kurallarını veya veri dosyalarını kullanmaz. Eski katalog her genel kontrol için ayrı, küçük bir örnek içerir.
 - [Katalog](apps/demo/src/catalog) aynı paketin çalışan örneklerini ve [ekran düzenlerini](apps/demo/src/catalog/patterns.ts) gösterir. Örnekler demo şirketinin verisine ihtiyaç duymaz. Ekran düzenleri paketten dışa aktarılan sayfalar değildir.
 - [Demo](apps/demo/src/features) iş akışlarını bir araya getirir. Şirket verisi ve hesaplamalar [uygulamanın alan katmanında](apps/demo/src/domain), TanStack yönlendirmesi [uygulama tarafında](apps/demo/src/routes) kalır. Böylece başka bir uygulama, kontrolleri kullanmak için demo kodunu taşımak zorunda kalmaz.

@@ -10,6 +10,7 @@ import { moveKind } from '../domain/moves'
 import { download } from '@defter/ui/utils'
 import type { Company, Row } from '../domain/types'
 import { componentsUrl } from '../urls'
+import { demoHref, demoPath } from '../site'
 
 interface Confirmation {
   title: string
@@ -106,13 +107,16 @@ function useDemoState() {
     }
   }, [company.name, data, route.key])
   function formOrigin(href: string) {
-    const target = parseRoute(href)
+    const target = parseRoute(demoPath(href))
     if (!['new', 'edit', 'virman', 'out'].includes(target.action)) return
     if (target.key === route.key && target.action === route.action) return returnTo
     if (route.action === 'view' || (!route.action && target.key === route.key)) return location.href
   }
   function openLink(href: string) {
-    void navigate({ href, state: { returnTo: formOrigin(href) } })
+    void navigate({
+      href: demoHref(href),
+      state: { returnTo: formOrigin(href) },
+    })
   }
   function go(path: string, draft?: Partial<Row>, replace = false) {
     const href = componentsUrl(path) ?? demoUrl(path)
@@ -122,7 +126,7 @@ function useDemoState() {
     else if (!dirty.current) setPending(undefined)
     ask(null)
     void navigate({
-      href,
+      href: demoHref(href),
       replace: replace || location.href === href,
       state: { formKey, returnTo: formOrigin(href) },
     })
@@ -259,7 +263,7 @@ function useDemoState() {
     route,
     draft,
     revision,
-    returnTo,
+    returnTo: returnTo && demoHref(returnTo),
     markDirty,
     markSaved,
     openLink,

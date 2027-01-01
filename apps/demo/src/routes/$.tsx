@@ -1,5 +1,6 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import { componentsUrl } from '../urls'
+import { demoHref } from '../site'
 
 // Legacy paths can redirect, but never render a demo screen on their own.
 export const Route = createFileRoute('/$')({
@@ -11,7 +12,7 @@ export const Route = createFileRoute('/$')({
     const first = location.pathname.split('/')[1]
     if (Object.hasOwn(aliases, first) || Object.hasOwn(catalog, first) || isDemoPath(first)) {
       const href = demoUrl(path)
-      if (href !== path) throw redirect({ href, replace: true })
+      if (href !== path) throw redirect({ href: demoHref(href), replace: true })
     }
     throw notFound()
   },

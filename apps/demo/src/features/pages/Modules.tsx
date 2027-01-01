@@ -1,4 +1,5 @@
 import { demoUrl } from '../../domain/navigation'
+import { demoHref } from '../../site'
 import { Badge, Button, Card, Checkbox, LinkButton, PageHeader, Stack, Tabs } from '@defter/ui'
 import { useState, type ReactNode } from 'react'
 import { useDemo } from '../../app/Demo'
@@ -103,7 +104,7 @@ export default function Modules({
       <PageHeader
         title="Modüller"
         actions={
-          <LinkButton href="/" icon="arrow-left">
+          <LinkButton href={demoHref('/')} icon="arrow-left">
             Geri
           </LinkButton>
         }
@@ -160,7 +161,7 @@ export default function Modules({
         <Button onClick={reset} icon="rotate-ccw">
           Varsayılanlara dön
         </Button>
-        <LinkButton href="/" variant="ghost">
+        <LinkButton href={demoHref('/')} variant="ghost">
           İptal
         </LinkButton>
       </Stack>

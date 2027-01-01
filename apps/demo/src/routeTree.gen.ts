@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as DemoRouteImport } from './routes/_demo'
 import { Route as HealthzRouteImport } from './routes/healthz'
+import { Route as LandingRouteImport } from './routes/landing'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as DemoIndexRouteImport } from './routes/_demo.index'
 import { Route as DemoEmailsRouteImport } from './routes/_demo.emails'
 import { Route as DemoHelpRouteImport } from './routes/_demo.help'
@@ -84,6 +86,16 @@ const DemoRoute = DemoRouteImport.update({
 const HealthzRoute = HealthzRouteImport.update({
   id: '/healthz',
   path: '/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoIndexRoute = DemoIndexRouteImport.update({
@@ -398,6 +410,8 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/': typeof DemoIndexRoute
   '/healthz': typeof HealthzRoute
+  '/landing': typeof LandingRoute
+  '/showcase': typeof ShowcaseRoute
   '/emails': typeof DemoEmailsRoute
   '/help': typeof DemoHelpRoute
   '/history': typeof DemoHistoryRoute
@@ -460,6 +474,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/healthz': typeof HealthzRoute
+  '/landing': typeof LandingRoute
+  '/showcase': typeof ShowcaseRoute
   '/emails': typeof DemoEmailsRoute
   '/help': typeof DemoHelpRoute
   '/history': typeof DemoHistoryRoute
@@ -525,6 +541,8 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/_demo': typeof DemoRouteWithChildren
   '/healthz': typeof HealthzRoute
+  '/landing': typeof LandingRoute
+  '/showcase': typeof ShowcaseRoute
   '/_demo/emails': typeof DemoEmailsRoute
   '/_demo/help': typeof DemoHelpRoute
   '/_demo/history': typeof DemoHistoryRoute
@@ -591,6 +609,8 @@ export interface FileRouteTypes {
     | '/$'
     | '/'
     | '/healthz'
+    | '/landing'
+    | '/showcase'
     | '/emails'
     | '/help'
     | '/history'
@@ -653,6 +673,8 @@ export interface FileRouteTypes {
   to:
     | '/$'
     | '/healthz'
+    | '/landing'
+    | '/showcase'
     | '/emails'
     | '/help'
     | '/history'
@@ -717,6 +739,8 @@ export interface FileRouteTypes {
     | '/$'
     | '/_demo'
     | '/healthz'
+    | '/landing'
+    | '/showcase'
     | '/_demo/emails'
     | '/_demo/help'
     | '/_demo/history'
@@ -782,6 +806,8 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   DemoRoute: typeof DemoRouteWithChildren
   HealthzRoute: typeof HealthzRoute
+  LandingRoute: typeof LandingRoute
+  ShowcaseRoute: typeof ShowcaseRoute
   ComponentsIndexRoute: typeof ComponentsIndexRoute
   ComponentsComponentKodRoute: typeof ComponentsComponentKodRoute
   ComponentsComponentOzelliklerRoute: typeof ComponentsComponentOzelliklerRoute
@@ -809,6 +835,20 @@ declare module '@tanstack/react-router' {
       path: '/healthz'
       fullPath: '/healthz'
       preLoaderRoute: typeof HealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_demo/': {
@@ -1349,6 +1389,8 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   DemoRoute: DemoRouteWithChildren,
   HealthzRoute: HealthzRoute,
+  LandingRoute: LandingRoute,
+  ShowcaseRoute: ShowcaseRoute,
   ComponentsIndexRoute: ComponentsIndexRoute,
   ComponentsComponentKodRoute: ComponentsComponentKodRoute,
   ComponentsComponentOzelliklerRoute: ComponentsComponentOzelliklerRoute,

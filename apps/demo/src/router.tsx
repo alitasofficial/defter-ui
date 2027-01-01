@@ -2,6 +2,7 @@ import { createRouter } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import { routeTree } from './routeTree.gen'
+import { isSite, siteRewrite } from './site'
 
 const documentNonce = createIsomorphicFn()
   .server(() => {
@@ -33,6 +34,7 @@ const documentNonce = createIsomorphicFn()
 export function getRouter() {
   return createRouter({
     routeTree,
+    rewrite: isSite() ? siteRewrite : undefined,
     scrollRestoration: true,
     ssr: { nonce: documentNonce() },
     defaultPendingComponent: () => <p role="status">Yükleniyor…</p>,

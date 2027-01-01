@@ -23,6 +23,7 @@ import {
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { componentsRoot } from '../urls'
+import { demoHref, isSite, showcaseRoot } from '../site'
 import { entryUrl, findGuide, guides } from './navigation'
 import { patterns } from './patterns'
 import { norm } from '@defter/ui/utils'
@@ -325,7 +326,12 @@ function LibraryHeader({
         }}
       />
       <DisplayModeMenu {...display} />
-      <Link className="drop userbtn" href="/" aria-label="UI demosu" title="UI demosu">
+      <Link
+        className="drop userbtn"
+        href={isSite() ? showcaseRoot : '/'}
+        aria-label="UI demosu"
+        title="UI demosu"
+      >
         <Icon name="house" />
         <span className="top-label">UI demosu</span>
       </Link>
@@ -464,7 +470,7 @@ export default function Library({
                 )}
                 <Card title={<h2>Demoda deneyin</h2>}>
                   <p className="mb">{pattern.demo.task}</p>
-                  <LinkButton href={pattern.demo.href} icon="arrow-up-right">
+                  <LinkButton href={demoHref(pattern.demo.href)} icon="arrow-up-right">
                     {pattern.demo.label}
                   </LinkButton>
                 </Card>

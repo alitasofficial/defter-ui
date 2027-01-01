@@ -62,7 +62,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-[Demo](http://localhost:3000/) · [Katalog](http://localhost:3000/components) · [Yeni cari](http://localhost:3000/cariler/new) · [Satış faturaları](http://localhost:3000/sales-invoices)
+[Ana sayfa](http://localhost:3000/) · [Bileşenler](http://localhost:3000/components) · [Showcase](http://localhost:3000/showcase) · [Özet](http://localhost:3000/showcase/ozet) · [Yeni cari](http://localhost:3000/showcase/cariler/new) · [Satış faturaları](http://localhost:3000/showcase/sales-invoices) · [Rehber](http://localhost:3000/docs/)
 
 **GitHub tarayıcı verisini taşımaz.** Demo kayıtları her tarayıcıda ayrı tutulur. Aynı örnek şirket gerekirse eski cihazda profil menüsünden **Yedek indir**, yeni cihazda **Yedekten şirket ekle** kullan. Yedeği repoya ekleme. Oturumdaki filtre ve sekme seçimleri yedekle taşınmaz.
 

@@ -1,3 +1,4 @@
+import { standalonePages } from '../urls'
 import catalogData from './catalog.json' with { type: 'json' }
 import modules from './modules.json' with { type: 'json' }
 import headings from './titles.json' with { type: 'json' }
@@ -60,21 +61,10 @@ export function isDemoPage(key: string) {
   )
 }
 
-const standalone = new Set([
-  'businesses',
-  'users',
-  'emails',
-  'history',
-  'help',
-  'user-permissions',
-  'user-permissions-form',
-  'transactions',
-])
-
 export function isSetting(key: string) {
   return (
     !standard.includes(key) &&
-    !standalone.has(key) &&
+    !standalonePages.has(key) &&
     !demoReports.has(key) &&
     !Object.hasOwn(aliases, key) &&
     isDemoPage(key)

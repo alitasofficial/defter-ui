@@ -21,7 +21,12 @@ import {
 import type { ReactNode } from 'react'
 import { menuGrouping, menuItems, menuSections, orderedModules } from '../domain/menu'
 import { useDemo } from './Demo'
+import { demoHref } from '../site'
 import Search from './Search'
+
+function menuHref(key: string) {
+  return demoHref(demoUrl(key))
+}
 
 function Crumb() {
   const {
@@ -58,7 +63,9 @@ function Crumb() {
     return record?.name || record?.ref || title(key)
   }
 
-  return <Breadcrumbs items={[{ label: title(back), href: demoUrl(back) }, { label: currentLabel() }]} />
+  return (
+    <Breadcrumbs items={[{ label: title(back), href: menuHref(back) }, { label: currentLabel() }]} />
+  )
 }
 
 function TopBar() {
@@ -127,7 +134,7 @@ function useDemoSidebar(): SidebarProps {
   function link(k: string): SidebarItem {
     const { name, icon } = menuItems.get(k)!
     return {
-      href: demoUrl(k),
+      href: menuHref(k),
       label: name,
       icon: icon as SidebarItem['icon'],
       count: demoTables.includes(k) ? num(rows(k).length, 0) : undefined,
@@ -135,7 +142,7 @@ function useDemoSidebar(): SidebarProps {
   }
   return {
     label: 'Ana menü',
-    activeHref: demoUrl(selected),
+    activeHref: menuHref(selected),
     items: loose.map(link),
     groups: groups.map(({ title, modules }) => ({ title, items: modules.map(link) })),
     footer: {

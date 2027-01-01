@@ -7,14 +7,15 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "DEFTER_SITE=1 turbo run dev",
     "docs": "pnpm --filter @defter/docs dev",
     "build:docs": "pnpm --filter @defter/docs build",
     "build": "turbo run build",
-    "start": "pnpm --filter @defter/demo start",
+    "start": "DEFTER_SITE=1 pnpm --filter @defter/demo start",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:site": "pnpm --filter @defter/demo exec playwright test --config site.playwright.config.ts",
     "test:e2e": "pnpm --filter @defter/demo exec playwright test",
     "format": "prettier --write ."
   },

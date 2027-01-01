@@ -4,11 +4,16 @@
   "tasks": {
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["DEFTER_SITE"]
     },
     "build": {
       "dependsOn": ["^build", "typecheck"],
       "outputs": [".output/**", "dist/**"]
+    },
+    "@defter/demo#build": {
+      "dependsOn": ["^build", "typecheck", "@defter/docs#build"],
+      "outputs": [".output/**"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]
