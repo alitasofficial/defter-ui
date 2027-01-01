@@ -4,9 +4,11 @@ Muhasebe, finans ve yoğun veri girişi gerektiren uygulamalar için React 19 bi
 
 **Durum:** çalışma alanında geliştirilen özel paket. Aşağıdaki komutlar yerel arşiv içindir; bir npm yayını veya açık kaynak lisansı anlamına gelmez.
 
+[Canlı örnekler ve API](https://defter-ui.numerus360.com/docs/) · [Sürüm ve geçiş](CHANGELOG.md) · [Tema ve dil](PROVIDER.md) · [Form kontrolleri](CHOICES.md) · [Finansal değerler](FINANCIAL.md) · [DataTable](DATA-TABLE.md) · [EditableRows](EDITABLE-ROWS.md) · [Üçüncü taraf bildirimleri](THIRD-PARTY-NOTICES.txt)
+
 ## Kullanım
 
-React 19 ve React DOM 19 kullanan bir projede yerel arşivi kurun: `pnpm add /tam/yol/defter-ui-1.0.0.tgz`. CSS'i bir kez yükleyin ve görsel kuralları istediğiniz kapsayıcıda etkinleştirin.
+React 19 ve React DOM 19 kullanan bir projede yerel arşivi kurun: `pnpm add /tam/yol/defter-ui-2.0.0.tgz`. CSS'i bir kez yükleyin ve görsel kuralları istediğiniz kapsayıcıda etkinleştirin.
 
 ```tsx
 import { useState } from 'react'
@@ -25,7 +27,7 @@ export function AmountField() {
 }
 ```
 
-`onChange` ilk parametrede kullanıcının metnini iletir. İkinci parametre geçerli sayı veya `null` değeridir. Metni ikinci parametreden yeniden kurmayın: kullanıcı `12,` yazarken virgül kaybolmamalıdır.
+`onChange` ilk parametrede kullanıcının metnini iletir. İkinci parametre geçerli sayı veya `null` değeridir. Metni ikinci parametreden yeniden kurmayın: kullanıcı `12,` yazarken virgül kaybolmamalıdır. Yüksek hassasiyette `onDecimalChange` ile `draft.text`, `draft.status` ve `draft.normalized` ayrımını kullanın.
 
 - Varsayılan görünüm **Klasik**. Daha geniş satırlar için `data-defter-ui="wide"` (**Ferah**) kullanın. Her iki yoğunlukta tipografi ve giriş boyları aynıdır.
 - Temel bileşenleri `@defter/ui`, isteğe bağlı çerçeveyi `@defter/ui/shell`, sayı ve CSV yardımcılarını `@defter/ui/utils` üzerinden alın. Dahili dosya yolları API değildir.

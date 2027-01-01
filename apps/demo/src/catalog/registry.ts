@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { IconName } from '@defter/ui'
 import { financial } from './financial'
+import { additions } from './additions'
 import { workflows } from './workflows'
 
 type Prop = [name: string, type: string, usage: string]
@@ -589,6 +590,7 @@ const definitions: Definition[] = [
   ],
   ...financial,
   ...workflows,
+  ...additions,
 ]
 
 // Load each variant from the same file as its copyable example.

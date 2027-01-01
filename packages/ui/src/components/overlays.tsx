@@ -1,12 +1,11 @@
+import type { ToastOptions } from '../hooks/useToastQueue.js'
 import { Link } from './Link.js'
 import { useSyncExternalStore, useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { useDefter } from '../provider.js'
+import { portal, useClient, useDialog } from './Portal.js'
+import type { RefObject } from 'react'
 import { Button } from './primitives.js'
 import { Icon, type IconName } from './Icon.js'
-
-export function portal(content: ReactNode, host: Element) {
-  return createPortal(<div data-defter-ui="portal">{content}</div>, host)
-}
 
 export function Modal({
   open,
@@ -14,7 +13,8 @@ export function Modal({
   onClose,
   children,
   footer,
-  wide = false,
+  wide: explicitWide,
+  returnFocusRef,
 }: {
   open: boolean
   title: ReactNode
@@ -22,27 +22,27 @@ export function Modal({
   children: ReactNode
   footer?: ReactNode
   wide?: boolean
+  returnFocusRef?: RefObject<HTMLElement | null>
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useId()
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog || !open) return
-    dialog.showModal()
-    dialog
-      .querySelector<HTMLElement>(
-        '[data-focus],input:not([type=hidden],[type=checkbox],[disabled]),textarea',
-      )
-      ?.focus()
-    return () => dialog.close()
-  }, [open])
-  if (!open || typeof document === 'undefined') return null
+  const { defaults, t } = useDefter()
+  const wide = explicitWide ?? defaults.Modal?.wide ?? false
+  const visible = useClient() && open
+  useDialog(
+    ref,
+    visible,
+    '[data-focus],input:not([type=hidden],[type=checkbox],[disabled]),textarea',
+    returnFocusRef,
+  )
+  if (!visible) return null
   return portal(
     <dialog
       className={wide ? 'wide-dialog' : ''}
       ref={ref}
       aria-labelledby={heading}
       onCancel={(e) => {
+        e.stopPropagation()
         e.preventDefault()
         onClose()
       }}
@@ -55,7 +55,13 @@ export function Modal({
     >
       <div className="panel-head modal-head">
         <h2 id={heading}>{title}</h2>
-        <Button variant="ghost" icon="x" size="small" aria-label="Kapat" onClick={onClose} />
+        <Button
+          variant="ghost"
+          icon="x"
+          size="small"
+          aria-label={t('common.close', 'Kapat')}
+          onClick={onClose}
+        />
       </div>
       <div className="panel-body modal-body">{children}</div>
       {footer && <div className="panel-foot modal-foot">{footer}</div>}
@@ -81,12 +87,14 @@ const toastHost = () => Array.from(document.querySelectorAll('dialog[open]')).at
 export function Toast({
   children,
   onClose,
-  duration = 3200,
-}: {
+  duration: explicitDuration,
+  priority,
+}: ToastOptions & {
   children: ReactNode
   onClose: () => void
-  duration?: number
 }) {
+  const { defaults, t } = useDefter()
+  const duration = priority === 'critical' ? 0 : (explicitDuration ?? defaults.Toast?.duration ?? 3200)
   const host = useSyncExternalStore(watchDialogs, toastHost, () => null)
   const close = useRef(onClose)
   useEffect(() => {
@@ -99,9 +107,9 @@ export function Toast({
   }, [children, duration])
   if (!host) return null
   return portal(
-    <div role="status" className="toast">
+    <div role={priority === 'critical' ? 'alert' : 'status'} className="toast">
       {children}
-      <button aria-label="Bildirimi kapat" onClick={onClose}>
+      <button type="button" aria-label={t('toast.close', 'Bildirimi kapat')} onClick={onClose}>
         <Icon name="x" />
       </button>
     </div>,
@@ -159,12 +167,13 @@ export function Dropdown({
     if (!position) return
     const close = () => setPosition(null)
     const outside = (e: Event) => {
+      if (!(e.target instanceof Node)) return close()
       if (trigger.current?.contains(e.target as Node) || panel.current?.contains(e.target as Node))
         return
       close()
     }
     function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         e.preventDefault()
         close()
         trigger.current?.focus()
@@ -266,7 +275,7 @@ export function Dropdown({
               )
             })}
           </div>,
-          trigger.current?.closest('dialog') || document.body,
+          trigger.current?.closest('[data-defter-layer],dialog') || document.body,
         )}
     </>
   )

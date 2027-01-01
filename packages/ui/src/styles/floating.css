@@ -1,0 +1,36 @@
+:where([data-defter-ui]) {
+  .du-popover,
+  .du-tooltip {
+    position: fixed;
+    z-index: 80;
+    top: 0;
+    left: 0;
+    width: max-content;
+    max-width: min(24rem, calc(100vw - var(--space-3)));
+    overflow: auto;
+    overflow-wrap: anywhere;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-floating);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .du-popover {
+    padding: var(--space-3);
+    border: var(--control-border);
+  }
+  .du-tooltip {
+    z-index: 90;
+    background: var(--color-inverse);
+    color: var(--color-surface);
+    font-size: var(--text-caption);
+    line-height: var(--leading-caption);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+  @media print {
+    .du-popover,
+    .du-tooltip {
+      display: none;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { useDefter } from '../provider.js'
 import { Input } from './fields.js'
 import type { ControlSize } from './primitives.js'
 
@@ -7,35 +8,54 @@ export function DateRange({
   onChange,
   size,
   required = false,
-  labels = ['Başlangıç', 'Bitiş'],
+  labels,
+  names = ['from', 'to'],
+  disabled,
+  readOnly,
+  min,
+  max,
 }: {
   value: Range
   onChange: (value: Range) => void
   size?: ControlSize
-  required?: boolean
+  required?: boolean | { from?: boolean; to?: boolean }
   labels?: [string, string]
+  names?: [string, string]
+  disabled?: boolean
+  readOnly?: boolean
+  min?: string
+  max?: string
 }) {
+  const { t } = useDefter()
   const invalid = !!value.to && value.from > value.to
   return (
     <>
       <Input
         type="date"
         size={size}
-        name="from"
-        label={labels[0]}
+        name={names[0]}
+        required={typeof required === 'boolean' ? required : required.from}
+        disabled={disabled}
+        readOnly={readOnly}
+        min={min}
+        max={max}
+        label={labels?.[0] ?? t('date.start', 'Başlangıç')}
         value={value.from}
         onChange={(e) => onChange({ ...value, from: e.target.value })}
       />
       <Input
         type="date"
         size={size}
-        name="to"
-        label={labels[1]}
+        name={names[1]}
+        disabled={disabled}
+        readOnly={readOnly}
+        max={max}
+        label={labels?.[1] ?? t('date.end', 'Bitiş')}
         value={value.to}
-        min={value.from}
-        required={required}
+        min={min && min > value.from ? min : value.from || undefined}
+        required={typeof required === 'boolean' ? required : required.to}
         onChange={(e) => onChange({ ...value, to: e.target.value })}
-        error={invalid ? 'Bitiş başlangıçtan önce olamaz.' : undefined}
+        error={invalid ? t('date.order', 'Bitiş başlangıçtan önce olamaz.') : undefined}
       />
     </>
   )

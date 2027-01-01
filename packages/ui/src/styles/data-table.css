@@ -1,0 +1,103 @@
+:where([data-defter-ui]) {
+  .dt-pagination {
+    margin-inline-start: auto;
+  }
+  .list-panel .data-table td.dt-summary {
+    white-space: normal;
+  }
+  .list-panel .data-table .dt-spacer td {
+    border: none;
+    padding: 0;
+    min-width: 0;
+  }
+  .list-panel .dt-spacer {
+    pointer-events: none;
+  }
+  @media screen {
+    .dt-custom {
+      display: contents;
+    }
+    .table-wrap[data-virtual] {
+      overflow-anchor: none;
+    }
+    .list-panel .data-table[data-sized] {
+      table-layout: fixed;
+      border-collapse: separate;
+    }
+    .list-panel .data-table[data-sized] :is(th, td) {
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .list-panel .data-table[data-sized] th {
+      position: relative;
+    }
+    .list-panel .data-table th:has(.dt-resize) {
+      padding-inline-end: var(--control-small);
+    }
+    .list-panel .data-table :is(th, td)[data-pinned] {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      border-inline-end: var(--divider);
+    }
+    .list-panel .data-table td[data-pinned] {
+      background: var(--pointed-row, var(--color-surface));
+    }
+    .list-panel .data-table [data-checked] td[data-pinned] {
+      background: var(--pointed-row, var(--color-selected));
+    }
+    .list-panel .data-table[data-sized] .dt-sort {
+      max-width: 100%;
+      text-align: inherit;
+      overflow-wrap: anywhere;
+    }
+    .list-panel .data-table th .dt-pin {
+      width: var(--control-small);
+      height: var(--control-small);
+      margin: 0;
+      padding: 0;
+      border-radius: var(--radius-sm);
+    }
+    .list-panel .data-table th .dt-pin svg {
+      margin: 0;
+    }
+    .list-panel .dt-pin[aria-pressed='true'] {
+      color: var(--color-primary);
+      background: var(--color-primary-soft);
+      outline: var(--control-border);
+    }
+    .list-panel .dt-pin[aria-pressed='true']:focus-visible {
+      outline: var(--focus-ring);
+    }
+    .dt-resize {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: var(--control-small);
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+      outline-offset: calc(-1 * var(--space-half));
+    }
+    .dt-resize::after {
+      position: absolute;
+      content: '';
+      inset-block: var(--space-2);
+      right: var(--space-2);
+      width: var(--space-half);
+      background: var(--color-control-border);
+    }
+    .dt-resize:is(:hover, :focus-visible, [data-resizing])::after {
+      background: var(--color-focus);
+    }
+    .dt-resize[data-resizing] {
+      z-index: 2;
+    }
+  }
+  @media print {
+    /* A restricted view is prepared synchronously by beforeprint, never by CSS alone. */
+    .dt-print-guard {
+      display: none !important;
+    }
+  }
+}

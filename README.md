@@ -1,5 +1,7 @@
 # Defter UI
 
+[Bağımsız rehber](https://defter-ui.numerus360.com/docs/) · [Kurulum](packages/ui/README.md) · [Sürüm geçişi](packages/ui/CHANGELOG.md) · [Sürüm işlemleri](RELEASING.md)
+
 **[Tasarım sistemi vizyonu](VISION.md)** · **[Mimari ve ortak görsel kimlik](ARCHITECTURE.md)** · **[Tasarım ilkeleri](DESIGN-PRINCIPLES.md)** · **[Kaldığımız yer ve yol haritası](DEVIR.md)**
 
 **AI ile çalışırken:** [Proje kuralları](AGENTS.md) · [Ekran tasarımı ve denetimi](.agents/skills/defter-ui-design/SKILL.md) (`$defter-ui-design`)
@@ -32,7 +34,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Geliştirme sunucusu 3000 portunu kullanır. Üretim çıktısını denemek için depo kökünde `pnpm build` ve ardından `pnpm start` çalıştırın.
+Demo 3000, bağımsız rehber 4174 portunu kullanır. Yalnız rehber için `pnpm docs`, yalnız demo için `pnpm --filter @defter/demo dev` çalıştırın. `pnpm build` iki uygulamayı da derler. Yerelde `pnpm start` demoyu, `pnpm --filter @defter/docs preview` bağımsız statik rehberi sunar. Docker imajı rehberi aynı sunucunun `/docs/` yolunda da sunar.
 
 ### Sayfalar ve adresler
 
@@ -197,13 +199,16 @@ pnpm test
 pnpm build
 pnpm --filter @defter/demo exec playwright install chromium
 pnpm test:e2e --workers=2
+pnpm --filter @defter/ui test:browser
+pnpm --filter @defter/ui test:package
+pnpm --filter @defter/docs test:browser
 ```
 
 Derleme TypeScript kontrolünü de çalıştırır. Playwright varsayılan olarak üretim çıktısını `127.0.0.1:4180` üzerinde sunar. Kurulu Chromium için `CHROMIUM_PATH`, çalışan bir demo için `BASE_URL` kullanılabilir. Testler ayrı tarayıcı bağlamlarında çalışır. Tek menü, demo ve dokümantasyonun ayrılığı, eski bağlantılar, katalog bütünlüğü, örnek şirketin bilançosu, yedekleme, belge işlemleri, mobil gezinme, CSV, kod kopyalama ve temel ekranların erişilebilirliği denetlenir.
 
 ## Coolify
 
-[Dockerfile](Dockerfile) bağımlılıkları pnpm ile kurar ve Turborepo üzerinden derler. Çalışma imajı Node.js 24 üzerinde yalnızca TanStack Start ve Nitro üretim çıktısını kullanır. Kurulum için veritabanı veya gizli anahtar gerekmez.
+[Dockerfile](Dockerfile) bağımlılıkları kilit dosyasıyla kurar ve rehberi derledikten sonra statik varlıklarını Nitro çıktısına ekler. Çalışma imajı Node.js 24 üzerinde yalnızca TanStack Start ve Nitro üretim çıktısını kullanır. Kurulum için veritabanı veya gizli anahtar gerekmez.
 
 | Coolify ayarı       | Değer                               |
 | ------------------- | ----------------------------------- |

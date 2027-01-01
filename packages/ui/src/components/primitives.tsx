@@ -1,5 +1,6 @@
+import { useDefter } from '../provider.js'
 import { Link } from './Link.js'
-import type { ComponentProps, ReactNode } from 'react'
+import { useId, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon.js'
 import { Select } from './fields.js'
 
@@ -8,13 +9,23 @@ export type ControlSize = 'small' | 'default' | 'large'
 type Appearance = {
   variant?: 'default' | 'primary' | 'danger' | 'ghost'
   size?: ControlSize
-  icon?: IconName
+  icon?: IconName | ReactElement
   loading?: boolean
 }
 export type ButtonProps = ComponentProps<'button'> &
   Omit<Appearance, 'variant'> & {
     variant?: Appearance['variant'] | 'link' | 'plain'
   }
+
+function actionIcon(icon: Appearance['icon']) {
+  if (!icon) return null
+  if (typeof icon === 'string') return <Icon name={icon} size="small" />
+  return (
+    <span data-defter-slot="button-icon" aria-hidden="true">
+      {icon}
+    </span>
+  )
+}
 
 function iconOnly(hasIcon: boolean, children: ReactNode) {
   return hasIcon && (children == null || typeof children === 'boolean' || children === '')
@@ -23,8 +34,8 @@ function iconOnly(hasIcon: boolean, children: ReactNode) {
 }
 
 export function Button({
-  variant = 'default',
-  size,
+  variant: explicitVariant,
+  size: explicitSize,
   icon,
   loading = false,
   disabled,
@@ -33,6 +44,9 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const { defaults } = useDefter()
+  const variant = explicitVariant ?? defaults.Button?.variant ?? 'default'
+  const size = explicitSize ?? defaults.Button?.size
   const inline = variant === 'link' || variant === 'plain'
   return (
     <button
@@ -50,11 +64,7 @@ export function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading ? (
-        <Icon name="loader-circle" className="spin" size="small" />
-      ) : (
-        icon && <Icon name={icon} size="small" />
-      )}
+      {loading ? <Icon name="loader-circle" className="spin" size="small" /> : actionIcon(icon)}
       {children}
     </button>
   )
@@ -73,7 +83,7 @@ export function LinkButton({
       data-icon-only={iconOnly(!!icon, children)}
       {...props}
     >
-      {icon && <Icon name={icon} size="small" />}
+      {actionIcon(icon)}
       {children}
     </Link>
   )
@@ -210,7 +220,13 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
   )
 }
 
-type Tab = { value: string; label: ReactNode; icon?: IconName; disabled?: boolean }
+export type Tab = {
+  value: string
+  label: ReactNode
+  icon?: IconName
+  disabled?: boolean
+  panel?: ReactNode
+}
 export function Tabs({
   value,
   onChange,
@@ -219,44 +235,68 @@ export function Tabs({
 }: {
   value: string
   onChange: (value: string) => void
-  items: Tab[]
+  items: readonly Tab[]
   label: string
 }) {
+  const group = useId()
+  const linked = items.some((item) => Object.hasOwn(item, 'panel'))
+  const entry =
+    items.find((item) => item.value === value && !item.disabled) ?? items.find((item) => !item.disabled)
   return (
-    <div
-      className="module-tabs"
-      role="group"
-      aria-label={label}
-      onKeyDown={(event) => {
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-        const buttons = Array.from(
-          event.currentTarget.querySelectorAll('button:not(:disabled)'),
-        ) as HTMLButtonElement[]
-        const current = buttons.indexOf(event.target as HTMLButtonElement)
-        const next =
-          event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? buttons.length - 1
-              : (current + buttons.length + (event.key === 'ArrowRight' ? 1 : -1)) % buttons.length
-        event.preventDefault()
-        buttons[next]?.focus()
-        buttons[next]?.click()
-      }}
-    >
-      {items.map((t) => (
-        <button
-          type="button"
-          key={t.value}
-          disabled={t.disabled}
-          aria-pressed={t.value === value}
-          onClick={() => onChange(t.value)}
-        >
-          {t.icon && <Icon name={t.icon} size="small" />}
-          {t.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div
+        className="module-tabs"
+        role={linked ? 'tablist' : 'group'}
+        aria-label={label}
+        onKeyDown={(event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+          const buttons = Array.from(
+            event.currentTarget.querySelectorAll('button:not(:disabled)'),
+          ) as HTMLButtonElement[]
+          const current = buttons.indexOf(event.target as HTMLButtonElement)
+          const next =
+            event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? buttons.length - 1
+                : (current + buttons.length + (event.key === 'ArrowRight' ? 1 : -1)) % buttons.length
+          event.preventDefault()
+          buttons[next]?.focus()
+          buttons[next]?.click()
+        }}
+      >
+        {items.map((t, i) => (
+          <button
+            type="button"
+            key={t.value}
+            role={linked ? 'tab' : undefined}
+            id={linked ? group + '-tab-' + i : undefined}
+            aria-controls={linked ? group + '-panel-' + i : undefined}
+            aria-selected={linked ? t.value === value : undefined}
+            tabIndex={linked ? (entry === t ? 0 : -1) : undefined}
+            disabled={t.disabled}
+            aria-pressed={!linked ? t.value === value : undefined}
+            onClick={() => onChange(t.value)}
+          >
+            {t.icon && <Icon name={t.icon} size="small" />}
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {linked &&
+        items.map((item, i) => (
+          <div
+            role="tabpanel"
+            key={item.value}
+            id={group + '-panel-' + i}
+            aria-labelledby={group + '-tab-' + i}
+            tabIndex={0}
+            hidden={value !== item.value}
+          >
+            {item.panel}
+          </div>
+        ))}
+    </>
   )
 }
 
@@ -287,15 +327,16 @@ export function Pagination({
   onSizeChange?: (size: PageSize) => void
   sizes?: readonly number[]
 }) {
+  const { t } = useDefter()
   const { current, last, start, end } = pageBounds(page, size, total)
   return (
-    <nav className="pagination actions" aria-label="Sayfalama">
+    <nav className="pagination actions" aria-label={t('pagination.label', 'Sayfalama')}>
       {onSizeChange && (
         <Select
           size="small"
-          aria-label="Sayfa başına kayıt"
+          aria-label={t('pagination.size', 'Sayfa başına kayıt')}
           value={size}
-          options={[...sizes, ['all', 'Tümü']]}
+          options={[...sizes, ['all', t('pagination.all', 'Tümü')]]}
           onChange={(e) => onSizeChange(e.target.value === 'all' ? 'all' : Number(e.target.value))}
         />
       )}
@@ -305,14 +346,14 @@ export function Pagination({
       <Button
         size="small"
         icon="chevron-left"
-        aria-label="Önceki sayfa"
+        aria-label={t('pagination.previous', 'Önceki sayfa')}
         disabled={current <= 1}
         onClick={() => onChange(current - 1)}
       />
       <Button
         size="small"
         icon="chevron-right"
-        aria-label="Sonraki sayfa"
+        aria-label={t('pagination.next', 'Sonraki sayfa')}
         disabled={current >= last}
         onClick={() => onChange(current + 1)}
       />

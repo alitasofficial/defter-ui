@@ -3,16 +3,17 @@ import {
   isValidElement,
   useCallback,
   useContext,
-  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { useDefter } from '../provider.js'
 import { norm } from '../utils.js'
 import { Icon } from './Icon.js'
 import type { ControlSize } from './primitives.js'
@@ -48,7 +49,7 @@ function descriptions(...ids: (string | undefined)[]) {
   return [...new Set(ids.join(' ').split(/\s+/).filter(Boolean))].join(' ') || undefined
 }
 
-function useField(
+export function useField(
   { label, hint, error, fieldWidth, full, required, id }: FieldProps,
   aria: Pick<FieldControl, 'aria-invalid' | 'aria-describedby'> = {},
 ) {
@@ -103,7 +104,7 @@ export function Field({ children, ...props }: FieldProps & { children: ReactNode
   )
 }
 
-function FieldFrame({
+export function FieldFrame({
   id,
   label,
   hint,
@@ -116,13 +117,24 @@ function FieldFrame({
   inline,
   children,
 }: ReturnType<typeof useField>['field'] & { children: ReactNode; inline?: boolean }) {
+  const { defaults } = useDefter()
+  const names = defaults.Field?.classNames
   const message = error ? (
-    <span id={messageId} className="field-error" role="alert">
+    <span
+      id={messageId}
+      data-defter-slot={names ? 'field-error' : undefined}
+      className={['field-error', names?.error].filter(Boolean).join(' ')}
+      role="alert"
+    >
       {error}
     </span>
   ) : (
     hint && (
-      <span id={messageId} className="field-hint">
+      <span
+        id={messageId}
+        data-defter-slot={names ? 'field-hint' : undefined}
+        className={['field-hint', names?.hint].filter(Boolean).join(' ')}
+      >
         {hint}
       </span>
     )
@@ -140,11 +152,21 @@ function FieldFrame({
   const Container = inline && !label && !full && !fieldWidth ? 'span' : 'div'
   return (
     <Container
-      className={framed ? 'field' + (full ? ' full' : '') + (error ? ' invalid' : '') : 'field-contents'}
+      className={[
+        framed ? 'field' + (full ? ' full' : '') + (error ? ' invalid' : '') : 'field-contents',
+        names?.root,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      data-defter-slot={names ? 'field-root' : undefined}
       data-field-width={fieldWidth}
     >
       {label && (
-        <label htmlFor={id}>
+        <label
+          htmlFor={id}
+          data-defter-slot={names ? 'field-label' : undefined}
+          className={names?.label}
+        >
           {label}
           {required && (
             <span className="required" aria-hidden="true">
@@ -185,9 +207,10 @@ export function Input({
   size,
   ...props
 }: SizedProps<'input'> & FieldProps) {
+  const { defaults } = useDefter()
   const group = useContext(InputGroupContext)
   const { field, control } = useField({ label, hint, error, fieldWidth, full, required, id }, props)
-  const { nativeSize, controlSize } = splitSize(size)
+  const { nativeSize, controlSize } = splitSize(size ?? defaults.Input?.size)
   const prefixId = group?.prefix != null ? control.id + '-prefix' : undefined
   const unitId = group?.suffix != null ? control.id + '-unit' : undefined
   const description = descriptions(prefixId, unitId, control['aria-describedby'])
@@ -315,18 +338,21 @@ export function Select({
   required,
   id,
   options,
+  disabledOptions,
   size,
   ...props
-}: SizedProps<'select'> & FieldProps & { options: readonly Option[] }) {
+}: SizedProps<'select'> &
+  FieldProps & { options: readonly Option[]; disabledOptions?: readonly (string | number)[] }) {
   const { field, control } = useField({ label, hint, error, fieldWidth, full, required, id }, props)
-  const { nativeSize, controlSize } = splitSize(size)
+  const { defaults } = useDefter()
+  const { nativeSize, controlSize } = splitSize(size ?? defaults.Select?.size)
   return (
     <FieldFrame {...field} inline>
       <select {...props} {...control} size={nativeSize} data-size={controlSize}>
         {options.map((o) => {
           const [v, text] = typeof o === 'object' ? o : [o, o]
           return (
-            <option value={v} key={v}>
+            <option value={v} key={v} disabled={disabledOptions?.includes(v)}>
               {text}
             </option>
           )
@@ -360,12 +386,13 @@ export function Checkbox({
 }
 export function SearchInput({
   label,
-  placeholder = 'Ara…',
+  placeholder,
   className = '',
   size,
   ...props
 }: Omit<SizedProps<'input'>, 'type'> & { label: string }) {
-  const { nativeSize, controlSize } = splitSize(size)
+  const { defaults, t } = useDefter()
+  const { nativeSize, controlSize } = splitSize(size ?? defaults.SearchInput?.size)
   return (
     <label className={'searchbox ' + className} data-size={controlSize}>
       <Icon name="search" size="small" />
@@ -374,14 +401,23 @@ export function SearchInput({
         size={nativeSize}
         autoComplete="off"
         aria-label={label}
-        placeholder={placeholder}
+        placeholder={placeholder ?? defaults.SearchInput?.placeholder ?? t('common.search', 'Ara…')}
         {...props}
       />
     </label>
   )
 }
 
-type ComboProps = FieldProps & {
+export type ComboboxProps = FieldProps & {
+  ref?: ComponentProps<'input'>['ref']
+  onSearchChange?: (query: string) => void
+  /** Set false when options are filtered remotely. */
+  filter?: boolean
+  selectedLabel?: string
+  loading?: boolean
+  emptyMessage?: string
+  /** Cap results returned to the list, independent of the rendering window. */
+  limit?: number
   options: readonly (readonly [string, string])[]
   size?: ControlSize
   value: string
@@ -398,10 +434,17 @@ type ComboProps = FieldProps & {
 }
 export function Combobox({
   options,
-  size = 'default',
+  size: explicitSize,
   value,
   onChange,
-  placeholder = 'Ara ve seç…',
+  placeholder,
+  ref,
+  onSearchChange,
+  filter = true,
+  selectedLabel,
+  loading = false,
+  emptyMessage,
+  limit,
   label,
   id: explicitId,
   hint,
@@ -416,24 +459,55 @@ export function Combobox({
   allowCustomValue = false,
   stretch,
   inputMode,
-}: ComboProps) {
+}: ComboboxProps) {
+  const { t, defaults } = useDefter()
+  const size = explicitSize ?? defaults.Combobox?.size ?? 'default'
   const { field, control } = useField({ label, id: explicitId, hint, error, fieldWidth, full, required })
   const { id } = control
   const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [offset, setOffset] = useState(0)
+  const [rowHeight, setRowHeight] = useState(34)
+  useImperativeHandle(ref, () => input.current!, [])
   const [expanded, setExpanded] = useState(false)
   const open = expanded && !disabled && !readOnly
   const [term, setTerm] = useState<string | null>(null)
   const beforeEditing = useRef(value)
   const [highlighted, setHighlighted] = useState<string | null>(null)
   const query = norm(term)
-  const shown = options.filter(([id, label]) => id && norm(label).includes(query))
-  const listOpen = open && (!allowCustomValue || shown.length > 0)
-  const selected =
-    (value && options.find(([id]) => id === value)?.[1]) ?? (allowCustomValue ? value : '')
-  // Free entry keeps the typed value unless the user explicitly navigates to a suggestion.
+  const shown = useMemo(() => {
+    if (!open || loading) return []
+    const filtered = options.filter(
+      ([key, label]) => key && (!filter || !query || norm(label).includes(query)),
+    )
+    return limit !== undefined && Number.isFinite(limit)
+      ? filtered.slice(0, Math.max(0, limit))
+      : filtered
+  }, [open, loading, filter, options, query, limit])
+  const listOpen = open && shown.length > 0
+  const selected = value
+    ? (options.find(([key]) => key === value)?.[1] ?? selectedLabel ?? (allowCustomValue ? value : ''))
+    : ''
   const activeKey = highlighted ?? (query && !allowCustomValue ? shown[0]?.[0] : value)
-  const active = shown.findIndex(([key]) => key === activeKey)
-  const activeId = open && active >= 0 ? id + '-' + active : undefined
+  const active = activeKey ? shown.findIndex(([key]) => key === activeKey) : -1
+  const activeId = listOpen && active >= 0 ? id + '-' + active : undefined
+  const virtual = shown.length > 100
+  const start = virtual ? Math.max(0, Math.min(shown.length - 40, offset - 10)) : 0
+  const end = virtual ? Math.min(shown.length, start + 40) : shown.length
+  const indexes = Array.from({ length: end - start }, (_, i) => i + start)
+  // A referenced active option must exist even when the user scrolls it out of view.
+  if (virtual && active >= 0 && (active < start || active >= end)) indexes.push(active)
+  useLayoutEffect(() => {
+    const node = list.current
+    if (!virtual || !node) return
+    const first = node.querySelector<HTMLElement>('[role=option]')
+    if (!first) return
+    const measure = () => setRowHeight(first.offsetHeight || 34)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(first)
+    return () => observer.disconnect()
+  }, [virtual, start])
   // The visible option label may change to a shorter editable value on focus.
   // Select after React writes it so the first keystroke replaces the whole value.
   useLayoutEffect(() => {
@@ -441,12 +515,24 @@ export function Combobox({
       input.current?.select()
     }
   }, [allowCustomValue, open, term])
-  useEffect(() => {
-    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
-  }, [activeId])
+  useLayoutEffect(() => {
+    const node = list.current
+    if (!node) return
+    if (!activeId) {
+      node.scrollTop = 0
+      return
+    }
+    const option = document.getElementById(activeId)
+    if (!option) return
+    if (option.offsetTop < node.scrollTop) node.scrollTop = option.offsetTop
+    else if (option.offsetTop + option.offsetHeight > node.scrollTop + node.clientHeight)
+      node.scrollTop = option.offsetTop + option.offsetHeight - node.clientHeight
+  }, [activeId, rowHeight, query])
   function close() {
+    if (term) onSearchChange?.('')
     setExpanded(false)
     setTerm(null)
+    setOffset(0)
     setHighlighted(null)
   }
   function choose(id: string) {
@@ -463,7 +549,8 @@ export function Combobox({
           aria-label={ariaLabel}
           inputMode={inputMode}
           aria-expanded={listOpen}
-          aria-controls={id + '-list'}
+          aria-controls={listOpen ? id + '-list' : undefined}
+          aria-busy={loading || undefined}
           aria-autocomplete="list"
           autoComplete="off"
           aria-activedescendant={activeId}
@@ -471,7 +558,9 @@ export function Combobox({
           readOnly={readOnly}
           ref={input}
           value={open ? (term ?? (allowCustomValue ? value : selected)) : selected}
-          placeholder={placeholder}
+          placeholder={
+            placeholder ?? defaults.Combobox?.placeholder ?? t('combo.placeholder', 'Ara ve seç…')
+          }
           onFocus={(e) => {
             if (!readOnly) setExpanded(true)
             e.target.select()
@@ -484,6 +573,8 @@ export function Combobox({
               onChange(e.target.value)
             }
             setTerm(e.target.value)
+            setOffset(0)
+            onSearchChange?.(e.target.value)
             setExpanded(true)
             setHighlighted(null)
           }}
@@ -496,9 +587,17 @@ export function Combobox({
               close()
             }
             if (e.key === 'Enter' && open) {
+              if (allowCustomValue && !shown[active]) {
+                close()
+                return
+              }
               e.preventDefault()
               if (shown[active]) choose(shown[active][0])
               else close()
+            }
+            if (listOpen && (e.key === 'Home' || e.key === 'End') && !allowCustomValue) {
+              e.preventDefault()
+              setHighlighted(shown[e.key === 'Home' ? 0 : shown.length - 1][0])
             }
             if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
               e.preventDefault()
@@ -515,7 +614,7 @@ export function Combobox({
           type="button"
           tabIndex={value ? 0 : -1}
           disabled={disabled || readOnly}
-          aria-label={value ? 'Seçimi temizle' : 'Seçenekleri aç'}
+          aria-label={value ? t('combo.clear', 'Seçimi temizle') : t('combo.open', 'Seçenekleri aç')}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             if (value) {
@@ -532,23 +631,56 @@ export function Combobox({
         >
           <Icon name={value ? 'x' : 'chevron-down'} />
         </button>
-        <div id={id + '-list'} role="listbox" aria-label={label} hidden={!listOpen}>
-          {!shown.length && !allowCustomValue && <div className="muted">Sonuç bulunamadı</div>}
-          {shown.map(([k, text], i) => (
-            <div
-              id={id + '-' + i}
-              key={k}
-              role="option"
-              aria-selected={value === k}
-              className={active === i ? 'focused' : ''}
-              onMouseDown={(e) => e.preventDefault()}
-              onMouseMove={() => setHighlighted(k)}
-              onClick={() => choose(k)}
-            >
-              {text}
-            </div>
-          ))}
-        </div>
+        {open && (loading || (!shown.length && !allowCustomValue)) && (
+          <div role="status" className="combo-message muted">
+            {loading
+              ? t('common.loading', 'Yükleniyor…')
+              : (emptyMessage ?? t('combo.empty', 'Sonuç bulunamadı'))}
+          </div>
+        )}
+        {listOpen && (
+          <div
+            id={id + '-list'}
+            role="listbox"
+            aria-label={label}
+            ref={list}
+            data-windowed={virtual || undefined}
+            onScroll={
+              virtual
+                ? (event) => setOffset(Math.floor(event.currentTarget.scrollTop / rowHeight))
+                : undefined
+            }
+          >
+            {virtual && (
+              <span
+                aria-hidden="true"
+                className="combo-extent"
+                style={{ height: shown.length * rowHeight }}
+              />
+            )}
+            {indexes.map((i) => {
+              const [k, text] = shown[i]
+              return (
+                <div
+                  id={id + '-' + i}
+                  key={k}
+                  role="option"
+                  aria-selected={value === k}
+                  aria-setsize={shown.length}
+                  aria-posinset={i + 1}
+                  title={virtual ? text : undefined}
+                  style={virtual ? { top: i * rowHeight } : undefined}
+                  className={active === i ? 'focused' : ''}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseMove={() => setHighlighted(k)}
+                  onClick={() => choose(k)}
+                >
+                  {text}
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </FieldFrame>
   )

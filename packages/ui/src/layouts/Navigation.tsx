@@ -1,12 +1,13 @@
 import { useEffect, useState, type ComponentProps, type Ref } from 'react'
+import { useDefter } from '../provider.js'
 import { Dropdown, type MenuItem } from '../components/overlays.js'
 import { Icon } from '../components/Icon.js'
 import { modes, type Mode } from '../hooks/useDisplayMode.js'
 
-export function Brand({ name, logo = '/defter.svg' }: { name: string; logo?: string }) {
+export function Brand({ name, logo, alt = '' }: { name: string; logo?: string; alt?: string }) {
   return (
     <>
-      <img width="21" height="22" src={logo} alt="" />
+      {logo && <img width="21" height="22" src={logo} alt={alt} />}
       <span className="brand-name">{name}</span>
     </>
   )
@@ -17,6 +18,7 @@ export function HeaderSearch({
   children,
   ...input
 }: ComponentProps<'input'> & { containerRef?: Ref<HTMLDivElement> }) {
+  const { t } = useDefter()
   const [shortcut, setShortcut] = useState<string>()
   useEffect(() => {
     setShortcut(/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl')
@@ -27,7 +29,7 @@ export function HeaderSearch({
       <input
         type="search"
         autoComplete="off"
-        placeholder="Ara…"
+        placeholder={t('common.search', 'Ara…')}
         {...input}
         disabled={!shortcut || input.disabled}
         aria-keyshortcuts="Control+K Meta+K"
@@ -39,15 +41,16 @@ export function HeaderSearch({
 }
 
 export function DisplayModeMenu({ mode, setMode }: { mode: Mode; setMode: (value: Mode) => void }) {
+  const { t } = useDefter()
   const options = Object.entries(modes).map(([key, label]): MenuItem => ({
-    label,
+    label: t('mode.' + key, label),
     icon: mode === key ? 'check' : 'monitor',
     action: () => setMode(key as Mode),
   }))
   return (
-    <Dropdown className="drop" label={modes[mode]} items={options}>
+    <Dropdown className="drop" label={t('mode.' + mode, modes[mode])} items={options}>
       <Icon name="monitor" />
-      <span className="top-label">{modes[mode]}</span>
+      <span className="top-label">{t('mode.' + mode, modes[mode])}</span>
       <i className="tri" />
     </Dropdown>
   )

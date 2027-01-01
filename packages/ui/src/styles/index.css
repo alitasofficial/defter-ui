@@ -3,7 +3,11 @@
 @import './theme.css';
 @import './controls.css';
 @import './drawer.css';
+@import './floating.css';
 @import './financial.css';
+@import './choices.css';
+@import './data-table.css';
+@import './editable-rows.css';
 @import './workflows.css';
 @import './sidebar.css';
 @import './editor.css';

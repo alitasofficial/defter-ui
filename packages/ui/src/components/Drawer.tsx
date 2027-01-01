@@ -1,5 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { portal } from './overlays.js'
+import { portal, useDialog } from './Portal.js'
+import { useDefter } from '../provider.js'
+import type { RefObject } from 'react'
 import { Button } from './primitives.js'
 
 type Edge = 'left' | 'right' | 'bottom'
@@ -11,6 +13,7 @@ export interface DrawerProps {
   children: ReactNode
   footer?: ReactNode
   side?: Edge
+  returnFocusRef?: RefObject<HTMLElement | null>
 }
 
 type Drag = {
@@ -22,7 +25,16 @@ type Drag = {
   velocity: number
 }
 
-export function Drawer({ open, onClose, title, children, footer, side = 'right' }: DrawerProps) {
+export function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  side = 'right',
+  returnFocusRef,
+}: DrawerProps) {
+  const { t } = useDefter()
   const heading = useId()
   const ref = useRef<HTMLDialogElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -53,14 +65,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right' 
     }
   }, [open, side])
 
-  useLayoutEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    dialog.showModal()
-    // Avoid opening the mobile keyboard unless the caller explicitly requests focus.
-    dialog.querySelector<HTMLElement>('[data-focus]')?.focus()
-    return () => dialog.close()
-  }, [mounted])
+  useDialog(ref, mounted, '[data-focus]', returnFocusRef)
 
   function resetDrag() {
     drag.current = null
@@ -142,6 +147,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right' 
       inert={!open}
       aria-labelledby={heading}
       onCancel={(event) => {
+        event.stopPropagation()
         event.preventDefault()
         if (open) onClose()
       }}
@@ -162,7 +168,7 @@ export function Drawer({ open, onClose, title, children, footer, side = 'right' 
       >
         <span className="ui-drawer-handle" aria-hidden="true" />
         <h2 id={heading}>{title}</h2>
-        <Button variant="ghost" icon="x" aria-label="Kapat" onClick={onClose} />
+        <Button variant="ghost" icon="x" aria-label={t('common.close', 'Kapat')} onClick={onClose} />
       </div>
       <div className="ui-drawer-body">{children}</div>
       {footer != null && <div className="ui-drawer-foot">{footer}</div>}

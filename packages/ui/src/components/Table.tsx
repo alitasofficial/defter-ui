@@ -1,15 +1,19 @@
-import type { ReactNode } from 'react'
+import type { Key, ReactNode } from 'react'
+import { useDefter } from '../provider.js'
 import { EmptyState } from './primitives.js'
 
-type TableProps = {
+export type TableProps = {
   label: string
   headers: ReactNode[]
   rows: ReactNode[][]
+  /** Include a stable key for stateful cells that can move. */
+  rowKey?: (row: ReactNode[], index: number) => Key
   numeric?: number[]
   totals?: ReactNode[]
   empty?: ReactNode
 }
-export function Table({ label, headers, rows, numeric = [], totals, empty }: TableProps) {
+export function Table({ label, headers, rows, rowKey, numeric = [], totals, empty }: TableProps) {
+  const { t } = useDefter()
   function cells(row: ReactNode[], header = false) {
     return row.map((value, i) => {
       const className = numeric.includes(i) ? 'right money' : ''
@@ -32,10 +36,12 @@ export function Table({ label, headers, rows, numeric = [], totals, empty }: Tab
         </thead>
         <tbody>
           {rows.length ? (
-            rows.map((row, i) => <tr key={i}>{cells(row)}</tr>)
+            rows.map((row, i) => <tr key={rowKey?.(row, i) ?? i}>{cells(row)}</tr>)
           ) : (
             <tr>
-              <td colSpan={headers.length}>{empty ?? <EmptyState title="Henüz kayıt yok" />}</td>
+              <td colSpan={headers.length}>
+                {empty ?? <EmptyState title={t('table.empty', 'Henüz kayıt yok')} />}
+              </td>
             </tr>
           )}
         </tbody>

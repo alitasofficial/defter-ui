@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useDefter } from '../provider.js'
 import { Icon } from '../components/Icon.js'
 import { Sidebar, type SidebarProps } from '../components/Sidebar.js'
 
@@ -11,6 +12,7 @@ export type FrameProps = {
 
 // The two entry points share the responsive frame, never each other's menus or data.
 export default function Frame({ header, sidebar, navigationKey, children }: FrameProps) {
+  const { t } = useDefter()
   const [mobile, setMobile] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const rail = useRef<HTMLElement>(null)
@@ -52,7 +54,7 @@ export default function Frame({ header, sidebar, navigationKey, children }: Fram
           id="menuToggle"
           ref={toggle}
           onClick={() => setMobile(!mobile)}
-          aria-label="Menü"
+          aria-label={t('menu.open', 'Menü')}
           aria-controls="rail"
           aria-expanded={mobile}
         >

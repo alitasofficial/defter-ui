@@ -311,8 +311,9 @@ export function Icon({
   return (
     <Glyph
       aria-hidden="true"
-      size={dimension}
-      strokeWidth="var(--icon-stroke, 1.7)"
+      size={typeof size === 'number' ? size : pixels[size]}
+      strokeWidth={1.7}
+      style={{ width: dimension, height: dimension, strokeWidth: 'var(--icon-stroke, 1.7)' }}
       className={className}
     />
   )

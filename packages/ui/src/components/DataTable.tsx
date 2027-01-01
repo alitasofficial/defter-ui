@@ -1,8 +1,6 @@
-import { Link } from './Link.js'
-import { useEffect, useId, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
-import { csv, norm } from '../utils.js'
-import { Icon } from './Icon.js'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useDefter } from '../provider.js'
+import { csv } from '../utils.js'
 import {
   Button,
   Card,
@@ -12,13 +10,37 @@ import {
   Pagination,
   type PageSize,
 } from './primitives.js'
-import { Checkbox, Select, SearchInput, type Option } from './fields.js'
-import { ColumnEditor, normalizeColumnLayout, type ColumnLayout } from './ColumnEditor.js'
-import { CopyButton } from './CopyButton.js'
+import { Select, SearchInput, type Option } from './fields.js'
+import { ColumnEditor, type ColumnLayout } from './ColumnEditor.js'
+import { ScopedCopyButton } from './CopyButton.js'
 import { DateRangePicker, type DateRangeSelection } from './DateRangePicker.js'
+import { resolveSort, useTableColumns, type TableColumnState } from './dataTableColumns.js'
+import { tableResults, useTableSelection } from './dataTableData.js'
+import { DataTableGrid } from './dataTableGrid.js'
+import {
+  copyText,
+  outputGrid,
+  outputScope,
+  planOutput,
+  reportOutput,
+  useExportAction,
+  usePrint,
+  type OutputPlan,
+  type TableOutput,
+  type TableOutputKind,
+  type TableOutputOptions,
+} from './dataTableOutput.js'
+import type { TableVirtualization } from './dataTableWindow.js'
+
+export type { TableColumnState, TableOutput, TableOutputKind, TableOutputOptions, TableVirtualization }
 
 type Scalar = string | number | null | undefined
 export interface Column<T> {
+  /** Stable, unique key. Omitted IDs retain the legacy index-based meaning. */
+  id?: string
+  width?: number
+  minWidth?: number
+  maxWidth?: number
   label: string
   get: (row: T) => Scalar
   render?: (row: T) => ReactNode
@@ -38,6 +60,8 @@ export interface DataFilter<T> {
 export interface TableView extends DateRangeSelection {
   q: string
   sort: number
+  /** Takes precedence over the index for persisted sorting. */
+  sortId?: string
   dir: number
   page: number
   size: PageSize
@@ -47,6 +71,32 @@ export interface TableView extends DateRangeSelection {
 export interface TableActions<T> {
   selected: T[]
   exportCsv: () => void
+}
+export interface TableHeaderActions<T> extends TableActions<T> {
+  selectedKeys: string[]
+  clearSelection: () => void
+  canExportCsv: boolean
+}
+export interface TableSummary<T> {
+  /** Loaded selection if present; otherwise filtered rows. During printing, the output rows. */
+  rows: T[]
+  selected: T[]
+  selectedKeys: string[]
+  pageRows: T[]
+  columnIds: string[]
+  total: number
+  view: TableView
+  server: boolean
+}
+export interface TableServer {
+  /** Count after applying search, date and filters; rows contains exactly one page. */
+  total: number
+  loading?: boolean
+  error?: ReactNode
+  dateFilter?: boolean
+  filters?: readonly Omit<DataFilter<never>, 'match'>[]
+  /** Query changes, out-of-range page corrections and explicit retries, not opening the filter panel. */
+  onRequest?: (view: TableView) => void
 }
 export interface DataTableProps<T> {
   label: string
@@ -64,10 +114,24 @@ export interface DataTableProps<T> {
   pageSize?: PageSize
   selectable?: boolean | 'toggle'
   onRemove?: (rows: T[]) => void
-  header?: (actions: TableActions<T>) => ReactNode
+  header?: (actions: TableHeaderActions<T>) => ReactNode
+  initialSelectedKeys?: readonly string[]
+  selectedKeys?: readonly string[]
+  onSelectionChange?: (keys: string[], loadedRows: T[]) => void
+  renderSummary?: (summary: TableSummary<T>) => ReactNode
+  output?: Partial<Record<TableOutputKind, TableOutputOptions | false>>
+  onOutput?: (output: TableOutput) => void
+  server?: TableServer
+  virtualize?: TableVirtualization
+  resizable?: boolean
+  pinnable?: boolean
+  initialColumnState?: Partial<TableColumnState>
+  columnState?: Partial<TableColumnState>
+  onColumnStateChange?: (state: TableColumnState) => void
   above?: (rows: T[]) => ReactNode
   footer?: ReactNode
   initialView?: TableView
+  view?: TableView
   onViewChange?: (view: TableView) => void
   /** Initial, uncontrolled visibility. Use hiddenColumns instead for a controlled table. */
   initialHiddenColumns?: number[]
@@ -82,252 +146,256 @@ export interface DataTableProps<T> {
   exportTotals?: boolean
   emptyAction?: ReactNode
 }
-const collator = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' })
-function compare(a: Scalar, b: Scalar) {
-  return typeof a === 'number' && typeof b === 'number'
-    ? a - b
-    : collator.compare(String(a ?? ''), String(b ?? ''))
-}
-function blank(value: Scalar) {
-  return value == null || value === ''
-}
-function usePrint() {
-  const [printing, setPrinting] = useState(false)
-  useEffect(() => {
-    const before = () => flushSync(() => setPrinting(true))
-    const after = () => setPrinting(false)
-    window.addEventListener('beforeprint', before)
-    window.addEventListener('afterprint', after)
-    return () => {
-      window.removeEventListener('beforeprint', before)
-      window.removeEventListener('afterprint', after)
-    }
-  }, [])
-  return printing
-}
-export function DataTable<T>({
-  label,
-  rows,
-  columns,
-  rowKey,
-  rowHref,
-  search,
-  date,
-  getToday,
-  dateLabel,
-  dateLabels,
-  filters = [],
-  pageSize = 25,
-  selectable: selection = false,
-  onRemove,
-  header,
-  above,
-  footer,
-  initialView,
-  onViewChange,
-  initialHiddenColumns = [],
-  hiddenColumns,
-  onHiddenChange,
-  initialColumnOrder = [],
-  columnOrder,
-  onColumnLayoutChange,
-  openingLabel,
-  summaryLabel = 'Toplam',
-  exportTotals = false,
-  emptyAction,
-}: DataTableProps<T>) {
-  const base: TableView = {
-    q: '',
-    sort: -1,
-    dir: 1,
-    page: 1,
-    size: pageSize,
-    expanded: false,
-    from: '',
-    to: '',
-    filters: {},
-  }
-  const [view, setView] = useState(initialView ?? base)
-  const [selecting, setSelecting] = useState(false)
-  const selectable = selection === true || (selection === 'toggle' && selecting)
-  const [selected, setSelected] = useState<Set<string>>(() => new Set())
-  const [localLayout, setLocalLayout] = useState({
-    hidden: initialHiddenColumns,
-    order: initialColumnOrder,
-  })
-  const [editingColumns, setEditingColumns] = useState(false)
-  const printing = usePrint()
-  const id = useId()
-  const layout = normalizeColumnLayout(columns.length, {
-    hidden: hiddenColumns ?? localLayout.hidden,
-    order: columnOrder ?? localLayout.order,
-  })
-  const { hidden, order } = layout
-  const shown = order.filter((i) => !hidden.includes(i)).map((i) => ({ ...columns[i], i }))
-  const columnControls = columns.length > 0 &&
-    (hiddenColumns === undefined || onHiddenChange || onColumnLayoutChange) && (
-      <>
-        <Button icon="columns-3" size="small" onClick={() => setEditingColumns(true)}>
-          Sütunlar
-        </Button>
-        {editingColumns && (
-          <ColumnEditor
-            columns={columns}
-            initial={layout}
-            reorderable={columnOrder === undefined || !!onColumnLayoutChange}
-            onApply={changeColumns}
-            onClose={() => setEditingColumns(false)}
-          />
-        )}
-      </>
-    )
 
-  // A saved layout can hide every column. Do not prepare rows or expose output actions.
-  if (!shown.length) {
-    // Discard selection before a filter or data refresh can reuse the same row keys.
-    if (selected.size) setSelected(new Set())
+function numericSize(value: PageSize) {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
+export function DataTable<T>(props: DataTableProps<T>) {
+  const {
+    label,
+    rows,
+    columns,
+    rowKey,
+    date,
+    getToday,
+    dateLabel,
+    dateLabels,
+    pageSize = 25,
+    selectable: selection,
+    onRemove,
+    header,
+    above,
+    footer,
+    initialView,
+    view: controlledView,
+    onViewChange,
+    server,
+    openingLabel,
+    exportTotals = false,
+    emptyAction,
+    output,
+    onOutput,
+    resizable,
+    pinnable,
+  } = props
+  const { t, locale } = useDefter()
+  const filters = server?.filters ?? props.filters ?? []
+  const dateFilter = !!date || !!server?.dateFilter
+  const [localView, setLocalView] = useState<TableView>(
+    () =>
+      initialView ?? {
+        q: '',
+        sort: -1,
+        dir: 1,
+        page: 1,
+        size: pageSize,
+        expanded: false,
+        from: '',
+        to: '',
+        filters: {},
+      },
+  )
+  const [editingColumns, setEditingColumns] = useState(false)
+  const id = useId()
+  const { state, shown, resolved, change, canEdit, canMove, editable } = useTableColumns(props)
+  const visible = shown.length > 0
+  const saved = controlledView ?? localView
+  const size = saved.size === 'all' && !server ? 'all' : numericSize(saved.size) ? saved.size : 25
+  const view = resolveSort({ ...saved, size }, columns, shown)
+  const readOnly = controlledView !== undefined && !onViewChange
+  const invalid = !!(view.to && view.from > view.to)
+  const active = Object.values(view.filters).some(Boolean)
+  const filtered = view.q || active || (dateFilter && (view.from || view.to))
+  const ready = visible && !invalid && !server?.loading && !server?.error
+  const results = ready ? tableResults(props, view, locale) : []
+  const total = server
+    ? Number.isSafeInteger(server.total) && server.total >= 0
+      ? server.total
+      : 0
+    : results.length
+  const { current: page, start, end } = pageBounds(view.page, size, total)
+  const pageRows = server ? results : results.slice(start, end)
+  const lastCorrection = useRef<string | null>(null)
+  useEffect(() => {
+    if (!server || !ready || readOnly || server.total !== total) return
+    // Do not repeat a correction while the owner is still supplying the same out-of-range query.
+    const correction = view.page > page ? JSON.stringify([{ ...view, expanded: false }, page]) : null
+    if (lastCorrection.current === correction) return
+    lastCorrection.current = correction
+    if (correction) update({ page })
+  })
+  const sizes = [
+    ...new Set([...defaultPageSizes, pageSize, size].filter((n): n is number => numericSize(n))),
+  ].sort((a, b) => a - b)
+  const {
+    selectable,
+    selected,
+    checked,
+    toggle,
+    clear: clearSelection,
+    toggleSelection,
+    editable: canSelect,
+  } = useTableSelection(props, results, visible)
+  const opening = ready && (!server || !start) ? openingLabel?.(view.from) : undefined
+  const context = {
+    shown,
+    results,
+    pageRows,
+    checked,
+    selectedCount: selected.size,
+    hasOpening: !!opening,
+    firstPage: !start,
+    server: !!server,
+    exportTotals,
+  }
+  const csvPlan = planOutput('csv', output?.csv, context)
+  const copyPlan = planOutput('copy', output?.copy, context)
+  const printPlan = planOutput('print', output?.print, context)
+  const report = { onOutput, rowKey, view, total, server: !!server }
+  const exportCsv = useExportAction(() => {
+    if (!csvPlan.enabled) return
+    csv(label, grid(csvPlan))
+    reportOutput(csvPlan, report)
+  })
+  const printing = usePrint(() => reportOutput(printPlan, report))
+  const columnControls = columns.length > 0 && canEdit && (
+    <>
+      <Button icon="columns-3" size="small" onClick={() => setEditingColumns(true)}>
+        {t('table.columns', 'Sütunlar')}
+      </Button>
+      {editingColumns && (
+        <ColumnEditor
+          columns={resolved}
+          initial={state}
+          reorderable={canMove}
+          onApply={(next) => {
+            if (next.hidden.includes(resolved[view.sort]?.id))
+              update({ sort: -1, sortId: undefined, dir: 1, page: 1 })
+            change(next)
+            setEditingColumns(false)
+          }}
+          onClose={() => setEditingColumns(false)}
+        />
+      )}
+    </>
+  )
+
+  // No row preparation, custom slots, actions or summaries when every column is hidden.
+  if (!visible)
     return (
       <Card className="list-panel" padded={false} aria-label={label}>
-        <EmptyState title="Görünür sütun yok" action={columnControls} />
+        <EmptyState title={t('table.noColumns', 'Görünür sütun yok')} action={columnControls} />
       </Card>
     )
-  }
+  if (printing && !printPlan.enabled) return null
 
-  const q = norm(view.q)
-  const invalid = !!(view.to && view.from > view.to)
-  const dateActive = date && (view.from || view.to)
-  const active = Object.values(view.filters).some(Boolean)
-  const results = invalid
-    ? []
-    : rows.filter((row) => {
-        if (dateActive) {
-          const d = date(row)
-          if (!d || (view.from && d < view.from) || (view.to && d > view.to)) return false
-        }
-        if (filters.some((f) => view.filters[f.key] && !f.match(row, view.filters[f.key]))) return false
-        return !q || norm([search?.(row), ...columns.map((c) => c.get(row))].join(' ')).includes(q)
-      })
-  const sort = columns[view.sort]
-  if (sort && !hidden.includes(view.sort))
-    results.sort((a, b) => view.dir * compare(sort.get(a), sort.get(b)))
-  const count = results.length
-  const { current: page, start, end } = pageBounds(view.page, view.size, count)
-  const sizes =
-    typeof pageSize === 'number' && !defaultPageSizes.includes(pageSize)
-      ? [...defaultPageSizes, pageSize].sort((a, b) => a - b)
-      : defaultPageSizes
-  const checked = selectable && selected.size ? results.filter((row) => selected.has(rowKey(row))) : []
-  // onRemove is a request, not a confirmation. Drop keys only after the rows actually disappear.
-  if (checked.length < selected.size) setSelected(new Set(checked.map(rowKey)))
-  const output = checked.length ? checked : results
-  const slice = printing ? output : results.slice(start, end)
-  const all = slice.length > 0 && slice.every((row) => selected.has(rowKey(row)))
-  const opening = !invalid && openingLabel?.(view.from)
-  const totalLabel = checked.length ? 'Seçim toplamı' : summaryLabel
+  const rendered = printing ? printPlan.columns : shown
+  const slice = printing ? printPlan.rows : pageRows
+  const summary: TableSummary<T> = {
+    rows: printing ? slice : selected.size ? checked : results,
+    selected: checked,
+    selectedKeys: [...selected],
+    pageRows,
+    columnIds: rendered.map((c) => c.id),
+    total,
+    view,
+    server: !!server,
+  }
+  const restrictedPrint = output?.print !== undefined
+  const partial = selected.size > checked.length
+  const selectionNotice = !server && !output ? t('table.selectionScope', ' (CSV, kopya, yazdırma)') : ''
+  const noRows = (
+    <EmptyState
+      title={
+        invalid
+          ? t('table.dateInvalid', 'Tarih aralığını kontrol edin.')
+          : rows.length || filtered
+            ? t('table.noResults', 'Eşleşen kayıt yok')
+            : t('table.empty', 'Henüz kayıt yok')
+      }
+      action={
+        filtered && !readOnly ? (
+          <Button onClick={clear}>{t('table.clearFilters', 'Filtreleri temizle')}</Button>
+        ) : (
+          emptyAction
+        )
+      }
+    />
+  )
 
   function update(patch: Partial<TableView>, reset = false) {
+    if (readOnly) return
     const next = { ...view, ...patch }
     if (reset) {
       next.page = 1
-      setSelected(new Set())
+      clearSelection()
     }
-    setView(next)
+    if (controlledView === undefined) setLocalView(next)
     onViewChange?.(next)
+    if (patch.expanded === undefined && !(next.to && next.from > next.to)) server?.onRequest?.(next)
   }
   function clear() {
     update({ q: '', from: '', to: '', period: undefined, filters: {} }, true)
   }
-  function toggle(group: T[], value: boolean) {
-    const next = new Set(selected)
-    group.forEach((row) => {
-      const key = rowKey(row)
-      if (value) next.add(key)
-      else next.delete(key)
-    })
-    setSelected(next)
+  function totalLabel(scope: TableOutput['scope']) {
+    return scope === 'selected'
+      ? t('table.selectedTotal', 'Seçim toplamı')
+      : (props.summaryLabel ??
+          (scope === 'page' ? t('table.pageTotal', 'Sayfa toplamı') : t('table.total', 'Toplam')))
   }
-  function changeColumns(next: ColumnLayout) {
-    if (next.hidden.includes(view.sort)) update({ sort: -1, dir: 1 })
-    setLocalLayout(next)
-    onHiddenChange?.(next.hidden)
-    onColumnLayoutChange?.(next)
-    setEditingColumns(false)
+  function grid(plan: OutputPlan<T>) {
+    return outputGrid(plan, view.from, opening ?? '', totalLabel(plan.scope))
   }
-  function summaryData(openingRow = false) {
-    const values = shown.map((c) =>
-      openingRow ? c.opening?.(view.from) : c.summary?.(output, view.from),
-    )
-    // The first column can itself contain a balance or total.
-    const labelAt = values.findIndex(blank)
-    if (labelAt >= 0) values[labelAt] = openingRow ? opening || '' : totalLabel
-    return { values, labelAt }
+  function resizePage(size: PageSize) {
+    update({ size, page: 1 })
   }
-  function grid(withTotals = false) {
-    const out: Scalar[][] = [shown.map((c) => c.label)]
-    if (opening && !checked.length) out.push(summaryData(true).values)
-    out.push(...output.map((row) => shown.map((c) => (c.exportValue ?? c.get)(row))))
-    if (withTotals && exportTotals) out.push(summaryData().values)
-    return out
-  }
-  function exportCsv() {
-    csv(label, grid(true))
-  }
-  function summaryRow(openingRow = false) {
-    const { values, labelAt } = summaryData(openingRow)
-    const nextValue = values.findIndex((v, i) => i > labelAt && !blank(v))
-    const end = nextValue < 0 ? values.length : nextValue
-    const caption = openingRow ? (
-      opening
-    ) : (
-      <>
-        {totalLabel} <span className="summary-count">· {output.length} kayıt</span>
-      </>
-    )
-    return (
-      <tr className={openingRow ? 'opening-row' : ''}>
-        {selectable && labelAt !== 0 && <td />}
-        {values.map((v, i) => {
-          if (i === labelAt)
-            return (
-              <td key={i} colSpan={end - i + Number(selectable && i === 0)}>
-                {caption}
-              </td>
-            )
-          if (i > labelAt && i < end) return null
-          return (
-            <td key={i} className="right money">
-              {labelAt < 0 && i === 0 && <div>{caption}</div>}
-              {v}
-            </td>
-          )
-        })}
-        {rowHref && <td className="no-print" />}
-      </tr>
-    )
-  }
-  const noRows = (
-    <EmptyState
-      title={
-        invalid ? 'Tarih aralığını kontrol edin.' : rows.length ? 'Eşleşen kayıt yok' : 'Henüz kayıt yok'
-      }
-      action={
-        q || active || dateActive ? <Button onClick={clear}>Filtreleri temizle</Button> : emptyAction
-      }
+  const pagination = (
+    <Pagination
+      page={page}
+      size={size}
+      sizes={sizes}
+      total={total}
+      onChange={(page) => update({ page })}
+      onSizeChange={server || readOnly ? undefined : resizePage}
     />
   )
+  const customHeader =
+    !printing || !restrictedPrint
+      ? header?.({
+          selected: checked,
+          selectedKeys: [...selected],
+          clearSelection,
+          exportCsv,
+          canExportCsv: csvPlan.enabled,
+        })
+      : null
+  const customAbove = !printing || !restrictedPrint ? above?.(printing ? slice : results) : null
+
   return (
     <>
-      {header?.({ selected: checked, exportCsv })}
-      {above?.(printing ? output : results)}
+      {restrictedPrint ? (
+        <div className="dt-custom no-print">
+          {customHeader}
+          {customAbove}
+        </div>
+      ) : (
+        <>
+          {customHeader}
+          {customAbove}
+        </>
+      )}
       <Card
-        className="list-panel"
+        className={'list-panel' + (restrictedPrint && !printing ? ' dt-print-guard' : '')}
         padded={false}
+        aria-busy={server?.loading || undefined}
         title={
           <SearchInput
             size="small"
-            label="Listede ara"
-            placeholder="Listede ara…"
+            label={t('table.search', 'Listede ara')}
+            placeholder={t('table.searchPlaceholder', 'Listede ara…')}
             value={view.q}
+            readOnly={readOnly}
             onChange={(e) => update({ q: e.target.value }, true)}
           />
         }
@@ -335,12 +403,24 @@ export function DataTable<T>({
           <>
             {selectable && (
               <span className="table-selection" aria-live="polite">
-                {!printing && checked.length > 0 && `${checked.length} seçili (CSV, kopya, yazdırma)`}
+                {!printing && selected.size > 0 && (
+                  <>
+                    {selected.size} {t('table.selected', 'seçili')}
+                    {selectionNotice}
+                    {partial && (
+                      <>
+                        {' '}
+                        · {checked.length} {t('table.loaded', 'yüklü')}.{' '}
+                        {t('table.partial', 'Seçim çıktısı için tüm seçili kayıtlar yüklenmelidir.')}
+                      </>
+                    )}
+                  </>
+                )}
               </span>
             )}
-            {(date || filters.length > 0) && (
+            {(dateFilter || filters.length > 0) && (
               <div className="actions table-filters">
-                {date && (
+                {dateFilter && (
                   <DateRangePicker
                     size="small"
                     label={dateLabel}
@@ -357,9 +437,10 @@ export function DataTable<T>({
                     className={active ? 'has-filter' : ''}
                     aria-controls={id}
                     aria-expanded={view.expanded}
+                    disabled={readOnly}
                     onClick={() => update({ expanded: !view.expanded })}
                   >
-                    Filtrele
+                    {t('table.filter', 'Filtrele')}
                   </Button>
                 )}
               </div>
@@ -369,46 +450,59 @@ export function DataTable<T>({
         footer={
           <>
             <div className="actions">
-              {footer}
+              {printing && restrictedPrint ? null : footer}
               {selection === 'toggle' && (
                 <Button
                   icon="list-checks"
                   size="small"
-                  aria-pressed={selecting}
-                  variant={selecting ? 'primary' : 'default'}
-                  onClick={() => setSelecting(!selecting)}
+                  aria-pressed={selectable}
+                  disabled={!canSelect && selected.size > 0}
+                  variant={selectable ? 'primary' : 'default'}
+                  onClick={toggleSelection}
                 >
-                  Satır seç
+                  {t('table.selectRows', 'Satır seç')}
                 </Button>
               )}
-              {!header && (
-                <Button icon="download" size="small" disabled={!count && !opening} onClick={exportCsv}>
+              {!header && csvPlan.columns.length > 0 && (
+                <Button icon="download" size="small" disabled={!csvPlan.enabled} onClick={exportCsv}>
                   CSV
                 </Button>
               )}
               {columnControls}
-              <CopyButton
-                disabled={!count && !opening}
-                text={() =>
-                  grid()
-                    .map((r) => r.map((v) => String(v ?? '').replace(/[\t\r\n]/g, ' ')).join('\t'))
-                    .join('\n')
-                }
-              />
-              {onRemove && checked.length > 0 && (
+              {copyPlan.columns.length > 0 && (
+                <ScopedCopyButton
+                  label={t('table.copy', 'Kopyala')}
+                  disabled={!copyPlan.enabled}
+                  text={() => copyText(grid(copyPlan))}
+                  scope={() => JSON.stringify(outputScope(copyPlan, rowKey))}
+                  onAttempt={() => reportOutput(copyPlan, report)}
+                />
+              )}
+              {canSelect && selected.size > 0 && (
+                <Button size="small" onClick={clearSelection}>
+                  {t('table.clearSelection', 'Seçimi temizle')}
+                </Button>
+              )}
+              {onRemove && checked.length > 0 && !partial && (
                 <Button icon="trash-2" variant="danger" size="small" onClick={() => onRemove(checked)}>
-                  Seçileni sil
+                  {t('table.removeSelected', 'Seçileni sil')}
                 </Button>
               )}
             </div>
-            <Pagination
-              page={page}
-              size={view.size}
-              sizes={sizes}
-              total={count}
-              onChange={(page) => update({ page })}
-              onSizeChange={(size) => update({ size, page: 1 })}
-            />
+            {server && !readOnly ? (
+              <div className="actions dt-pagination">
+                <Select
+                  size="small"
+                  aria-label={t('pagination.size', 'Sayfa başına kayıt')}
+                  value={size}
+                  options={sizes}
+                  onChange={(e) => resizePage(Number(e.target.value))}
+                />
+                {pagination}
+              </div>
+            ) : (
+              pagination
+            )}
           </>
         }
       >
@@ -419,145 +513,74 @@ export function DataTable<T>({
                 key={f.key}
                 size="small"
                 label={f.label}
-                value={view.filters[f.key] || ''}
+                value={Object.hasOwn(view.filters, f.key) ? view.filters[f.key] : ''}
                 options={f.options}
+                disabled={readOnly}
                 onChange={(e) => update({ filters: { ...view.filters, [f.key]: e.target.value } }, true)}
               />
             ))}
-            <Button size="small" onClick={clear}>
-              Temizle
+            <Button size="small" onClick={clear} disabled={readOnly}>
+              {t('common.clear', 'Temizle')}
             </Button>
           </div>
         )}
-        {count || opening ? (
-          <div className="table-wrap" role="region" aria-label={label} tabIndex={0}>
-            <table className="data-table" aria-label={label}>
-              <thead>
-                <tr>
-                  {selectable && (
-                    <th scope="col" className="select-cell">
-                      <label>
-                        <Checkbox
-                          aria-label="Sayfadakileri seç"
-                          checked={all}
-                          disabled={!slice.length}
-                          indeterminate={!all && slice.some((x) => selected.has(rowKey(x)))}
-                          onChange={(e) => toggle(slice, e.target.checked)}
-                        />
-                      </label>
-                    </th>
-                  )}
-                  {shown.map((c) => (
-                    <th
-                      key={c.i}
-                      scope="col"
-                      className={c.numeric ? 'right' : ''}
-                      aria-sort={
-                        view.sort === c.i ? (view.dir === 1 ? 'ascending' : 'descending') : undefined
-                      }
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          update({ sort: c.i, dir: view.sort === c.i ? -view.dir : 1, page: 1 })
-                        }
-                      >
-                        {c.label}
-                        {view.sort === c.i && (
-                          <Icon name={view.dir === 1 ? 'arrow-up' : 'arrow-down'} size={12} />
-                        )}
-                      </button>
-                    </th>
-                  ))}
-                  {rowHref && <th className="arrow no-print" scope="col" aria-label="Ayrıntı" />}
-                </tr>
-              </thead>
-              <tbody>
-                {opening && (printing ? !checked.length : !start) && summaryRow(true)}
-                {slice.map((row) => {
-                  const k = rowKey(row),
-                    href = rowHref?.(row)
-                  const linkIndex = shown.findIndex((c) => c.link)
-                  return (
-                    <tr
-                      key={k}
-                      data-url={href}
-                      data-checked={selected.has(k) || undefined}
-                      onClick={(e) => {
-                        if (
-                          !href ||
-                          e.defaultPrevented ||
-                          (e.target as Element).closest(
-                            '.select-cell,a,input,button,select,textarea,label',
-                          ) ||
-                          window.getSelection()?.toString()
-                        )
-                          return
-                        const link =
-                          e.currentTarget.querySelector<HTMLAnchorElement>('a[data-main-link]')
-                        link?.dispatchEvent(new MouseEvent('click', e.nativeEvent))
-                      }}
-                    >
-                      {selectable && (
-                        <td className="select-cell">
-                          <label>
-                            <Checkbox
-                              checked={selected.has(k)}
-                              aria-label={'Kaydı seç · ' + (shown[linkIndex]?.get(row) ?? k)}
-                              onChange={(e) => toggle([row], e.target.checked)}
-                            />
-                          </label>
-                        </td>
-                      )}
-                      {shown.map((c, i) => {
-                        const content = c.render ? c.render(row) : (c.get(row) ?? '—')
-                        return (
-                          <td
-                            key={c.i}
-                            className={
-                              c.numeric
-                                ? 'right money'
-                                : c.nowrap
-                                  ? 'money'
-                                  : c.link
-                                    ? 'list-ref'
-                                    : 'list-text'
-                            }
-                          >
-                            {href && i === linkIndex ? (
-                              <Link data-main-link href={href}>
-                                {content === '' || content == null ? 'Detay' : content}
-                              </Link>
-                            ) : (
-                              content
-                            )}
-                          </td>
-                        )
-                      })}
-                      {rowHref && (
-                        <td className="arrow no-print">
-                          {href &&
-                            (linkIndex < 0 ? (
-                              <Link href={href} data-main-link aria-label="Detayı aç">
-                                <Icon name="chevron-right" size="small" />
-                              </Link>
-                            ) : (
-                              <Icon name="chevron-right" size="small" />
-                            ))}
-                        </td>
-                      )}
-                    </tr>
-                  )
-                })}
-                {!count && (
-                  <tr>
-                    <td colSpan={shown.length + Number(selectable) + Number(!!rowHref)}>{noRows}</td>
-                  </tr>
-                )}
-              </tbody>
-              <tfoot>{summaryRow()}</tfoot>
-            </table>
+        {server?.loading ? (
+          <div role="status" className="panel-body">
+            {t('common.loading', 'Yükleniyor…')}
           </div>
+        ) : server?.error ? (
+          <div role="alert" className="panel-body actions">
+            {server.error}
+            {server.onRequest && (
+              <Button onClick={() => server.onRequest?.(view)}>
+                {t('common.retry', 'Yeniden dene')}
+              </Button>
+            )}
+          </div>
+        ) : slice.length || opening ? (
+          <DataTableGrid
+            table={props}
+            columns={rendered}
+            rows={slice}
+            view={view}
+            selected={selected}
+            selectable={selectable && !printing}
+            toggle={canSelect ? toggle : undefined}
+            opening={(printing ? printPlan.includesOpening : !start) ? opening : undefined}
+            summary={summary}
+            totalLabel={totalLabel(
+              printing ? printPlan.scope : selected.size ? 'selected' : server ? 'page' : 'filtered',
+            )}
+            showTotals={printing ? printPlan.includesTotals : !partial || !!props.renderSummary}
+            printing={printing}
+            empty={noRows}
+            onSort={
+              readOnly
+                ? undefined
+                : (column) =>
+                    update({
+                      sort: column.index,
+                      sortId: columns[column.index].id,
+                      dir: view.sort === column.index ? -view.dir : 1,
+                      page: 1,
+                    })
+            }
+            onPin={
+              pinnable && editable
+                ? (column) =>
+                    change({
+                      pinned: column.pinned
+                        ? state.pinned.filter((id) => id !== column.id)
+                        : [...state.pinned, column.id],
+                    })
+                : undefined
+            }
+            onResize={
+              resizable && editable
+                ? (column, width) => change({ widths: { ...state.widths, [column.id]: width } })
+                : undefined
+            }
+          />
         ) : (
           noRows
         )}

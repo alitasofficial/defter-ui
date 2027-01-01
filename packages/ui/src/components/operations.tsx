@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useDefter } from '../provider.js'
 import { Form, Stack } from '../layouts/Layout.js'
 import { Field, Input } from './fields.js'
 import { Icon, type IconName } from './Icon.js'
@@ -24,10 +25,11 @@ export function FilterBar({
   children,
   onApply,
   onReset,
-  applyLabel = 'Uygula',
-  resetLabel = 'Temizle',
+  applyLabel,
+  resetLabel,
   loading,
 }: FilterBarProps) {
+  const { t } = useDefter()
   return (
     <Form
       className="filters ui-filter-bar"
@@ -41,11 +43,11 @@ export function FilterBar({
       {children}
       <Stack variant="actions">
         <Button type="submit" icon="list-filter" variant="primary" loading={loading}>
-          {applyLabel}
+          {applyLabel ?? t('common.apply', 'Uygula')}
         </Button>
         {onReset && (
           <Button type="reset" disabled={loading}>
-            {resetLabel}
+            {resetLabel ?? t('common.clear', 'Temizle')}
           </Button>
         )}
       </Stack>
@@ -74,11 +76,12 @@ export function FormDialog({
   children,
   onClose,
   onSubmit,
-  submitLabel = 'Kaydet',
-  cancelLabel = 'Vazgeç',
+  submitLabel,
+  cancelLabel,
   loading,
   wide,
 }: FormDialogProps) {
+  const { t } = useDefter()
   const id = useId()
   return (
     <Modal
@@ -88,9 +91,9 @@ export function FormDialog({
       wide={wide}
       footer={
         <>
-          <Button onClick={onClose}>{cancelLabel}</Button>
+          <Button onClick={onClose}>{cancelLabel ?? t('common.cancel', 'Vazgeç')}</Button>
           <Button form={id} type="submit" variant="primary" loading={loading}>
-            {submitLabel}
+            {submitLabel ?? t('common.save', 'Kaydet')}
           </Button>
         </>
       }
@@ -123,11 +126,12 @@ export function ConfirmDialog({
   children,
   onClose,
   onConfirm,
-  confirmLabel = 'Onayla',
-  cancelLabel = 'Vazgeç',
+  confirmLabel,
+  cancelLabel,
   danger,
   loading,
 }: ConfirmDialogProps) {
+  const { t } = useDefter()
   return (
     <Modal
       open={open}
@@ -136,10 +140,10 @@ export function ConfirmDialog({
       footer={
         <>
           <Button data-focus onClick={onClose}>
-            {cancelLabel}
+            {cancelLabel ?? t('common.cancel', 'Vazgeç')}
           </Button>
           <Button variant={danger ? 'danger' : 'primary'} loading={loading} onClick={onConfirm}>
-            {confirmLabel}
+            {confirmLabel ?? t('common.confirm', 'Onayla')}
           </Button>
         </>
       }
@@ -225,10 +229,11 @@ export interface SkeletonProps {
   lines?: number
 }
 
-export function Skeleton({ label = 'Yükleniyor…', lines = 3 }: SkeletonProps) {
+export function Skeleton({ label, lines = 3 }: SkeletonProps) {
+  const { t } = useDefter()
   const count = Number.isFinite(lines) ? Math.max(1, Math.floor(lines)) : 1
   return (
-    <div role="status" aria-label={label} className="ui-skeleton">
+    <div role="status" aria-label={label ?? t('common.loading', 'Yükleniyor…')} className="ui-skeleton">
       {Array.from({ length: count }, (_, index) => (
         <span key={index} aria-hidden="true" />
       ))}

@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "turbo run dev",
+    "docs": "pnpm --filter @defter/docs dev",
+    "build:docs": "pnpm --filter @defter/docs build",
     "build": "turbo run build",
     "start": "pnpm --filter @defter/demo start",
     "lint": "turbo run lint",

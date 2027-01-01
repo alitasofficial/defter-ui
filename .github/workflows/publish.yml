@@ -1,0 +1,61 @@
+name: Publish Defter UI to npm
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact reviewed version (e.g. 2.0.0)'
+        required: true
+        type: string
+      publish:
+        description: 'Publish this version publicly to npm (irreversible)'
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: read
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main' && github.repository == 'alitasofficial/defter-ui'
+    uses: ./.github/workflows/checks.yml
+  publish:
+    needs: checks
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: defter-ui-package
+      - name: Verify the exact tested package and approved licence
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          sha512sum --check SHA512SUMS
+          [[ "$EXPECTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="defter-ui-$EXPECTED_VERSION.tgz"
+          tar -xOf "$file" package/LICENSE | grep -F 'MIT License'
+          tar -xOf "$file" package/THIRD-PARTY-NOTICES.txt > notices.txt
+          test -s notices.txt
+          tar -xOf "$file" package/package.json > manifest.json
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs'
+          import assert from 'node:assert/strict'
+          const p=JSON.parse(readFileSync('manifest.json','utf8'))
+          assert.equal(p.name,'@defter/ui')
+          assert.equal(p.version,process.env.EXPECTED_VERSION)
+          assert.equal(p.license,'MIT')
+          assert.equal(p.private,false)
+          assert.equal(p.exports['.'].import,'./dist/index.js')
+          assert.equal(p.repository.url,'git+https://github.com/alitasofficial/defter-ui.git')
+          NODE
+          npm publish "$file" --access public --provenance --ignore-scripts --registry=https://registry.npmjs.org/
+          test "$(npm view "@defter/ui@$EXPECTED_VERSION" version --registry=https://registry.npmjs.org/)" = "$EXPECTED_VERSION"

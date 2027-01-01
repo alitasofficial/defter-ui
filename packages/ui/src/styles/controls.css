@@ -234,6 +234,7 @@ body:has(.defter-frame[data-menu-open], [data-defter-ui='portal'] > dialog[open]
     width: var(--control-height);
     color: var(--muted);
   }
+  .combobox .combo-message,
   .combobox [role='listbox'] {
     position: absolute;
     top: calc(100% + 2px);
@@ -251,6 +252,21 @@ body:has(.defter-frame[data-menu-open], [data-defter-ui='portal'] > dialog[open]
   .combobox [role='listbox'] > div {
     padding: var(--space-2) var(--space-2);
     cursor: pointer;
+  }
+  .combobox .combo-message {
+    padding: var(--space-2);
+  }
+  .combobox .combo-extent {
+    display: block;
+    pointer-events: none;
+  }
+  .combobox [data-windowed] > [role='option'] {
+    position: absolute;
+    inset-inline: 0;
+    height: calc(var(--leading-body) + 2 * var(--space-2));
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
   }
   .combobox .focused {
     background: var(--menu-hover);

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
+import { useDefter } from '../provider.js'
 import { Checkbox } from './fields.js'
+import { normalizedOrder, type TableColumnState } from './dataTableColumns.js'
 import { Icon } from './Icon.js'
 import { Modal } from './overlays.js'
 import { Button } from './primitives.js'
@@ -30,38 +32,54 @@ export function ColumnEditor({
   onApply,
   onClose,
 }: {
-  columns: { label: string }[]
-  initial: ColumnLayout
+  columns: { id: string; label: string }[]
+  initial: TableColumnState
   reorderable: boolean
-  onApply: (layout: ColumnLayout) => void
+  onApply: (layout: Pick<TableColumnState, 'order' | 'hidden'>) => void
   onClose: () => void
 }) {
-  const [draft, setDraft] = useState(initial)
-  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null)
+  const { t } = useDefter()
+  const [draftOrder, setDraftOrder] = useState(initial.order)
+  const [visibility, setVisibility] = useState(() => new Map<string, boolean>())
+  const [drag, setDrag] = useState<{ from: string; to: string } | null>(null)
   const list = useRef<HTMLOListElement>(null)
-  const { order, hidden } = normalizeColumnLayout(columns.length, draft)
+  const labels = new Map(columns.map(({ id, label }) => [id, label]))
+  const ids = [...labels.keys()]
+  const order = normalizedOrder(ids, draftOrder)
+  // Untouched columns follow the owner's latest policy, even after leaving and rejoining the schema.
+  const hidden = ids.filter((id) => visibility.get(id) ?? initial.hidden.includes(id))
   const invalid = hidden.length === columns.length
   const canMove = reorderable && order.length > 1
 
+  function setHidden(id: string, value: boolean) {
+    const next = new Map(visibility)
+    if (value === initial.hidden.includes(id)) next.delete(id)
+    else next.set(id, value)
+    setVisibility(next)
+  }
+
   function move(from: number, to: number) {
+    if (from < 0 || to < 0 || from === to) return
     const row = list.current?.children[from]
     const focused = document.activeElement
     const next = [...order]
     const [moved] = next.splice(from, 1)
     next.splice(to, 0, moved)
-    setDraft({ order: next, hidden })
+    setDraftOrder(next)
     requestAnimationFrame(() => {
       row?.scrollIntoView({ block: 'nearest' })
       // The arrow becomes disabled at either end. Keep focus on the moved column.
-      if (focused instanceof HTMLButtonElement && focused.disabled && row?.contains(focused))
-        row.querySelector('input')?.focus({ preventScroll: true })
+      if (focused instanceof HTMLButtonElement && row?.contains(focused)) {
+        if (focused.disabled) row.querySelector('input')?.focus({ preventScroll: true })
+        else if (document.activeElement === document.body) focused.focus({ preventScroll: true })
+      }
     })
   }
 
   return (
     <Modal
       open
-      title="Sütunları düzenle"
+      title={t('table.editColumns', 'Sütunları düzenle')}
       onClose={onClose}
       footer={
         <>
@@ -71,64 +89,64 @@ export function ColumnEditor({
               variant="ghost"
               size="small"
               icon="rotate-ccw"
-              disabled={order.every((i, index) => i === index)}
-              onClick={() => setDraft({ order: [], hidden })}
+              disabled={order.every((id, index) => id === ids[index])}
+              onClick={() => setDraftOrder(ids)}
             >
-              Sırayı sıfırla
+              {t('table.resetOrder', 'Sırayı sıfırla')}
             </Button>
           )}
-          <Button onClick={onClose}>Vazgeç</Button>
+          <Button onClick={onClose}>{t('table.discard', 'Vazgeç')}</Button>
           <Button variant="primary" disabled={invalid} onClick={() => onApply({ order, hidden })}>
-            Uygula
+            {t('common.apply', 'Uygula')}
           </Button>
         </>
       }
     >
+      {initial.pinned.length > 0 && (
+        <p className="hint">
+          {t('table.pinHint', 'Sabit sütunlar kendi sıralarıyla solda gösterilir.')}
+        </p>
+      )}
       <ol ref={list} className="column-editor">
         {order.map((i, index) => (
           <li
             key={i}
             draggable={canMove}
-            data-dragging={drag?.from === index || undefined}
+            data-dragging={drag?.from === i || undefined}
             data-drop={
-              drag?.to === index && drag.from !== index
-                ? drag.from < index
+              drag?.to === i && drag.from !== i
+                ? order.indexOf(drag.from) < index
                   ? 'after'
                   : 'before'
                 : undefined
             }
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = 'move'
-              e.dataTransfer.setData('text/plain', columns[i].label)
-              setDrag({ from: index, to: index })
+              e.dataTransfer.setData('text/plain', labels.get(i)!)
+              setDrag({ from: i, to: i })
             }}
             onDragOver={(e) => {
               if (!drag) return
               e.preventDefault()
-              if (drag.to !== index) setDrag({ ...drag, to: index })
+              if (drag.to !== i) setDrag({ ...drag, to: i })
             }}
             onDrop={(e) => {
               if (!drag) return
               e.preventDefault()
-              move(drag.from, index)
+              move(order.indexOf(drag.from), index)
               setDrag(null)
             }}
             onDragEnd={() => setDrag(null)}
           >
             {canMove && <Icon name="grip-vertical" className="muted" />}
             <Checkbox
-              label={columns[i].label}
+              label={labels.get(i)}
               checked={!hidden.includes(i)}
-              onChange={(e) =>
-                setDraft({
-                  order,
-                  hidden: e.target.checked ? hidden.filter((n) => n !== i) : [...hidden, i],
-                })
-              }
+              onChange={(e) => setHidden(i, !e.currentTarget.checked)}
             />
             {canMove && (
               <ReorderButtons
-                name={columns[i].label}
+                name={labels.get(i)!}
                 index={index}
                 length={order.length}
                 onMove={(target) => move(index, target)}
@@ -139,7 +157,7 @@ export function ColumnEditor({
       </ol>
       {invalid && (
         <p className="field-error" role="alert">
-          En az bir sütun seçin.
+          {t('table.requireColumn', 'En az bir sütun seçin.')}
         </p>
       )}
     </Modal>

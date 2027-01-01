@@ -1,0 +1,16 @@
+:where([data-defter-ui]) {
+  .ui-editable-row > .alert {
+    grid-column: 1 / -1;
+  }
+  .ui-editable-rows :is(.alert, .field, .field-error),
+  .ui-editable-rows > .btn {
+    overflow-wrap: anywhere;
+  }
+  .ui-editable-rows > .btn {
+    white-space: normal;
+  }
+  .ui-editable-row:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-half);
+  }
+}
